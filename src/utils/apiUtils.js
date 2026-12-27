@@ -65,7 +65,11 @@ export const transformApiSong = (apiSong) => {
       }
       return `${API_BASE_URL}${coverPath}`;
     })(),
-    url: `${API_BASE_URL}/audios/stream/${apiSong._id}`,
+    // The server only streams hidden songs to people it can recognise, and an <audio> tag cannot say who it is.
+    // Whoever receives a hidden song in a list is allowed to hear it, so it plays from its own file.
+    url: (apiSong.isPrivate || (apiSong.status && apiSong.status !== 'approved')) && /^https?:/.test(apiSong.audioUrl || '')
+      ? apiSong.audioUrl
+      : `${API_BASE_URL}/audios/stream/${apiSong._id}`,
     genre: apiSong.genre || '',
     category: apiSong.category || '',
     isPrivate: apiSong.isPrivate || false,
