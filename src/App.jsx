@@ -1,29 +1,31 @@
-import React, { Suspense } from 'react'
+import React, { Suspense, lazy } from 'react'
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import { MusicProvider } from "./context/MusicContext"
 import { ThemeProvider } from "./context/ThemeContext"
 import { AuthProvider } from "./context/AuthContext"
 import Layout from "./components/layout/Layout"
 import HomeRouter from "./components/home/HomeRouter"
-import HomePage from "./components/home/HomePage"
-import UploadsPage from "./components/uploads/UploadsPage"
-import FavoritesPage from "./components/favorites/FavoritesPage"
-import PlaylistPage from "./components/playlist/PlaylistPage"
-import NotFound404 from "./components/404Page/NotFound404"
-import ProfilePage from "./components/profile/ProfilePage"
-import ArtistPage from "./components/profile/ArtistPage"
-import AlbumPage from "./components/album/AlbumPage"
-import SettingsPage from "./components/settings/SettingsPage"
-import ResetPasswordPage from "./components/authentication/ResetPasswordPage"
 import MusicErrorBoundary from "./components/errorBoundary/MusicErrorBoundary"
 import ProtectedRoute from "./components/layout/ProtectedRoute"
 import AdminRoute from "./components/layout/AdminRoute"
-import AdminDashboard from "./components/admin/AdminDashboard"
-import LandingPage from "./components/home/LandingPage"
-import ArtistApplicationForm from "./components/home/ArtistApplicationForm"
-import PrivacyPolicyPage from "./components/home/PrivacyPolicyPage"
-import SupportPage from "./components/home/SupportPage"
 import "./index.css"
+
+// Each page is downloaded when somebody opens it
+const HomePage = lazy(() => import("./components/home/HomePage"))
+const UploadsPage = lazy(() => import("./components/uploads/UploadsPage"))
+const FavoritesPage = lazy(() => import("./components/favorites/FavoritesPage"))
+const PlaylistPage = lazy(() => import("./components/playlist/PlaylistPage"))
+const NotFound404 = lazy(() => import("./components/404Page/NotFound404"))
+const ProfilePage = lazy(() => import("./components/profile/ProfilePage"))
+const ArtistPage = lazy(() => import("./components/profile/ArtistPage"))
+const AlbumPage = lazy(() => import("./components/album/AlbumPage"))
+const SettingsPage = lazy(() => import("./components/settings/SettingsPage"))
+const ResetPasswordPage = lazy(() => import("./components/authentication/ResetPasswordPage"))
+const AdminDashboard = lazy(() => import("./components/admin/AdminDashboard"))
+const LandingPage = lazy(() => import("./components/home/LandingPage"))
+const ArtistApplicationForm = lazy(() => import("./components/home/ArtistApplicationForm"))
+const PrivacyPolicyPage = lazy(() => import("./components/home/PrivacyPolicyPage"))
+const SupportPage = lazy(() => import("./components/home/SupportPage"))
 
 const router = createBrowserRouter([
   {

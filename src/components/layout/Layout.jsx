@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import React, { useState, useEffect, Suspense } from "react"
 import { Outlet } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
 import { useMusic } from "../../context/MusicContext"
@@ -83,28 +83,28 @@ export default function Layout() {
         <main className={`flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 flex flex-col ${
           hasCurrentSong ? 'pb-36 sm:pb-24 lg:pb-24' : ''
         }`}>
-          <div className="p-3 sm:p-4 lg:p-6 flex-1">
+          <div className="p-3 sm:p-4 lg:p-6 flex-1 min-h-full shrink-0">
             <MusicErrorBoundary 
               fallbackMessage="There was an issue loading this page"
               onReset={() => {}}
             >
-              <Outlet context={{ 
+              <Suspense fallback={<div style={{ minHeight: "100vh" }} />}><Outlet context={{ 
                 isAuthenticated, 
                 authLoading 
-              }} />
+              }} /></Suspense>
             </MusicErrorBoundary>
           </div>
           
           {/* Small Footer */}
-          <footer className="w-full py-4 px-6 text-center text-xs text-gray-500 dark:text-gray-500 mt-auto opacity-70">
+          <footer className="w-full py-4 px-6 text-center text-xs text-gray-600 dark:text-gray-400 mt-auto">
             <p className="flex items-center justify-center gap-1 flex-wrap">
               &copy; {new Date().getFullYear()} StreamFlow. Built by{' '}
-              <a href="https://github.com/Zack-River" target="_blank" rel="noreferrer" className="text-purple-500 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+              <a href="https://github.com/Zack-River" target="_blank" rel="noreferrer" className="text-purple-700 dark:text-purple-300 hover:text-purple-800 dark:hover:text-purple-400 font-medium transition-colors">
                 Zack River
               </a>
               {' '}&amp;{' '}
               <span className="flex items-center gap-1">
-                <a href="https://github.com/ziad328" target="_blank" rel="noreferrer" className="text-purple-500 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+                <a href="https://github.com/ziad328" target="_blank" rel="noreferrer" className="text-purple-700 dark:text-purple-300 hover:text-purple-800 dark:hover:text-purple-400 font-medium transition-colors">
                   Ziad Seleem
                 </a>
               </span>.

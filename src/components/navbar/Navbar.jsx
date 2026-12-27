@@ -7,7 +7,7 @@ import { ToastContainer, useToast } from "../common/Toast"
 import { searchSongs } from "../../utils/apiUtils"
 import { useDebouncedCallback } from "../../hooks/useDebounce"
 import { PuffLoader } from 'react-spinners'
-import logoImage from "../../assets/logo_transparent.png"
+import logoImage from "../../assets/logo_transparent.webp"
 import { Search, Home, Menu, Sun, Moon, User, Settings, LogOut, X, ShieldAlert, Play, Disc, Info, Shield, HelpCircle } from "lucide-react"
 import AuthenticationModals from "../authentication/AuthenticationModals"
 
@@ -401,6 +401,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
               />
 
               <button
+                aria-label="Close search"
                 onClick={closeMobileSearch}
                 className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors z-10"
               >
@@ -429,6 +430,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
               {/* Left: Menu + Search Icon */}
               <div className="flex items-center space-x-2">
                 <button
+                  aria-label="Open menu"
                   onClick={onMenuClick}
                   className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                 >
@@ -436,6 +438,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                 </button>
 
                 <button
+                  aria-label="Search"
                   onClick={openMobileSearch}
                   className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                 >
@@ -452,6 +455,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
               {/* Right: Theme + Auth */}
               <div className="flex items-center space-x-2">
                 <button
+                  aria-label="Switch theme"
                   onClick={toggleTheme}
                   className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300"
                 >
@@ -482,6 +486,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                   <div className="relative">
                     <button
                       ref={userMenuButtonMobileRef}
+                      aria-label="Account menu"
                       onClick={toggleUserMenuMobile}
                       className="flex items-center p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 group"
                       title={`Logged in as ${user?.username || user?.name || 'User'}`}
@@ -615,6 +620,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
 
                   {localSearchQuery && (
                     <button
+                      aria-label="Clear search"
                       onClick={clearSearch}
                       className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                     >
@@ -638,6 +644,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
               {/* Right side: Theme + Auth */}
               <div className="flex items-center space-x-3">
                 <button
+                  aria-label="Switch theme"
                   onClick={toggleTheme}
                   className="p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 transform hover:scale-110"
                 >
@@ -679,6 +686,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                   <div className="relative">
                     <button
                       ref={userMenuButtonDesktopRef}
+                      aria-label="Account menu"
                       onClick={toggleUserMenuDesktop}
                       className="flex items-center space-x-2 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 group"
                       title={`Logged in as ${user?.username || user?.name || 'User'}`}

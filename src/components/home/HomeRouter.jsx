@@ -1,7 +1,9 @@
 import { useAuth } from "../../context/AuthContext"
 import HomePage from "./HomePage"
-import ArtistHomePage from "./ArtistHomePage"
+import { lazy } from 'react'
 import { PuffLoader } from 'react-spinners'
+
+const ArtistHomePage = lazy(() => import('./ArtistHomePage'))
 
 export default function HomeRouter() {
   const { user, isLoading } = useAuth()
