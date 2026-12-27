@@ -93,7 +93,6 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
   // Handle form submissions (unchanged)
   const handleSignInSubmit = async (values, { setSubmitting, setFieldError }) => {
     try {
-      console.log("Sign in attempt:", values.email)
       
       const result = await login({
         email: values.email,
@@ -135,7 +134,6 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
 
   const handleSignUpSubmit = async (values, { setSubmitting, setFieldError }) => {
     try {
-      console.log("Sign up attempt:", values.username, values.email)
       
       const userData = {
         username: values.username,
@@ -268,7 +266,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
               enableReinitialize
             >
               {({ values, isSubmitting, handleSubmit }) => (
-                <div className="space-y-4 sm:space-y-5">
+                <form noValidate onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
                   <FormObserver values={values} onChange={setSignInValues} />
                     <Field name="email">
                       {({ field, form }) => (
@@ -307,8 +305,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     </div>
 
                     <button
-                      type="button"
-                      onClick={handleSubmit}
+                      type="submit"
                       disabled={isSubmitting || isLoading}
                       className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
                     >
@@ -326,7 +323,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                         Sign up here
                       </button>
                     </p>
-                  </div>
+                  </form>
                 )}
             </Formik>
           </div>
@@ -342,7 +339,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
               enableReinitialize
             >
               {({ values, isSubmitting, handleSubmit }) => (
-                  <div className="space-y-3 sm:space-y-4">
+                  <form noValidate onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
                     <FormObserver values={values} onChange={setSignUpValues} />
                     <Field name="username">
                       {({ field, form }) => (
@@ -397,8 +394,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     </Field>
 
                     <button
-                      type="button"
-                      onClick={handleSubmit}
+                      type="submit"
                       disabled={isSubmitting || isLoading}
                       className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
                     >
@@ -416,7 +412,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                         Sign in here
                       </button>
                     </p>
-                  </div>
+                  </form>
                 )}
             </Formik>
           </div>
@@ -432,7 +428,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
               enableReinitialize
             >
               {({ values, isSubmitting, handleSubmit }) => (
-                  <div className="space-y-4 sm:space-y-5">
+                  <form noValidate onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
                     <FormObserver values={values} onChange={setForgotPasswordValues} />
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 text-center">
                       Enter your email address and we'll send you a link to reset your password.
@@ -451,8 +447,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     </Field>
 
                     <button
-                      type="button"
-                      onClick={handleSubmit}
+                      type="submit"
                       disabled={isSubmitting || isLoading}
                       className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
                     >
@@ -470,7 +465,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                         Sign in
                       </button>
                     </p>
-                  </div>
+                  </form>
                 )}
             </Formik>
           </div>
