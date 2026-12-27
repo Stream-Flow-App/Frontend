@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import React, { useState, useEffect } from 'react'
 import { X, Plus, Music } from 'lucide-react'
 import { useMusic } from '../../context/MusicContext'
@@ -142,7 +143,7 @@ export default function PlaylistSelectionModal() {
                   >
                     <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex items-center justify-center overflow-hidden mr-3">
                       {playlist.cover && playlist.cover !== 'No Cover' ? (
-                        <img src={playlist.cover} alt={playlist.name} className="w-full h-full object-cover" />
+                        <img src={smallImage(playlist.cover, 160)} alt={playlist.name} className="w-full h-full object-cover" />
                       ) : (
                         <Music className="w-5 h-5 text-gray-400" />
                       )}

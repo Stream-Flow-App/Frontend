@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import { useEffect, useState, useCallback } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { PuffLoader } from 'react-spinners'
@@ -55,7 +56,7 @@ function TrackRow({ song, index, isCurrentSong, isPlaying, onPlay }) {
 
       {/* Thumbnail */}
       <img
-        src={song.cover || 'https://placehold.co/40x40/EFEFEF/AAAAAA?text=♪'}
+        src={smallImage(song.cover, 120) || 'https://placehold.co/40x40/EFEFEF/AAAAAA?text=♪'}
         alt={song.title}
         className="w-10 h-10 rounded object-cover flex-shrink-0"
         onError={e => { e.target.src = 'https://placehold.co/40x40/EFEFEF/AAAAAA?text=♪' }}
@@ -259,7 +260,7 @@ export default function AlbumPage() {
             className="group relative w-44 h-44 sm:w-52 sm:h-52 shadow-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden flex-shrink-0 rounded-lg cursor-pointer"
           >
             {albumCover
-              ? <img src={albumCover} alt={albumName} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              ? <img src={smallImage(albumCover, 640)} alt={albumName} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
               : <Disc className="w-20 h-20 text-gray-300 dark:text-gray-600 transition-transform duration-500 group-hover:scale-105" />}
             
             {/* Play Overlay */}

@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import { useEffect, useState } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
@@ -100,7 +101,7 @@ export default function ArtistPage() {
           <div className="w-40 h-40 sm:w-56 sm:h-56 rounded-full shadow-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden border-4 border-white dark:border-gray-800 relative z-10 flex-shrink-0">
             {profileImgUrl ? (
               <img 
-                src={profileImgUrl} 
+                src={smallImage(profileImgUrl, 480)} 
                 alt={artist.name} 
                 className="w-full h-full object-cover"
               />

@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Edit2, Trash2 } from 'lucide-react';
@@ -51,7 +52,7 @@ const PlaylistCard = ({ playlist, showStatus = false, isAlbum = false, isEditMod
       <CardWrapper {...wrapperProps}>
       <div className="relative aspect-square">
         <img 
-          src={imageUrl} 
+          src={smallImage(imageUrl, 480)} 
           alt={playlist.name} 
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />

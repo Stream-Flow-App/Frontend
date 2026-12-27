@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import { Heart, X, PanelRightClose } from "lucide-react"
 import { useMusic } from "../../context/MusicContext"
 
@@ -64,7 +65,7 @@ export default function RightSidebar({ isOpen, onClose }) {
               {/* Cover Image */}
               <div className="relative">
                 <img
-                  src={currentSong.cover || "https://placehold.co/200x200/EFEFEF/AAAAAA?text=Song+Cover"}
+                  src={smallImage(currentSong.cover, 800) || "https://placehold.co/200x200/EFEFEF/AAAAAA?text=Song+Cover"}
                   alt={currentSong.title}
                   className="w-full aspect-square object-cover rounded-2xl shadow-lg max-w-sm mx-auto lg:max-w-none"
                 />

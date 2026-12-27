@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import React from 'react'
 import { Heart } from 'lucide-react'
 
@@ -15,7 +16,7 @@ export default function SongInfo({ currentSong, isFavorite, onFavorite }) {
             <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
                 <div className="relative flex-shrink-0">
                     <img
-                        src={displayCover}
+                        src={smallImage(displayCover, 120)}
                         alt={displayTitle}
                         className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover shadow-md"
                         onError={(e) => {

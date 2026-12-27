@@ -1,4 +1,5 @@
 // components/songCard/SongCover.jsx
+import { smallImage } from "../../utils/smallImage"
 import React from 'react'
 import { Play, Pause, Heart, Edit2, ListMusic, Trash2 } from 'lucide-react'
 
@@ -39,7 +40,7 @@ export default function SongCover({
             )}
 
             <img
-                src={displayCover}
+                src={smallImage(displayCover, 480)}
                 alt={`${displayTitle} cover`}
                 className="w-full aspect-square object-cover rounded-md sm:rounded-lg ambient-shadow"
                 onError={(e) => {

@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import { useState, useRef, useEffect } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useTheme } from "../../context/ThemeContext"
@@ -43,7 +44,7 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
             return (
             <button key={album._id} onClick={() => { navigate(`/album/${album._id}`); onClose(); }} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 transition-colors">
               {album.cover && album.cover !== "No Cover" ? (
-                <img src={displayCover} className="w-8 h-8 rounded-md object-cover" alt="album cover" />
+                <img src={smallImage(displayCover, 120)} className="w-8 h-8 rounded-md object-cover" alt="album cover" />
               ) : (
                 <Disc className="w-8 h-8 text-purple-600" />
               )}
@@ -61,7 +62,7 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
           {results.users.map(user => (
             <button key={user._id || user.id} onClick={() => { navigate(`/profile/${user.username || user._id}`); onClose(); }} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 transition-colors">
               <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center overflow-hidden">
-                {getMediaUrl(user.profileImg) ? <img src={getMediaUrl(user.profileImg)} className="w-full h-full object-cover"/> : <User className="w-4 h-4 text-purple-600"/>}
+                {getMediaUrl(user.profileImg) ? <img src={smallImage(getMediaUrl(user.profileImg), 160)} alt="" className="w-full h-full object-cover"/> : <User className="w-4 h-4 text-purple-600"/>}
               </div>
               <div>
                 <div className="font-medium text-gray-900 dark:text-white truncate">{user.name}</div>
@@ -85,7 +86,7 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
             
             return (
             <button key={song._id || song.id} onClick={() => handlePlaySong(song)} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 group transition-colors">
-              <img src={displayCover} className="w-8 h-8 rounded-md object-cover" />
+              <img src={smallImage(displayCover, 120)} alt="" className="w-8 h-8 rounded-md object-cover" />
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-gray-900 dark:text-white truncate">{song.title}</div>
                 <div className="text-xs text-gray-500 truncate">{song.artist || song.singer}</div>
@@ -493,7 +494,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                     >
                       {getMediaUrl(user?.profileImg) ? (
                         <img
-                          src={getMediaUrl(user.profileImg)}
+                          src={smallImage(getMediaUrl(user.profileImg), 160)}
                           alt={user.username || user.name}
                           className="w-6 h-6 sm:w-8 sm:h-8 rounded-full object-cover border-2 border-purple-400 dark:border-purple-600 group-hover:border-purple-600 dark:group-hover:border-purple-800 transition-colors"
                         />
@@ -693,7 +694,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                     >
                       {getMediaUrl(user?.profileImg) ? (
                         <img
-                          src={getMediaUrl(user.profileImg)}
+                          src={smallImage(getMediaUrl(user.profileImg), 160)}
                           alt={user.username || user.name}
                           className="w-8 h-8 rounded-full object-cover border-2 border-purple-400 dark:border-purple-600 group-hover:border-purple-600 dark:group-hover:border-purple-800 transition-colors"
                         />

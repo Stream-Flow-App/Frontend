@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import { useEffect, useState, useRef, useCallback } from "react"
 import { useDebounce } from "../../hooks/useDebounce"
 import { useDragScroll } from "../../hooks/useDragScroll"
@@ -90,7 +91,7 @@ const ImageCardsScroll = ({ items, selected, onSelect, type }) => {
                 isCircle ? 'w-24 h-24 sm:w-32 sm:h-32 rounded-full' : 'w-32 h-20 sm:w-48 sm:h-28 rounded-xl'
               } ${isSelected ? 'ring-4 ring-purple-600 ring-offset-2 dark:ring-offset-gray-900 scale-105' : 'hover:scale-105'}`}
             >
-              <img src={item.image} alt={item.name} className="absolute inset-0 w-full h-full object-cover" />
+              <img src={smallImage(item.image, 480)} alt="" className="absolute inset-0 w-full h-full object-cover" />
               <div className={`absolute inset-0 transition-colors duration-300 ${isSelected ? 'bg-black/20' : 'bg-black/50 group-hover:bg-black/30'}`}></div>
               <div className="absolute inset-0 flex items-center justify-center p-2">
                 <span className={`text-white font-bold text-center drop-shadow-lg ${isCircle ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'}`}>
@@ -303,7 +304,7 @@ export default function HomePage() {
 
         <div id="music-content">
           <div className="mb-4">
-            <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2 px-2">Categories</h3>
+            <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2 px-2">Categories</h2>
             <ScrollableTabs 
               items={CATEGORIES} 
               selected={selectedCategory} 
@@ -313,7 +314,7 @@ export default function HomePage() {
 
           {availableGenres.length > 1 && (
             <div className="mb-6">
-              <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2 px-2">Genres</h3>
+              <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2 px-2">Genres</h2>
               <ImageCardsScroll 
                 items={availableGenres} 
                 selected={selectedGenre} 
@@ -325,7 +326,7 @@ export default function HomePage() {
 
           {availableArtists.length > 1 && (
             <div className="mb-6">
-              <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2 px-2">Artists</h3>
+              <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2 px-2">Artists</h2>
               <ImageCardsScroll 
                 items={availableArtists} 
                 selected={selectedArtist} 

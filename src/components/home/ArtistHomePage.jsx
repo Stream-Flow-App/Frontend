@@ -1,3 +1,4 @@
+import { smallImage } from "../../utils/smallImage"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../../context/AuthContext"
 import { Play, Music, Disc, Clock } from "lucide-react"
@@ -139,7 +140,7 @@ export default function ArtistHomePage() {
                     {index + 1}
                   </div>
                   <div className="h-12 w-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 dark:bg-gray-700 shadow-sm mr-4">
-                    <img src={song.cover} alt={song.title} className="h-full w-full object-cover" />
+                    <img src={smallImage(song.cover, 160)} alt={song.title} className="h-full w-full object-cover" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
