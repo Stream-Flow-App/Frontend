@@ -1,4 +1,5 @@
 import { smallImage } from "../../utils/smallImage"
+import { reviewLabel } from "../../utils/libraryUtils"
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Edit2, Trash2 } from 'lucide-react';
@@ -61,7 +62,7 @@ const PlaylistCard = ({ playlist, showStatus = false, isAlbum = false, isEditMod
               playlist.status === 'approved' ? 'bg-emerald-500' :
               playlist.status === 'rejected' ? 'bg-red-600' : 'bg-yellow-500 text-yellow-900'
           }`}>
-              {playlist.status.charAt(0).toUpperCase() + playlist.status.slice(1)}
+              {reviewLabel(playlist)}
           </div>
         )}
         {!isEditMode && (

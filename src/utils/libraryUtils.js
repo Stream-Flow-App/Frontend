@@ -12,6 +12,20 @@ export const isOwnedBy = (list, user) => {
 /** The copy somebody saved of this album or playlist. The thing itself is never its own copy. */
 export const savedCopyOf = (id, playlists) => playlists?.find((p) => p.originalId === id && idOf(p) !== id)
 
+/** The songs of a list that are loaded. The library gives only their ids, so `isPartial` means that the rest is still on its way. */
+export const songsIn = (list) => {
+  const all = (list?.audio || list?.songs || []).filter(Boolean)
+  const songs = all.filter((song) => typeof song === 'object')
+  return { songs, count: all.length, isPartial: songs.length < all.length }
+}
+
+/** What the artist should know about an album of theirs. An album that is public with an edit in review says so. */
+export const reviewLabel = (album) => {
+  if (!album?.status) return ''
+  const status = album.status.charAt(0).toUpperCase() + album.status.slice(1)
+  return album.isLive ? `Edit ${album.status}` : status
+}
+
 /** The server writes "No Description" where there is none. */
 export const descriptionOf = (list) => (list?.description === 'No Description' ? '' : list?.description || '')
 

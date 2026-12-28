@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isOwnedBy, savedCopyOf, descriptionOf, reasonOf, loadAllPages } from '../src/utils/libraryUtils.js'
+import { isOwnedBy, savedCopyOf, descriptionOf, reasonOf, loadAllPages, songsIn, reviewLabel } from '../src/utils/libraryUtils.js'
 
 test('an owner is recognised by id, or by username when the id is missing', () => {
   const list = { owner: { _id: 'u1', username: 'sam' } }
@@ -45,4 +45,17 @@ test('every page is loaded, and nothing twice', async () => {
   assert.deepEqual(res.playlists.map((p) => p._id), all.map((p) => p._id))
   assert.equal(res.success, true)
   assert.deepEqual((await loadAllPages(async () => ({ totalCount: 0, playlists: [] }), 3)).playlists, [])
+})
+
+test('a list whose songs are only ids counts them, and is not taken for an empty one', () => {
+  assert.deepEqual(songsIn({ audio: ['a', 'b'] }), { songs: [], count: 2, isPartial: true })
+  assert.deepEqual(songsIn({ audio: [{ _id: 'a' }, null] }), { songs: [{ _id: 'a' }], count: 1, isPartial: false })
+  assert.deepEqual(songsIn(undefined), { songs: [], count: 0, isPartial: false })
+})
+
+test('an album that stays public while its edit is reviewed says that it is the edit', () => {
+  assert.equal(reviewLabel({ status: 'pending' }), 'Pending')
+  assert.equal(reviewLabel({ status: 'pending', isLive: true }), 'Edit pending')
+  assert.equal(reviewLabel({ status: 'rejected', isLive: true }), 'Edit rejected')
+  assert.equal(reviewLabel({}), '')
 })

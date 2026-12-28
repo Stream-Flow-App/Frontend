@@ -5,7 +5,7 @@ import { useAuth } from "../../context/AuthContext"
 import { useParams, useNavigate } from "react-router-dom"
 import { useState, useEffect } from "react"
 import * as playlistUtils from "../../utils/playlistUtils"
-import { isOwnedBy, savedCopyOf, descriptionOf, reasonOf } from "../../utils/libraryUtils"
+import { isOwnedBy, savedCopyOf, descriptionOf, reasonOf, songsIn } from "../../utils/libraryUtils"
 import { showToast } from "../../utils/toastUtils"
 
 // Edit Playlist Modal Component
@@ -208,8 +208,8 @@ export default function PlaylistPage() {
   // Prefer the fetched playlist, but never one that belongs to the page we just left
   const fetched = fetchedPlaylist && (fetchedPlaylist._id || fetchedPlaylist.id) === playlistId ? fetchedPlaylist : null
   const playlist = fetched || contextPlaylist
-  // Right after creating a playlist, its songs are only ids
-  const playlistSongs = (playlist?.audio || playlist?.songs || []).filter((song) => song && typeof song === "object")
+  // Until the playlist itself is loaded, its songs are only ids
+  const { songs: playlistSongs, count: songCount, isPartial } = songsIn(playlist)
 
   const isOwner = isOwnedBy(playlist, user)
   const isSavedAlbum = Boolean(playlist?.isSavedAlbum)
@@ -357,7 +357,9 @@ export default function PlaylistPage() {
               )}
             </div>
             {isSavedAlbum && (
-              <p className="text-xs sm:text-sm text-purple-600 dark:text-purple-400 mb-2">Saved album. It updates when the artist updates it.</p>
+              <p className="text-xs sm:text-sm text-purple-600 dark:text-purple-400 mb-2">{playlist.isAvailable === false
+                ? 'The artist or StreamFlow has hidden this album. It comes back here if it is public again.'
+                : 'Saved album. It updates when the artist updates it.'}</p>
             )}
             {descriptionOf(playlist) && (
               <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-300 line-clamp-2 mb-3 sm:mb-4">
@@ -366,7 +368,7 @@ export default function PlaylistPage() {
             )}
             <div className="flex items-center space-x-3 sm:space-x-4 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
               <span>
-                {playlistSongs.length} {playlistSongs.length === 1 ? 'song' : 'songs'}
+                {songCount} {songCount === 1 ? 'song' : 'songs'}
               </span>
             </div>
           </div>
@@ -431,18 +433,24 @@ export default function PlaylistPage() {
         </div>
 
 
-        {playlistSongs.length === 0 ? (
+        {isPartial && isLoading ? (
+          <div className="flex justify-center py-10" role="status" aria-label="Loading songs">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-600"></div>
+          </div>
+        ) : isPartial && playlistSongs.length === 0 ? (
+          <p className="text-center py-10 text-gray-500 dark:text-gray-400">The songs could not be loaded. Please refresh the page.</p>
+        ) : playlistSongs.length === 0 ? (
           // No songs in playlist
           <div className="text-center py-8 sm:py-10">
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-900/30 dark:to-purple-800/30 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
               <ListMusic className="w-10 h-10 sm:w-12 sm:h-12 text-purple-500" />
             </div>
             <h3 className="text-lg sm:text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">
-              No songs in this playlist yet
+              {playlist.isAvailable === false ? 'This album is not available now' : 'No songs in this playlist yet'}
             </h3>
-            <p className="text-gray-400 dark:text-gray-500 text-sm mb-6 sm:mb-8 max-w-sm mx-auto px-4">
+            {!isSavedAlbum && <p className="text-gray-400 dark:text-gray-500 text-sm mb-6 sm:mb-8 max-w-sm mx-auto px-4">
               Start building your playlist by adding your favorite songs from your library.
-            </p>
+            </p>}
           </div>
         ) : (
           // Show songs grid - Mobile-first responsive grid

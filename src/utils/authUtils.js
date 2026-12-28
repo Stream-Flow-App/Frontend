@@ -454,7 +454,7 @@ export const updateProfile = async (profileData, profileImg = null) => {
     // Append data fields
     if (profileData.name) formData.append("name", profileData.name);
     if (profileData.username) formData.append("username", profileData.username);
-    if (profileData.phone) formData.append("phone", profileData.phone);
+    if (profileData.phone !== undefined) formData.append("phone", profileData.phone);
 
     // Add optional profile image
     if (profileImg) {

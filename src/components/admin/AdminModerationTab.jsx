@@ -161,7 +161,7 @@ export default function AdminModerationTab() {
                   )}
                   {!isAudioView && (
                     <div className="flex gap-2 mt-2 text-xs">
-                      <span className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded border border-gray-200 dark:border-gray-700">Album</span>
+                      <span className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded border border-gray-200 dark:border-gray-700">{item.isEdit ? 'Edit of a public album' : 'Album'}</span>
                       <span className="text-gray-500 dark:text-gray-400">{item.audio?.length || 0} tracks</span>
                     </div>
                   )}

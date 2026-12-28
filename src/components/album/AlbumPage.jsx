@@ -266,6 +266,13 @@ export default function AlbumPage() {
               By <span className="font-semibold text-gray-900 dark:text-gray-200">{artistName}</span>
               {' · '}<span>{songs.length} {songs.length === 1 ? 'track' : 'tracks'}</span>
             </p>
+            {albumData?.isLive && (
+              <p className="text-sm text-purple-700 dark:text-purple-300 mb-3 max-w-md">
+                {albumData.status === 'rejected'
+                  ? 'This edit was rejected. Listeners still see the album as it was. You can edit it again.'
+                  : 'This edit waits for review. Until then, listeners see the album as it was.'}
+              </p>
+            )}
             <div className="flex flex-wrap justify-center sm:justify-start gap-3">
               {isAuthenticated && (
                 <button onClick={handleSaveAlbum} disabled={isSaving}

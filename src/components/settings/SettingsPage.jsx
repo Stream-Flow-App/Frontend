@@ -51,7 +51,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (user) {
-      let initialPhone = user.phone === 'No Phone Number' ? '' : (user.phone || '');
+      let initialPhone = user.phone || '';
       let parsedCode = '+1'; // Default
       
       if (initialPhone) {
@@ -85,7 +85,7 @@ export default function SettingsPage() {
 
     try {
       const submitData = {
-        phone: accountData.phone.trim() ? `${countryCode} ${accountData.phone.trim()}` : 'No Phone Number'
+        phone: accountData.phone.trim() ? `${countryCode} ${accountData.phone.trim()}` : ''
       };
       const result = await updateProfile(submitData);
       if (result.success) {
