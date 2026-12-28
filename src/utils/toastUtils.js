@@ -24,10 +24,10 @@ export const showToast = (message, type = TOAST_TYPES.INFO, duration = 5000) => 
   
   // Toast styles based on type
   const styles = {
-    [TOAST_TYPES.SUCCESS]: 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200',
-    [TOAST_TYPES.ERROR]: 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
-    [TOAST_TYPES.WARNING]: 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-yellow-800 dark:text-yellow-200',
-    [TOAST_TYPES.INFO]: 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+    [TOAST_TYPES.SUCCESS]: 'bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200',
+    [TOAST_TYPES.ERROR]: 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
+    [TOAST_TYPES.WARNING]: 'bg-yellow-50 dark:bg-yellow-950 border border-yellow-200 dark:border-yellow-800 text-yellow-800 dark:text-yellow-200',
+    [TOAST_TYPES.INFO]: 'bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
   }
 
   // Toast icons based on type

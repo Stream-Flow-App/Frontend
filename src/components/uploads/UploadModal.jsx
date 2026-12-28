@@ -1,33 +1,85 @@
 import { useState, useRef, useEffect } from "react"
-import { createPortal } from "react-dom"
-import { X, Upload, Music, CheckCircle, RefreshCw } from "lucide-react"
+import { Upload, Music, CheckCircle, Image } from "lucide-react"
 import { useMusic } from "../../context/MusicContext"
 import { getAudioDuration } from "../../utils/audioUtils"
 
 import { uploadAudioAPI, updateAudioAPI, deleteAudioAPI, transformApiSong, parseDurationToMs } from "../../utils/apiUtils"
+import { showErrorToast } from "../../utils/toastUtils"
+import { reasonOf } from "../../utils/libraryUtils"
+import { onCoverError } from "../../utils/smallImage"
 import ConfirmModal from "../common/ConfirmModal"
+import Modal from "../common/Modal"
+
+/** One file to choose, by button or by dropping it on the box. `kind` is "image" or "audio". */
+function FilePicker({ kind, label, icon, title, hint, button, disabled, onFile, children }) {
+  const input = useRef(null)
+  const [over, setOver] = useState(false)
+
+  const take = (file) => {
+    if (!file) return
+    if (file.type.startsWith(`${kind}/`)) onFile(file)
+    else showErrorToast(kind === "image" ? "Please choose an image file" : "Please choose an audio file")
+  }
+
+  return (
+    <div>
+      <p className="field-label">{label}</p>
+      <div
+        className={`flex items-center gap-4 p-3 rounded-xl border border-dashed transition-colors ${over ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20" : "border-gray-300 dark:border-white/20"}`}
+        onDragOver={(e) => {
+          e.preventDefault()
+          setOver(true)
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault()
+          setOver(false)
+          if (!disabled) take(e.dataTransfer.files[0])
+        }}
+      >
+        {icon}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium truncate" title={title}>{title}</p>
+          <p className="mt-0.5 mb-2 text-xs text-gray-600 dark:text-gray-400">{hint}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => input.current?.click()} disabled={disabled} className="btn-secondary !px-4 !py-2 inline-flex items-center gap-2">
+              <Upload className="w-4 h-4" /> {button}
+            </button>
+            {children}
+          </div>
+        </div>
+        <input
+          ref={input}
+          type="file"
+          accept={`${kind}/*`}
+          className="hidden"
+          disabled={disabled}
+          onChange={(e) => {
+            take(e.target.files[0])
+            e.target.value = ""
+          }}
+        />
+      </div>
+    </div>
+  )
+}
+
+const pickerIcon = "w-20 h-20 rounded-lg flex-shrink-0 flex items-center justify-center bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
 
 export default function UploadModal({ onClose, editSong = null }) {
   const { dispatch } = useMusic()
-  const [dragActive, setDragActive] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
   const [isUploading, setIsUploading] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState(false)
-  const [isVisible, setIsVisible] = useState(false)
   const [formData, setFormData] = useState({
     title: "",
     artist: "",
     genre: "",
   })
-  const fileInputRef = useRef(null)
   // Cover image states
   const [selectedCover, setSelectedCover] = useState(null)
   const [coverPreview, setCoverPreview] = useState(null)
-  const coverInputRef = useRef(null)
 
-  // New state for tracking if user wants to replace the audio file in edit mode
-  const [replaceAudioFile, setReplaceAudioFile] = useState(false)
-  
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
@@ -35,8 +87,6 @@ export default function UploadModal({ onClose, editSong = null }) {
   const isEditMode = editSong !== null
 
   useEffect(() => {
-    setIsVisible(true)
-
     // If editing, populate the form with existing data
     if (isEditMode && editSong) {
       setFormData({
@@ -48,87 +98,20 @@ export default function UploadModal({ onClose, editSong = null }) {
     }
   }, [isEditMode, editSong])
 
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape") {
-        handleClose()
-      }
+  const handleSong = (file) => {
+    // The file name fills the title in, until someone types their own
+    const nameOf = (f) => f?.name.replace(/\.[^/.]+$/, "")
+    if (!formData.title || formData.title === nameOf(selectedFile)) {
+      setFormData((prev) => ({ ...prev, title: nameOf(file) }))
     }
-    document.addEventListener("keydown", handleEscape)
-    return () => document.removeEventListener("keydown", handleEscape)
-  }, [])
-
-  const handleClose = () => {
-    setIsVisible(false)
-    setTimeout(onClose, 300)
+    setSelectedFile(file)
   }
 
-  const handleDrag = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true)
-    } else if (e.type === "dragleave") {
-      setDragActive(false)
-    }
-  }
-
-  const handleDrop = async (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDragActive(false)
-
-    const files = e.dataTransfer.files
-    if (files && files[0] && files[0].type.startsWith("audio/")) {
-      setSelectedFile(files[0])
-      if (isEditMode) {
-        setReplaceAudioFile(true)
-      }
-      if (!formData.title || (isEditMode && replaceAudioFile)) {
-        setFormData((prev) => ({
-          ...prev,
-          title: files[0].name.replace(/\.[^/.]+$/, ""),
-        }))
-      }
-    }
-  }
-
-  const handleFileSelect = async (e) => {
-    const file = e.target.files[0]
-    if (file && file.type.startsWith("audio/")) {
-      setSelectedFile(file)
-      if (isEditMode) {
-        setReplaceAudioFile(true)
-      }
-      if (!formData.title || (isEditMode && replaceAudioFile)) {
-        setFormData((prev) => ({
-          ...prev,
-          title: file.name.replace(/\.[^/.]+$/, ""),
-        }))
-      }
-    }
-  }
-
-  const handleCoverSelect = (e) => {
-    const file = e.target.files[0]
-    if (file && file.type.startsWith("image/")) {
-      setSelectedCover(file)
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        setCoverPreview(e.target.result)
-      }
-      reader.readAsDataURL(file)
-    }
-  }
-
-  const handleReplaceAudio = () => {
-    setReplaceAudioFile(true)
-    setSelectedFile(null)
-  }
-
-  const handleCancelReplaceAudio = () => {
-    setReplaceAudioFile(false)
-    setSelectedFile(null)
+  const handleCover = (file) => {
+    setSelectedCover(file)
+    const reader = new FileReader()
+    reader.onload = (e) => setCoverPreview(e.target.result)
+    reader.readAsDataURL(file)
   }
 
   const handleDelete = async () => {
@@ -140,6 +123,7 @@ export default function UploadModal({ onClose, editSong = null }) {
       onClose()
     } catch (error) {
       console.error('Failed to delete song', error)
+      showErrorToast(reasonOf(error, 'Failed to delete the song'))
       setIsDeleting(false)
       setShowDeleteConfirm(false)
     }
@@ -202,285 +186,94 @@ export default function UploadModal({ onClose, editSong = null }) {
 
       setUploadSuccess(true)
       window.dispatchEvent(new CustomEvent('songUploaded'))
-      setTimeout(() => {
-        handleClose()
-      }, 2000)
+      setTimeout(onClose, 2000)
     } catch (error) {
       console.error("Upload error:", error)
+      showErrorToast(reasonOf(error, isEditMode ? "The song could not be saved. Please try again." : "The song could not be uploaded. Please try again."))
     } finally {
       setIsUploading(false)
     }
   }
 
   if (uploadSuccess) {
-    return createPortal(
-      <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-3 sm:p-4">
-        <div
-          className={`card rounded-xl sm:rounded-2xl p-6 sm:p-8 max-w-xs sm:max-w-sm w-full shadow-2xl text-center transform transition-all duration-300 ${isVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
-            }`}
-        >
-          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-500 mx-auto mb-3 sm:mb-4" />
-          <h2 className="text-lg sm:text-xl font-bold mb-2">
-            {isEditMode ? "Update Successful!" : "Upload Successful!"}
-          </h2>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
-            {isEditMode
-              ? "Your song has been updated successfully."
-              : "Your song has been added to your library."
-            }
+    return (
+      <Modal title={isEditMode ? "Song Updated" : "Song Uploaded"} size="sm" onClose={onClose}>
+        <div className="py-2 text-center">
+          <CheckCircle className="w-14 h-14 text-emerald-600 dark:text-emerald-400 mx-auto mb-3" />
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            {isEditMode ? "Your changes are saved." : "Your song has been added to your uploads."}
           </p>
         </div>
-      </div>,
-      document.body
+      </Modal>
     )
   }
 
-  return createPortal(
-    <div
-      className="fixed inset-0 bg-black bg-opacity-60 flex items-start justify-center z-[60] p-3 sm:p-4 overflow-y-auto"
-    >
-      <div
-        className={`bg-white dark:bg-gray-800 card rounded-xl sm:rounded-2xl w-full max-w-sm sm:max-w-md shadow-2xl mt-4 sm:mt-8 transform transition-all duration-300 ${isVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
-          }`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg sm:text-xl font-bold">
-            {isEditMode ? "Edit Song" : "Upload Song"}
-          </h2>
-          <button
-            onClick={handleClose}
-            className="btn-ghost p-1.5 sm:p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
-            disabled={isUploading}
-          >
-            <X className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-        </div>
+  const busy = isUploading || isDeleting
+  const isComplete = formData.title && formData.artist && (isEditMode || (selectedFile && selectedCover))
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-          {/* Cover Image Upload */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Cover Image</label>
-            <div
-              className={`border-2 border-dashed rounded-lg sm:rounded-xl p-4 sm:p-6 text-center transition-all duration-200 cursor-pointer ${dragActive
-                ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
-                : "border-gray-300 dark:border-gray-600 hover:border-purple-400"
-                }`}
-              onClick={() => coverInputRef.current?.click()}
-            >
-              {coverPreview ? (
-                <div className="space-y-2 sm:space-y-3">
-                  <img
-                    src={coverPreview || "/placeholder.svg"}
-                    alt="Cover preview"
-                    className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg mx-auto"
-                  />
-                  <p className="text-xs sm:text-sm font-medium">Cover Image Selected</p>
-                  <p className="text-xs text-gray-500">Tap to change cover</p>
-                </div>
-              ) : (
-                <div className="space-y-2 sm:space-y-3">
-                  <Upload className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 mx-auto" />
-                  <div>
-                    <p className="font-medium text-xs sm:text-sm">Drop your cover image here</p>
-                    <p className="text-xs text-gray-500">PNG, JPG, JPEG supported</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-primary px-3 py-2 rounded-full text-xs"
-                  >
-                    Choose Cover
-                  </button>
-                </div>
-              )}
-            </div>
-            <input
-              ref={coverInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleCoverSelect}
-              className="hidden"
-              disabled={isUploading}
-            />
-          </div>
-
-          {/* Music File Upload/Replace Section */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium">Music File</label>
-
-              {/* In edit mode, show replace/cancel buttons when not replacing */}
-              {isEditMode && !replaceAudioFile && (
-                <button
-                  type="button"
-                  onClick={handleReplaceAudio}
-                  className="flex items-center space-x-1 text-xs text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>Replace</span>
-                </button>
-              )}
-            </div>
-
-            {/* Show current file info in edit mode when not replacing */}
-            {isEditMode && !replaceAudioFile ? (
-              <div className="border-2 border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl p-4 sm:p-6 text-center bg-gray-50 dark:bg-gray-700/50">
-                <Music className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 mx-auto mb-2 sm:mb-3" />
-                <p className="font-medium text-xs sm:text-sm text-gray-700 dark:text-gray-300">Current Audio File</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Tap "Replace" to upload a new file
-                </p>
-              </div>
-            ) : (
-              /* Show upload area for new uploads or when replacing in edit mode */
-              <div>
-                <div
-                  className={`border-2 border-dashed rounded-lg sm:rounded-xl p-4 sm:p-6 text-center transition-all duration-200 ${dragActive
-                    ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
-                    : "border-gray-300 dark:border-gray-600 hover:border-purple-400"
-                    }`}
-                  onDragEnter={handleDrag}
-                  onDragLeave={handleDrag}
-                  onDragOver={handleDrag}
-                  onDrop={handleDrop}
-                >
-                  {selectedFile ? (
-                    <div className="space-y-2 sm:space-y-3">
-                      <Music className="w-6 h-6 sm:w-8 sm:h-8 text-purple-500 mx-auto" />
-                      <p className="font-medium text-xs sm:text-sm break-all">{selectedFile.name}</p>
-                      <p className="text-xs text-gray-500">{(selectedFile.size / (1024 * 1024)).toFixed(2)} MB</p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedFile(null)
-                          if (fileInputRef.current) {
-                            fileInputRef.current.value = ""
-                          }
-                          if (isEditMode) {
-                            setReplaceAudioFile(false)
-                          } else {
-                            setFormData((prev) => ({ ...prev, title: "" }))
-                          }
-                        }}
-                        className="text-xs text-purple-600 hover:text-purple-700 underline"
-                      >
-                        Choose different file
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="space-y-2 sm:space-y-3">
-                      <Upload className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 mx-auto" />
-                      <div>
-                        <p className="font-medium text-xs sm:text-sm">
-                          {isEditMode ? "Drop your new music file here" : "Drop your music file here"}
-                        </p>
-                        <p className="text-xs text-gray-500">Supports MP3, WAV, M4A, and more</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="btn-primary px-3 py-2 rounded-full text-xs"
-                      >
-                        Choose File
-                      </button>
-                    </div>
-                  )}
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="audio/*"
-                    onChange={handleFileSelect}
-                    className="hidden"
-                    disabled={isUploading}
-                  />
-                </div>
-
-                {/* Cancel replace option in edit mode */}
-                {isEditMode && replaceAudioFile && (
-                  <div className="mt-2 text-center">
-                    <button
-                      type="button"
-                      onClick={handleCancelReplaceAudio}
-                      className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                    >
-                      Cancel replacement
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-3 sm:space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-2">Song Title *</label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                className="input-primary w-full px-3 py-2.5 sm:py-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm dark:text-white placeholder-gray-400"
-                required
-                disabled={isUploading}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Artist *</label>
-              <input
-                type="text"
-                value={formData.artist}
-                onChange={(e) => setFormData((prev) => ({ ...prev, artist: e.target.value }))}
-                className="input-primary w-full px-3 py-2.5 sm:py-2 border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm dark:text-white placeholder-gray-400"
-                required
-                disabled={isUploading}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Genre</label>
-              <input
-                type="text"
-                value={formData.genre}
-                onChange={(e) => setFormData((prev) => ({ ...prev, genre: e.target.value }))}
-                className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                placeholder="e.g., Pop, Hip Hop, Electronic"
-                disabled={isUploading}
-              />
-            </div>
-          </div>
-
-          <div className={`grid gap-3 ${isEditMode ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
-            {isEditMode && (
-              <button
-                type="button"
-                onClick={() => setShowDeleteConfirm(true)}
-                disabled={isUploading || isDeleting}
-                className="btn-ghost text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 w-full py-3 rounded-lg text-sm sm:text-base font-medium disabled:opacity-50"
-              >
-                Delete Song
-              </button>
-            )}
-            <button
-              type="submit"
-              disabled={
-                !formData.title ||
-                !formData.artist ||
-                (!isEditMode && !selectedFile) ||
-                (isEditMode && replaceAudioFile && !selectedFile) ||
-                isUploading ||
-                isDeleting
-              }
-              className={`btn-primary w-full py-3 rounded-full text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed ${!isEditMode && 'col-span-full'}`}
-            >
-              {isUploading
-                ? (isEditMode ? "Updating..." : "Uploading...")
-                : (isEditMode ? "Save Changes" : "Upload Song")
-              }
+  return (
+    <Modal
+      title={isEditMode ? "Edit Song" : "Upload Song"}
+      onClose={onClose}
+      busy={busy}
+      footer={
+        <>
+          {isEditMode && (
+            <button type="button" onClick={() => setShowDeleteConfirm(true)} disabled={busy} className="mr-auto py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50">
+              Delete<span className="hidden sm:inline"> Song</span>
             </button>
-          </div>
-        </form>
-      </div>
+          )}
+          <button type="button" onClick={onClose} disabled={busy} className="btn-secondary">Cancel</button>
+          <button type="submit" form="song-form" disabled={!isComplete || busy} className="btn-primary">
+            {isUploading ? (isEditMode ? "Saving..." : "Uploading...") : isEditMode ? "Save Changes" : "Upload Song"}
+          </button>
+        </>
+      }
+    >
+      <form id="song-form" onSubmit={handleSubmit} className="space-y-5">
+        <FilePicker
+          kind="image"
+          label={isEditMode ? "Cover Image" : "Cover Image *"}
+          title={selectedCover ? selectedCover.name : coverPreview ? "Current cover" : "No cover chosen"}
+          hint="PNG or JPG. You can also drop it here."
+          button={coverPreview ? "Change Cover" : "Choose Cover"}
+          disabled={busy}
+          onFile={handleCover}
+          icon={coverPreview
+            ? <img src={coverPreview} onError={onCoverError} alt="Cover preview" className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
+            : <span className={pickerIcon}><Image className="w-7 h-7" /></span>}
+        />
+
+        <FilePicker
+          kind="audio"
+          label={isEditMode ? "Music File" : "Music File *"}
+          title={selectedFile ? selectedFile.name : isEditMode ? "Current audio file" : "No file chosen"}
+          hint={selectedFile ? `${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB` : "MP3, WAV, M4A and more. You can also drop it here."}
+          button={isEditMode ? "Replace File" : selectedFile ? "Change File" : "Choose File"}
+          disabled={busy}
+          onFile={handleSong}
+          icon={<span className={pickerIcon}><Music className="w-7 h-7" /></span>}
+        >
+          {isEditMode && selectedFile && (
+            <button type="button" onClick={() => setSelectedFile(null)} disabled={busy} className="text-sm text-gray-600 dark:text-gray-400 hover:underline">Keep the current one</button>
+          )}
+        </FilePicker>
+
+        {[["title", "Song Title *", "Song title"], ["artist", "Artist *", "Artist name"], ["genre", "Genre", "e.g., Pop, Hip Hop, Electronic"]].map(([key, label, placeholder]) => (
+          <label key={key} className="block">
+            <span className="field-label">{label}</span>
+            <input
+              type="text"
+              value={formData[key]}
+              onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))}
+              placeholder={placeholder}
+              className="field"
+              required={key !== "genre"}
+              disabled={busy}
+            />
+          </label>
+        ))}
+      </form>
 
       <ConfirmModal
         isOpen={showDeleteConfirm}
@@ -492,7 +285,6 @@ export default function UploadModal({ onClose, editSong = null }) {
         isDangerous={true}
         isLoading={isDeleting}
       />
-    </div>,
-    document.body
+    </Modal>
   )
 }

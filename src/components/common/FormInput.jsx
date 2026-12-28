@@ -14,7 +14,7 @@ export default function FormInput({
     const hasError = form.errors[field.name] && form.touched[field.name]
     return (
         <div className="space-y-1 sm:space-y-2">
-            <label className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 {field.name === 'confirmPassword' ? 'Confirm Password' :
                     field.name.charAt(0).toUpperCase() + field.name.slice(1)}
             </label>
@@ -25,7 +25,7 @@ export default function FormInput({
                     {...props}
                     type={showPasswordToggle ? (showPassword ? "text" : "password") : type}
                     placeholder={placeholder}
-                    className={`w-full pl-8 sm:pl-10 ${showPasswordToggle ? 'pr-10 sm:pr-12' : 'pr-3 sm:pr-4'} py-2.5 sm:py-3 bg-gray-100/80 dark:bg-gray-700/80 rounded-xl border transition-all duration-300 focus:outline-none focus:bg-white dark:focus:bg-gray-600 text-sm sm:text-base ${hasError
+                    className={`w-full pl-8 sm:pl-10 ${showPasswordToggle ? 'pr-10 sm:pr-12' : 'pr-3 sm:pr-4'} py-2.5 sm:py-3 bg-gray-50 dark:bg-white/5 rounded-xl border transition-all duration-300 focus:outline-none text-base sm:text-sm ${hasError
                         ? "border-red-500" 
                         : "border-gray-300 dark:border-white/10 focus:border-purple-500 dark:focus:border-purple-500"
                         }`}

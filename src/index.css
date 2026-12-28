@@ -229,23 +229,28 @@
 
     /* Pills & Buttons */
     .btn-primary {
-        @apply aurora-bg text-white rounded-full font-medium transition-all duration-300;
+        @apply bg-purple-600 hover:bg-purple-700 text-white rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
     }
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.5);
+
+    .btn-danger {
+        @apply bg-red-600 hover:bg-red-700 text-white rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
     }
 
     .btn-secondary {
-        @apply bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 text-gray-900 dark:text-white rounded-full font-medium transition-all duration-300 border border-gray-200 dark:border-white/5;
+        @apply bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 text-gray-900 dark:text-white rounded-full px-5 py-2.5 text-sm font-medium transition-colors border border-gray-200 dark:border-white/5 disabled:opacity-50 disabled:cursor-not-allowed;
     }
 
     .btn-ghost {
         @apply bg-transparent hover:bg-black/10 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white rounded-full font-medium transition-all duration-300;
     }
 
-    .input-primary {
-        @apply bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-white/10 text-gray-900 dark:text-white rounded-2xl transition-all duration-300 focus:outline-none focus:border-aurora-violet focus:ring-1 focus:ring-aurora-violet;
+    /* 16px on phones: with smaller text an iPhone zooms into the page */
+    .field {
+        @apply w-full px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-300 dark:border-white/10 text-gray-900 dark:text-white text-base sm:text-sm placeholder-gray-500 dark:placeholder-gray-400 transition-colors focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500;
+    }
+
+    .field-label {
+        @apply block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300;
     }
 
     .card {

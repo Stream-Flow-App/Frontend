@@ -4,7 +4,7 @@ import { formatArtists, formatTime } from '../../utils/songDisplayUtils'
 import SongCover from './SongCover'
 import SongInfo from './SongInfo'
 import SongMenu from './SongMenu'
-import DeleteConfirmModal from './DeleteConfirmModal'
+import ConfirmModal from '../common/ConfirmModal'
 
 export default function SongCard({
   song,
@@ -154,11 +154,13 @@ export default function SongCard({
         />
       </div>
 
-      <DeleteConfirmModal
-        show={showDeleteConfirm}
-        songTitle={displayTitle}
+      <ConfirmModal
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
         onConfirm={confirmDelete}
-        onCancel={() => setShowDeleteConfirm(false)}
+        title="Delete Song"
+        confirmText="Delete"
+        message={<>Delete <b className="text-gray-900 dark:text-white">{displayTitle}</b>? This cannot be undone. The song also leaves every playlist and the queue.</>}
       />
     </>
   )

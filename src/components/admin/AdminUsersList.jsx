@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import Modal from '../common/Modal';
 import { fetchAdminUsers, updateAdminUserBan, updateAdminUserRole, problemOf } from '../../utils/adminApiUtils';
 import { Shield, AlertTriangle, ShieldAlert, Search, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { PuffLoader } from 'react-spinners';
@@ -325,56 +325,45 @@ export default function AdminUsersList() {
       />
 
       {/* Ban Confirmation Modal */}
-      {banningUser && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-scale-in">
-            <div className="flex items-center space-x-3 text-red-500 dark:text-red-400 mb-4">
-              <ShieldAlert size={24} />
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white">Manage User Ban</h3>
+      {banningUser && (
+        <Modal
+          title="Manage User Ban"
+          onClose={() => setBanningUser(null)}
+          icon={
+            <div className="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400">
+              <ShieldAlert className="w-5 h-5" />
             </div>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              You are managing the suspension for <span className="font-semibold text-gray-900 dark:text-white">{banningUser.username}</span>.
-              {isSuspended(banningUser) && (
-                <span className="block mt-2 text-yellow-600 dark:text-yellow-400">
-                  {!isBanned(banningUser) ? 'This account is deactivated.' : banningUser.isActive ? `Currently banned until: ${new Date(banningUser.bannedUntil).toLocaleString()}` : 'Currently banned forever.'}
-                  {banningUser.suspendedByAdmin && ' An admin decided this, so only an admin can change it.'}
-                </span>
-              )}
-              {banDuration === 'forever' && <span className="block mt-2">Their songs, albums and playlists are hidden until the ban is lifted.</span>}
-            </p>
-            
-            <div className="mb-6">
-              <label className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Ban Duration</label>
-              <select
-                value={banDuration}
-                onChange={(e) => setBanDuration(e.target.value)}
-                className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5"
-              >
-                <option value="24">24 Hours</option>
-                <option value="168">7 Days</option>
-                <option value="720">30 Days</option>
-                <option value="forever">Forever</option>
-                <option value="0">Unban (Remove Suspension)</option>
-              </select>
-            </div>
-
-            <div className="flex space-x-3 justify-end">
-              <button
-                onClick={() => setBanningUser(null)}
-                className="px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                Cancel
+          }
+          footer={
+            <>
+              <button type="button" onClick={() => setBanningUser(null)} className="btn-secondary">Cancel</button>
+              <button type="button" onClick={handleBan} className={banDuration === '0' ? 'btn-primary' : 'btn-danger'}>
+                {banDuration === '0' ? 'Lift Ban' : 'Ban User'}
               </button>
-              <button
-                onClick={handleBan}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium transition-colors"
-              >
-                Apply
-              </button>
-            </div>
+            </>
+          }
+        >
+          <div className="mb-5 space-y-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+            <p>You are managing the suspension for <b className="text-gray-900 dark:text-white">{banningUser.username}</b>.</p>
+            {isSuspended(banningUser) && (
+              <p className="text-yellow-800 dark:text-yellow-400">
+                {!isBanned(banningUser) ? 'This account is deactivated.' : banningUser.isActive ? `Currently banned until: ${new Date(banningUser.bannedUntil).toLocaleString()}` : 'Currently banned forever.'}
+                {banningUser.suspendedByAdmin && ' An admin decided this, so only an admin can change it.'}
+              </p>
+            )}
+            {banDuration === 'forever' && <p>Their songs, albums and playlists are hidden until the ban is lifted.</p>}
           </div>
-        </div>,
-        document.body
+          <label className="block">
+            <span className="field-label">Ban Duration</span>
+            <select value={banDuration} onChange={(e) => setBanDuration(e.target.value)} className="field dark:[&>option]:bg-[#1c1c1c]">
+              <option value="24">24 Hours</option>
+              <option value="168">7 Days</option>
+              <option value="720">30 Days</option>
+              <option value="forever">Forever</option>
+              <option value="0">Unban (Remove Suspension)</option>
+            </select>
+          </label>
+        </Modal>
       )}
     </div>
   );

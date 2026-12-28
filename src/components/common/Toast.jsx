@@ -41,13 +41,13 @@ const Toast = ({
   const getToastStyles = () => {
     switch (type) {
       case TOAST_TYPES.SUCCESS:
-        return 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
+        return 'bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
       case TOAST_TYPES.ERROR:
-        return 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
+        return 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
       case TOAST_TYPES.WARNING:
-        return 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-yellow-800 dark:text-yellow-200'
+        return 'bg-yellow-50 dark:bg-yellow-950 border border-yellow-200 dark:border-yellow-800 text-yellow-800 dark:text-yellow-200'
       default:
-        return 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+        return 'bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
     }
   }
 
@@ -70,7 +70,7 @@ const Toast = ({
     <div
       className={`w-full max-w-xs sm:max-w-sm transform transition-all duration-300 ${
         show ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
-      } ${getToastStyles()} rounded-lg shadow-lg p-2 sm:p-3`}
+      } ${getToastStyles()} rounded-xl shadow-lg p-3`}
     >
       <div className="flex items-start space-x-2 sm:space-x-3">
         <div className="flex-shrink-0">

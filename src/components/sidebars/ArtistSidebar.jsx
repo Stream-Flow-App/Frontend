@@ -2,135 +2,12 @@ import { useState, useEffect, useCallback } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { Library, Plus, Heart, X, Upload, ListMusic, ShieldAlert, LayoutDashboard, Compass } from "lucide-react"
 import UploadModal from "../uploads/UploadModal"
+import PlaylistFormModal from "../modals/PlaylistFormModal"
 import CreateAlbumModal from "../uploads/CreateAlbumModal"
 import { useMusic } from "../../context/MusicContext"
 import { useAuth } from "../../context/AuthContext"
 import { showErrorToast } from "../../utils/toastUtils"
 import { reasonOf } from "../../utils/libraryUtils"
-
-// Create Playlist Modal Component
-const CreatePlaylistModal = ({ isOpen, onClose, onCreatePlaylist }) => {
-  const [name, setName] = useState("")
-  const [description, setDescription] = useState("")
-  const [isPublic, setIsPublic] = useState(false)
-  const [isVisible, setIsVisible] = useState(false)
-
-  useEffect(() => {
-    if (isOpen) {
-      setIsVisible(true)
-    }
-  }, [isOpen])
-
-  const handleClose = useCallback(() => {
-    setIsVisible(false)
-    setTimeout(() => {
-      setName("")
-      setDescription("")
-      setIsPublic(false)
-      onClose()
-    }, 300)
-  }, [onClose])
-
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape" && isOpen) {
-        handleClose()
-      }
-    }
-    document.addEventListener("keydown", handleEscape)
-    return () => document.removeEventListener("keydown", handleEscape)
-  }, [isOpen, handleClose])
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (name.trim()) {
-      onCreatePlaylist(name.trim(), description.trim(), isPublic)
-      handleClose()
-    }
-  }
-
-  if (!isOpen) return null
-
-  return (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-60 flex items-start justify-center z-[60] p-4 overflow-y-auto"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          handleClose()
-        }
-      }}
-    >
-      <div
-        className={`bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md shadow-2xl mt-8 transform transition-all duration-300 ${isVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
-          }`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Create Playlist</h2>
-          <button
-            onClick={handleClose}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Playlist Name *
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={30}
-              placeholder="Enter playlist name"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm dark:text-white placeholder-gray-400"
-              autoFocus
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Description
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Add a description for your playlist"
-              maxLength={70}
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm dark:text-white placeholder-gray-400 resize-none"
-            />
-          </div>
-
-          <div className="flex items-center space-x-3">
-            <input
-              type="checkbox"
-              id="isPublic"
-              checked={isPublic}
-              onChange={(e) => setIsPublic(e.target.checked)}
-              className="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded focus:ring-purple-500 dark:focus:ring-purple-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-            />
-            <label htmlFor="isPublic" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Make playlist public
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={!name.trim()}
-            className="w-full bg-purple-600 text-white py-3 rounded-full font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            Create Playlist
-          </button>
-        </form>
-      </div>
-    </div>
-  )
-}
 
 export default function ArtistSidebar({ isOpen, onClose }) {
   const [showUploadModal, setShowUploadModal] = useState(false)
@@ -349,11 +226,7 @@ export default function ArtistSidebar({ isOpen, onClose }) {
       {showCreateAlbumModal && <CreateAlbumModal onClose={() => setShowCreateAlbumModal(false)} />}
 
       {/* Create Playlist Modal */}
-      <CreatePlaylistModal
-        isOpen={showCreatePlaylist}
-        onClose={() => setShowCreatePlaylist(false)}
-        onCreatePlaylist={handleCreatePlaylist}
-      />
+      {showCreatePlaylist && <PlaylistFormModal onClose={() => setShowCreatePlaylist(false)} onSave={handleCreatePlaylist} />}
     </>
   )
 }

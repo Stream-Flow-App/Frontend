@@ -1,4 +1,4 @@
-import { ListMusic, Edit2, Trash2, X, Search, Globe, Lock, Share2, Copy, Check, Save } from "lucide-react"
+import { ListMusic, Edit2, Trash2, Search, Globe, Lock, Share2, Copy, Check, Save } from "lucide-react"
 import SongCard from "../songCard/SongCard.jsx"
 import { useMusic } from "../../context/MusicContext"
 import { useAuth } from "../../context/AuthContext"
@@ -7,187 +7,8 @@ import { useState, useEffect } from "react"
 import * as playlistUtils from "../../utils/playlistUtils"
 import { isOwnedBy, savedCopyOf, descriptionOf, reasonOf, songsIn } from "../../utils/libraryUtils"
 import { showToast } from "../../utils/toastUtils"
-
-// Edit Playlist Modal Component
-const EditPlaylistModal = ({ isOpen, onClose, playlist, onUpdatePlaylist }) => {
-  const [name, setName] = useState(playlist?.name || "")
-  const [description, setDescription] = useState(descriptionOf(playlist))
-  const [isPublic, setIsPublic] = useState(playlist?.isPublic || false)
-  const [isVisible, setIsVisible] = useState(false)
-
-  useEffect(() => {
-    if (isOpen && playlist) {
-      setName(playlist.name || "")
-      setDescription(descriptionOf(playlist))
-      setIsPublic(playlist.isPublic || false)
-      setIsVisible(true)
-    }
-  }, [isOpen, playlist])
-
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape" && isOpen) {
-        handleClose()
-      }
-    }
-    document.addEventListener("keydown", handleEscape)
-    return () => document.removeEventListener("keydown", handleEscape)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen])
-
-  const handleClose = () => {
-    setIsVisible(false)
-    setTimeout(() => {
-      setName(playlist?.name || "")
-      setDescription(descriptionOf(playlist))
-      setIsPublic(playlist?.isPublic || false)
-      onClose()
-    }, 300)
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (name.trim()) {
-      onUpdatePlaylist(name.trim(), description.trim(), isPublic)
-      handleClose()
-    }
-  }
-
-  if (!isOpen || !playlist) return null
-
-  return (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-60 flex items-start justify-center z-[60] p-3 sm:p-4 overflow-y-auto"
-    >
-      <div
-        className={`card rounded-xl sm:rounded-2xl w-full max-w-sm sm:max-w-md shadow-2xl mt-4 sm:mt-8 transform transition-all duration-300 ${isVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
-          }`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Edit Playlist</h2>
-          <button
-            onClick={handleClose}
-            className="btn-ghost p-2 rounded-lg"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Playlist Name *
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={30}
-              placeholder="Enter playlist name"
-              className="input-primary w-full px-3 py-2.5 sm:py-2 rounded-lg text-sm placeholder-gray-400"
-              autoFocus
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Description
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Add a description for your playlist"
-              maxLength={70}
-              rows={3}
-              className="input-primary w-full px-3 py-2.5 sm:py-2 rounded-lg text-sm placeholder-gray-400 resize-none"
-            />
-          </div>
-
-          <div className="flex items-center space-x-3">
-            <input
-              type="checkbox"
-              id="editIsPublic"
-              checked={isPublic}
-              onChange={(e) => setIsPublic(e.target.checked)}
-              className="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded focus:ring-purple-500 dark:focus:ring-purple-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-            />
-            <label htmlFor="editIsPublic" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Make playlist public
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={!name.trim()}
-            className="btn-primary w-full py-3 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Save Changes
-          </button>
-        </form>
-      </div>
-    </div>
-  )
-}
-
-// Delete Playlist Confirmation Modal Component
-const DeletePlaylistModal = ({ isOpen, onClose, playlist, onConfirmDelete, isSavedCopy }) => {
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose()
-      }
-    }
-    document.addEventListener("keydown", handleEscape)
-    return () => document.removeEventListener("keydown", handleEscape)
-  }, [isOpen, onClose])
-
-  if (!isOpen || !playlist) return null
-  const count = (playlist.audio || playlist.songs || []).length
-
-  return (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 sm:p-4"
-    >
-      <div
-        className="card rounded-xl sm:rounded-2xl p-4 sm:p-6 max-w-xs sm:max-w-sm w-full shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4 bg-red-100 dark:bg-red-900/30 rounded-full">
-          <Trash2 className="w-5 h-5 sm:w-6 sm:h-6 text-red-600 dark:text-red-400" />
-        </div>
-
-        <h3 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-center">{isSavedCopy ? "Remove from Library" : "Delete Playlist"}</h3>
-
-        <p className="text-gray-600 dark:text-gray-400 mb-3 sm:mb-4 text-xs sm:text-sm text-center">
-          Are you sure you want to {isSavedCopy ? "remove" : "delete"} <span className="font-semibold">"{playlist.name}"</span>?
-        </p>
-
-        <p className="text-gray-500 dark:text-gray-500 mb-4 sm:mb-6 text-xs text-center">
-          {isSavedCopy
-            ? (playlist.isSavedAlbum ? "It leaves your library. You can save the album again any time." : "Your saved copy goes, with any changes you made to it. The original stays.")
-            : `This action cannot be undone. The playlist has ${count} ${count === 1 ? "song" : "songs"}; the songs themselves stay on StreamFlow.`}
-        </p>
-
-        <div className="flex space-x-2 sm:space-x-3">
-          <button
-            onClick={onClose}
-            className="btn-secondary flex-1 px-3 sm:px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-medium"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onConfirmDelete}
-            className="flex-1 px-3 sm:px-4 py-2.5 sm:py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-xs sm:text-sm font-medium"
-          >
-            Delete
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
+import PlaylistFormModal from "../modals/PlaylistFormModal"
+import ConfirmModal from "../common/ConfirmModal"
 
 export default function PlaylistPage() {
   const { state, deletePlaylist, updatePlaylist, removeSongFromPlaylist, fetchPlaylists } = useMusic()
@@ -334,6 +155,11 @@ export default function PlaylistPage() {
     )
   }
 
+  // What the delete button takes away: the playlist itself, or only the saved copy
+  const removable = isOwner ? playlist : savedCopy
+  const isSavedCopy = isSavedAlbum || !isOwner
+  const removableCount = (removable?.audio || removable?.songs || []).length
+
   return (
     <>
       <div className="space-y-4 sm:space-y-6">
@@ -462,21 +288,26 @@ export default function PlaylistPage() {
         )}
       </div>
 
-      {/* Edit Playlist Modal */}
-      <EditPlaylistModal
-        isOpen={showEditModal}
-        onClose={() => setShowEditModal(false)}
-        playlist={playlist}
-        onUpdatePlaylist={handleUpdatePlaylist}
-      />
+      {showEditModal && playlist && (
+        <PlaylistFormModal playlist={playlist} onClose={() => setShowEditModal(false)} onSave={handleUpdatePlaylist} />
+      )}
 
-      {/* Delete Playlist Confirmation Modal */}
-      <DeletePlaylistModal
-        isOpen={showDeleteModal}
+      <ConfirmModal
+        isOpen={showDeleteModal && Boolean(removable)}
         onClose={() => setShowDeleteModal(false)}
-        playlist={isOwner ? playlist : savedCopy}
-        isSavedCopy={isSavedAlbum || !isOwner}
-        onConfirmDelete={handleConfirmDelete}
+        onConfirm={handleConfirmDelete}
+        title={isSavedCopy ? "Remove from Library" : "Delete Playlist"}
+        confirmText={isSavedCopy ? "Remove" : "Delete"}
+        message={removable && (
+          <>
+            {isSavedCopy ? "Remove" : "Delete"} <b className="text-gray-900 dark:text-white">{removable.name}</b>?{" "}
+            {!isSavedCopy
+              ? `This cannot be undone. The playlist has ${removableCount} ${removableCount === 1 ? "song" : "songs"}; the songs themselves stay on StreamFlow.`
+              : removable.isSavedAlbum
+                ? "It leaves your library. You can save the album again any time."
+                : "Your saved copy goes, with any changes you made to it. The original stays."}
+          </>
+        )}
       />
     </>
   )

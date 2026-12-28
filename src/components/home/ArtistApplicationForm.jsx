@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../utils/authUtils';
+import { showErrorToast } from '../../utils/toastUtils';
 import { ShieldCheck, Music, Clock, AlertCircle } from 'lucide-react';
 
 export default function ArtistApplicationForm() {
@@ -74,7 +75,7 @@ export default function ArtistApplicationForm() {
       window.scrollTo(0, 0);
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.message || 'Network error. Please try again.');
+      showErrorToast(err.response?.data?.message || 'Network error. Please try again.');
     } finally {
       setSubmitting(false);
     }

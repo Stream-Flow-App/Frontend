@@ -2,8 +2,9 @@ import { useState, useEffect } from "react"
 import { Formik, Field } from "formik"
 import { useAuth } from "../../context/AuthContext"
 import FormInput from "../common/FormInput"
+import Modal from "../common/Modal"
 import * as Yup from "yup"
-import { X, Mail, Lock, User } from "lucide-react"
+import { Mail, Lock, User } from "lucide-react"
 import { requestPasswordReset } from "../../utils/authUtils"
 import { newPassword } from "../../utils/passwordRule"
 
@@ -48,7 +49,6 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
   const [mode, setMode] = useState(initialMode)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [isVisible, setIsVisible] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
 
   useEffect(() => {
@@ -76,9 +76,6 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
   useEffect(() => {
     if (isOpen) {
       setMode(initialMode)
-      setIsVisible(true)
-    } else {
-      setIsVisible(false)
     }
   }, [isOpen, initialMode])
 
@@ -182,19 +179,10 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
   }
 
   const handleClose = () => {
-    setIsVisible(false)
-    setTimeout(() => {
-      setMode("signin")
-      setShowPassword(false)
-      setShowConfirmPassword(false)
-        onClose()
-    }, 300)
-  }
-
-  const handleBackgroundClick = (e) => {
-    if (e.target === e.currentTarget) {
-      handleClose()
-    }
+    setMode("signin")
+    setShowPassword(false)
+    setShowConfirmPassword(false)
+    onClose()
   }
 
   const clearAllForms = () => {
@@ -216,32 +204,14 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
   if (!isOpen) return null
 
   return (
-    <div
-      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] p-2 sm:p-4"
+    <Modal
+      title={mode === "signin" ? "Welcome Back" : mode === "signup" ? "Join StreamFlow" : "Reset Password"}
+      onClose={handleClose}
+      busy={isLoading}
     >
-      <div
-        className={`bg-white/95 dark:bg-gray-800/95 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 w-full max-w-sm mx-2 sm:max-w-md sm:mx-0 transform transition-all duration-300 ${
-          isVisible ? "translate-y-0 opacity-100 scale-100" : "translate-y-8 opacity-0 scale-95"
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200/50 dark:border-gray-700/50">
-          <h2 className="text-lg sm:text-2xl font-bold bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
-            {mode === "signin" ? "Welcome Back" : mode === "signup" ? "Join StreamFlow" : "Reset Password"}
-          </h2>
-          <button
-            onClick={handleClose}
-            className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            disabled={isLoading}
-          >
-            <X className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-        </div>
-
         {/* Sign In Form */}
         {mode === "signin" && (
-          <div className="p-4 sm:p-6">
+          <div>
             <Formik
               initialValues={signInValues}
               validationSchema={signInSchema}
@@ -290,7 +260,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                       <button
                         type="button"
                         onClick={() => switchMode("forgot-password")}
-                        className="text-xs sm:text-sm text-purple-600 hover:text-purple-700 font-medium transition-colors"
+                        className="text-xs sm:text-sm text-purple-600 dark:text-purple-400 hover:underline font-medium transition-colors"
                       >
                         Forgot Password?
                       </button>
@@ -299,7 +269,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     <button
                       type="submit"
                       disabled={isSubmitting || isLoading}
-                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-full font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
+                      className="btn-primary w-full !py-3 !mt-6"
                     >
                       {isSubmitting || isLoading ? "Signing In..." : "Sign In"}
                     </button>
@@ -310,7 +280,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                         type="button"
                         onClick={() => switchMode("signup")}
                         disabled={isSubmitting || isLoading}
-                        className="text-purple-600 hover:text-purple-700 font-semibold transition-colors disabled:opacity-50"
+                        className="text-purple-600 dark:text-purple-400 hover:underline font-semibold transition-colors disabled:opacity-50"
                       >
                         Sign up here
                       </button>
@@ -323,7 +293,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
 
         {/* Sign Up Form */}
         {mode === "signup" && (
-          <div className="p-4 sm:p-6">
+          <div>
             <Formik
               initialValues={signUpValues}
               validationSchema={signUpSchema}
@@ -388,7 +358,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     <button
                       type="submit"
                       disabled={isSubmitting || isLoading}
-                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-full font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
+                      className="btn-primary w-full !py-3 !mt-6"
                     >
                       {isSubmitting || isLoading ? "Creating Account..." : "Create Account"}
                     </button>
@@ -399,7 +369,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                         type="button"
                         onClick={() => switchMode("signin")}
                         disabled={isSubmitting || isLoading}
-                        className="text-purple-600 hover:text-purple-700 font-semibold transition-colors disabled:opacity-50"
+                        className="text-purple-600 dark:text-purple-400 hover:underline font-semibold transition-colors disabled:opacity-50"
                       >
                         Sign in here
                       </button>
@@ -412,7 +382,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
 
         {/* Forgot Password Form */}
         {mode === "forgot-password" && (
-          <div className="p-4 sm:p-6">
+          <div>
             <Formik
               initialValues={forgotPasswordValues}
               validationSchema={forgotPasswordSchema}
@@ -441,7 +411,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     <button
                       type="submit"
                       disabled={isSubmitting || isLoading}
-                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-full font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
+                      className="btn-primary w-full !py-3 !mt-6"
                     >
                       {isSubmitting || isLoading ? "Sending..." : "Send Reset Link"}
                     </button>
@@ -452,7 +422,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                         type="button"
                         onClick={() => switchMode("signin")}
                         disabled={isSubmitting || isLoading}
-                        className="text-purple-600 hover:text-purple-700 font-semibold transition-colors disabled:opacity-50"
+                        className="text-purple-600 dark:text-purple-400 hover:underline font-semibold transition-colors disabled:opacity-50"
                       >
                         Sign in
                       </button>
@@ -462,7 +432,6 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
             </Formik>
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   )
 }
