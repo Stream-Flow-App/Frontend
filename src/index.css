@@ -6,6 +6,15 @@
 @import '@fontsource/syne/700.css';
 @import '@fontsource/syne/800.css';
 
+/* Syne draws 0 and 1 like the letters o and I, so digits in headings come from the text font */
+@font-face {
+    font-family: "Digits";
+    src: url('@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2') format('woff2');
+    font-weight: 600 800;
+    font-display: swap;
+    unicode-range: U+30-39;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -163,7 +172,7 @@
     }
 
     h1, h2, h3, h4, h5, h6 {
-        font-family: "Syne", sans-serif;
+        font-family: "Digits", "Syne", sans-serif;
         font-weight: 700;
         letter-spacing: -0.02em;
     }
@@ -188,7 +197,18 @@
 @layer components {
     /* Glass Effect 2.0 */
     .glass-panel {
-        @apply bg-surface-panel border border-surface-border backdrop-blur-xl shadow-island;
+        @apply bg-white/90 dark:bg-[#1c1c1c]/90 border border-gray-200 dark:border-white/10 backdrop-blur-xl shadow-lg;
+    }
+
+    /* One surface for every song, album and playlist card */
+    .tile {
+        @apply bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg;
+    }
+
+    /* As many cards in a row as fit, never fewer than two */
+    .tiles {
+        @apply grid gap-4 lg:gap-5;
+        grid-template-columns: repeat(auto-fill, minmax(min(170px, calc(50% - 0.5rem)), 1fr));
     }
 
     .glass-effect {
@@ -207,19 +227,6 @@
         background: linear-gradient(135deg, theme('colors.aurora-violet'), theme('colors.aurora-cyan'));
     }
 
-    /* Spring-physics Hover Effects */
-    .hover-spring {
-        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
-    }
-    .hover-spring:hover {
-        transform: translateY(-4px) scale(1.02);
-        box-shadow: 0 20px 40px -10px rgba(139, 92, 246, 0.3);
-    }
-
-    .song-card-hover {
-        @apply hover-spring;
-    }
-
     /* Pills & Buttons */
     .btn-primary {
         @apply aurora-bg text-white rounded-full font-medium transition-all duration-300;
@@ -230,7 +237,7 @@
     }
 
     .btn-secondary {
-        @apply bg-white/10 hover:bg-white/20 text-white rounded-full font-medium transition-all duration-300 border border-white/5;
+        @apply bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 text-gray-900 dark:text-white rounded-full font-medium transition-all duration-300 border border-gray-200 dark:border-white/5;
     }
 
     .btn-ghost {
@@ -252,11 +259,6 @@ input[type="range"] {
 }
 input[type="range"]::-webkit-slider-thumb {
     @apply appearance-none w-4 h-4 rounded-full bg-aurora-violet shadow-[0_0_10px_rgba(139,92,246,0.8)] cursor-pointer transition-transform hover:scale-125;
-}
-
-/* Image Ambient Shadows */
-.ambient-shadow {
-    filter: drop-shadow(0 20px 30px rgba(139, 92, 246, 0.3));
 }
 
 .scroll-mask-x {

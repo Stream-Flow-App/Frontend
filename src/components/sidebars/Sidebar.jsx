@@ -121,7 +121,7 @@ const CreatePlaylistModal = ({ isOpen, onClose, onCreatePlaylist }) => {
           <button
             type="submit"
             disabled={!name.trim()}
-            className="w-full bg-purple-500 text-white py-3 rounded-lg font-medium hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full bg-purple-600 text-white py-3 rounded-full font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Create Playlist
           </button>
@@ -133,7 +133,7 @@ const CreatePlaylistModal = ({ isOpen, onClose, onCreatePlaylist }) => {
 
 export default function Sidebar({ isOpen, onClose }) {
   const [showCreatePlaylist, setShowCreatePlaylist] = useState(false)
-  const [sidebarWidth, setSidebarWidth] = useState(320) // Default width
+  const [sidebarWidth, setSidebarWidth] = useState(280) // Default width
   const [isResizing, setIsResizing] = useState(false)
   const location = useLocation()
   const { state, createPlaylist } = useMusic()
@@ -151,10 +151,10 @@ export default function Sidebar({ isOpen, onClose }) {
   const resize = useCallback((e) => {
     if (isResizing) {
       const newWidth = e.clientX
-      if (newWidth >= 320 && newWidth <= 400) {
+      if (newWidth >= 240 && newWidth <= 400) {
         setSidebarWidth(newWidth)
-      } else if (newWidth < 320) {
-        setSidebarWidth(320)
+      } else if (newWidth < 240) {
+        setSidebarWidth(240)
       } else if (newWidth > 400) {
         setSidebarWidth(400)
       }
@@ -203,9 +203,9 @@ export default function Sidebar({ isOpen, onClose }) {
           fixed lg:relative inset-y-0 left-0 z-[60] lg:z-0
           w-80 sm:w-72
           bg-gray-50 dark:bg-gray-900 
-          border-r border-gray-200/50 dark:border-transparent
-          transform ${isResizing ? '' : 'transition-all duration-200 ease-in-out'} shadow-2xl
-          px-4 py-3 sm:px-6 sm:py-4
+          border-r border-gray-200 dark:border-white/10
+          transform ${isResizing ? '' : 'transition-all duration-200 ease-in-out'} shadow-2xl lg:shadow-none
+          px-3 py-3 sm:py-4
           ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
           [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:dark:bg-gray-600 [&::-webkit-scrollbar-thumb]:rounded-full
         `}
@@ -214,16 +214,16 @@ export default function Sidebar({ isOpen, onClose }) {
         {/* Resizer Handle */}
         <div
           onMouseDown={startResizing}
-          className={`hidden lg:flex absolute top-0 bottom-0 right-0 w-2 cursor-col-resize z-50 bg-white dark:bg-black items-center justify-center group`}
+          className={`hidden lg:flex absolute top-0 bottom-0 right-0 w-2 cursor-col-resize z-50 items-center justify-center group`}
         >
           <div className={`w-[1px] h-full bg-black/30 dark:bg-white/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${isResizing ? '!opacity-100' : ''}`} />
         </div>
         <div className="flex flex-col h-full min-h-0">
           {/* MOBILE: Header with close button */}
-          <div className="py-3 sm:py-4 flex-shrink-0">
+          <div className="py-3 px-3 sm:px-4 flex-shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <Library className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600 dark:text-gray-400" />
+                <Library className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                 <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Your Library</h2>
               </div>
               {/* MOBILE: Close button visible on mobile */}
@@ -238,15 +238,15 @@ export default function Sidebar({ isOpen, onClose }) {
           </div>
 
           {!isAuthenticated ? (
-            <div className="flex-1 flex flex-col items-center justify-center px-4 text-center mt-12 space-y-4">
+            <div className="flex-1 flex flex-col items-center justify-center px-4 text-center space-y-4">
               <Library className="w-12 h-12 text-gray-400 dark:text-gray-600 mb-2" />
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Log in to view your library</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Sign in to view your library</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">Save your favorite songs and create playlists.</p>
               <button 
                 onClick={() => window.dispatchEvent(new CustomEvent('auth:required'))}
                 className="mt-4 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-full transition-colors"
               >
-                Log In
+                Sign In
               </button>
             </div>
           ) : (
@@ -273,7 +273,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
           {/* MOBILE: Playlists section */}
           <div className="py-2 flex-1 flex flex-col min-h-0">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-1 pl-3 sm:pl-4">
               <h3 className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 Playlists ({state.playlists?.length || 0})
               </h3>
@@ -317,48 +317,46 @@ export default function Sidebar({ isOpen, onClose }) {
 
 
           {/* Quick Links */}
-          <div className="mt-auto pt-4 pb-2 px-3 border-t border-gray-200 dark:border-gray-800 flex-shrink-0">
+          <div className="mt-auto pt-3 border-t border-gray-200 dark:border-white/10 flex-shrink-0">
             <nav className="space-y-1">
               <Link
                 to="/about"
                 onClick={handleMobileClose}
-                className={`flex items-center space-x-3 px-3 py-3 rounded-xl transition-all duration-200 ${isActive('/about')
+                className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 ${isActive('/about')
                   ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
                   : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
                   }`}
               >
                 <Info className="w-5 h-5" />
-                <span className="font-medium text-sm">About Us</span>
+                <span className="font-medium text-sm sm:text-base">About Us</span>
               </Link>
               <Link
                 to="/privacy"
                 onClick={handleMobileClose}
-                className={`flex items-center space-x-3 px-3 py-3 rounded-xl transition-all duration-200 ${isActive('/privacy')
+                className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 ${isActive('/privacy')
                   ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
                   : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
                   }`}
               >
                 <Shield className="w-5 h-5" />
-                <span className="font-medium text-sm">Privacy Policy</span>
+                <span className="font-medium text-sm sm:text-base">Privacy Policy</span>
               </Link>
               <Link
                 to="/support"
                 onClick={handleMobileClose}
-                className={`flex items-center space-x-3 px-3 py-3 rounded-xl transition-all duration-200 ${isActive('/support')
+                className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 ${isActive('/support')
                   ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
                   : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
                   }`}
               >
                 <HelpCircle className="w-5 h-5" />
-                <span className="font-medium text-sm">Support</span>
+                <span className="font-medium text-sm sm:text-base">Support</span>
               </Link>
             </nav>
           </div>
 
           {/* MOBILE: Bottom spacing for better UX */}
-          <div className="pb-36 lg:pb-20 flex-shrink-0">
-            {/* Intentional spacing for mobile audio player */}
-          </div>
+          <div className={`flex-shrink-0 ${state.currentSong ? 'pb-36 lg:pb-24' : ''}`} />
         </div>
       </div>
 

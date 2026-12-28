@@ -1,4 +1,4 @@
-import { smallImage } from "../../utils/smallImage"
+import { smallImage, NO_COVER, onCoverError } from "../../utils/smallImage"
 import { isOwnedBy, savedCopyOf, reasonOf } from "../../utils/libraryUtils"
 import { useEffect, useState, useCallback } from "react"
 import { useParams, useNavigate } from "react-router-dom"
@@ -12,22 +12,12 @@ import { useMusic, MUSIC_ACTIONS, createMusicAction } from "../../context/MusicC
 import { showToast } from "../../utils/toastUtils"
 
 import * as albumUtils from "../../utils/albumUtils"
-import { transformApiSong } from "../../utils/apiUtils"
+import { transformApiSong, formatDurationFromMs } from "../../utils/apiUtils"
 import * as playlistUtils from "../../utils/playlistUtils"
 
 // Compact track row — Spotify-style
 function TrackRow({ song, index, isCurrentSong, isPlaying, onPlay }) {
   const [hovered, setHovered] = useState(false)
-
-  const formatDuration = (dur) => {
-    if (!dur) return '—'
-    if (typeof dur === 'string' && dur.includes(':')) return dur
-    const secs = typeof dur === 'number' ? Math.floor(dur / 1000) : parseInt(dur)
-    if (isNaN(secs)) return '—'
-    const m = Math.floor(secs / 60)
-    const s = secs % 60
-    return `${m}:${s.toString().padStart(2, '0')}`
-  }
 
   return (
     <div
@@ -57,10 +47,10 @@ function TrackRow({ song, index, isCurrentSong, isPlaying, onPlay }) {
 
       {/* Thumbnail */}
       <img
-        src={smallImage(song.cover, 120) || 'https://placehold.co/40x40/EFEFEF/AAAAAA?text=♪'}
+        src={smallImage(song.cover, 120) || NO_COVER}
         alt={song.title}
         className="w-10 h-10 rounded object-cover flex-shrink-0"
-        onError={e => { e.target.src = 'https://placehold.co/40x40/EFEFEF/AAAAAA?text=♪' }}
+        onError={onCoverError}
       />
 
       {/* Title + Artist */}
@@ -72,7 +62,7 @@ function TrackRow({ song, index, isCurrentSong, isPlaying, onPlay }) {
       </div>
 
       {/* Duration */}
-      <span className="text-xs text-gray-400 flex-shrink-0 tabular-nums">{formatDuration(song.durationRaw || song.duration)}</span>
+      <span className="text-xs text-gray-600 dark:text-gray-400 flex-shrink-0 tabular-nums">{formatDurationFromMs(song.durationRaw)}</span>
     </div>
   )
 }
@@ -233,18 +223,18 @@ export default function AlbumPage() {
   const currentSongId = state.currentSong?.id || state.currentSong?._id
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 pb-24">
+    <div className="space-y-6">
       {/* Hero Header */}
-      <div className="relative pt-20 pb-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-purple-100 to-gray-50 dark:from-purple-900/30 dark:to-gray-900">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center sm:items-end space-y-6 sm:space-y-0 sm:space-x-8">
+      <div className="relative p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-purple-100 to-purple-50 dark:from-purple-900/40 dark:to-purple-900/10">
+        <div className="flex flex-col sm:flex-row items-center sm:items-end space-y-6 sm:space-y-0 sm:space-x-8">
           
           {/* Cover Art */}
           <div 
             onClick={handlePlayAlbum}
-            className="group relative w-44 h-44 sm:w-52 sm:h-52 shadow-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden flex-shrink-0 rounded-lg cursor-pointer"
+            className="group relative w-44 h-44 sm:w-52 sm:h-52 shadow-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden flex-shrink-0 rounded-2xl cursor-pointer"
           >
             {albumCover
-              ? <img src={smallImage(albumCover, 640)} alt={albumName} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              ? <img src={smallImage(albumCover, 640)} alt={albumName} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onError={onCoverError} />
               : <Disc className="w-20 h-20 text-gray-300 dark:text-gray-600 transition-transform duration-500 group-hover:scale-105" />}
             
             {/* Play Overlay */}
@@ -258,7 +248,7 @@ export default function AlbumPage() {
           {/* Info */}
           <div className="text-center sm:text-left flex-1">
             <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Album</p>
-            <h1 className="text-3xl sm:text-5xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">{albumName}</h1>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-2 tracking-tight">{albumName}</h1>
             {albumDescription && albumDescription !== 'No Description' && (
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 max-w-md">{albumDescription}</p>
             )}
@@ -287,7 +277,7 @@ export default function AlbumPage() {
       </div>
 
       {/* Track List */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div>
         {/* Header row */}
         <div className="flex items-center gap-3 px-3 pb-2 mb-1 border-b border-gray-200 dark:border-gray-700">
           <span className="w-8 text-center text-xs text-gray-400">#</span>

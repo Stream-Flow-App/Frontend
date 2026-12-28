@@ -287,7 +287,7 @@ export default function UploadModal({ onClose, editSong = null }) {
                   </div>
                   <button
                     type="button"
-                    className="btn-primary px-3 py-2 rounded-lg text-xs"
+                    className="btn-primary px-3 py-2 rounded-full text-xs"
                   >
                     Choose Cover
                   </button>
@@ -379,7 +379,7 @@ export default function UploadModal({ onClose, editSong = null }) {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="btn-primary px-3 py-2 rounded-lg text-xs"
+                        className="btn-primary px-3 py-2 rounded-full text-xs"
                       >
                         Choose File
                       </button>
@@ -471,7 +471,7 @@ export default function UploadModal({ onClose, editSong = null }) {
                 isUploading ||
                 isDeleting
               }
-              className={`btn-primary w-full py-3 rounded-lg text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed ${!isEditMode && 'col-span-full'}`}
+              className={`btn-primary w-full py-3 rounded-full text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed ${!isEditMode && 'col-span-full'}`}
             >
               {isUploading
                 ? (isEditMode ? "Updating..." : "Uploading...")

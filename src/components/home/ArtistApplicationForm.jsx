@@ -90,7 +90,7 @@ export default function ArtistApplicationForm() {
         <div className="w-20 h-20 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex items-center justify-center mx-auto mb-6 text-yellow-600 dark:text-yellow-500">
           <Clock size={40} />
         </div>
-        <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Application Under Review</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">Application Under Review</h2>
         <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
           Your application to become a verified artist has been submitted successfully. Our moderation team is currently reviewing your profile and portfolio. This usually takes 24-48 hours.
         </p>
@@ -105,9 +105,9 @@ export default function ArtistApplicationForm() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
-      <div className="text-center mb-10">
-        <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">Apply as an Artist</h1>
+    <div className="max-w-3xl mx-auto py-6 sm:py-10">
+      <div className="text-center mb-8">
+        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">Apply as an Artist</h1>
         <p className="mt-3 text-lg text-gray-500 dark:text-gray-400">Join our community of creators and share your music with the world.</p>
       </div>
 
@@ -123,7 +123,7 @@ export default function ArtistApplicationForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-2xl p-6 sm:p-10 space-y-8">
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-2xl p-5 sm:p-8 space-y-8">
         
         {/* Bio Section */}
         <div>
@@ -131,7 +131,7 @@ export default function ArtistApplicationForm() {
             <span className="bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
             Artist Bio
           </h3>
-          <div className="pl-11">
+          <div className="sm:pl-11">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Tell us about yourself and your music journey (Min. 20 characters) <span className="text-red-500">*</span>
             </label>
@@ -155,9 +155,9 @@ export default function ArtistApplicationForm() {
             <span className="bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
             Portfolio & Demos
           </h3>
-          <p className="pl-11 text-sm text-gray-500 dark:text-gray-400 mb-4">Provide at least one link to your previous work so we can verify your authenticity.</p>
+          <p className="sm:pl-11 text-sm text-gray-500 dark:text-gray-400 mb-4">Provide at least one link to your previous work so we can verify your authenticity.</p>
           
-          <div className="pl-11 space-y-4">
+          <div className="sm:pl-11 space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">SoundCloud Profile / Track</label>
               <input
@@ -199,7 +199,7 @@ export default function ArtistApplicationForm() {
             <span className="bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
             Social Verification
           </h3>
-          <div className="pl-11 space-y-4">
+          <div className="sm:pl-11 space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Instagram URL</label>
               <input
@@ -227,8 +227,8 @@ export default function ArtistApplicationForm() {
           <button
             type="submit"
             disabled={submitting}
-            className={`px-8 py-3 rounded-xl font-bold text-white transition-all flex items-center ${
-              submitting ? 'bg-purple-400 cursor-not-allowed' : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:scale-105 shadow-md hover:shadow-lg'
+            className={`px-8 py-3 rounded-full font-medium text-white transition-colors flex items-center ${
+              submitting ? 'bg-purple-400 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-700'
             }`}
           >
             {submitting ? 'Submitting...' : 'Submit Application'}

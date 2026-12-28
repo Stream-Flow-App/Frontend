@@ -125,7 +125,7 @@ export default function PlaylistSelectionModal() {
                 <button
                   type="submit"
                   disabled={!newPlaylistName.trim() || loading}
-                  className="flex-1 px-4 py-2 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-50 rounded-lg transition-colors"
+                  className="flex-1 px-4 py-2 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-50 rounded-full transition-colors"
                 >
                   Create
                 </button>

@@ -299,7 +299,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     <button
                       type="submit"
                       disabled={isSubmitting || isLoading}
-                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
+                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-full font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
                     >
                       {isSubmitting || isLoading ? "Signing In..." : "Sign In"}
                     </button>
@@ -388,7 +388,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     <button
                       type="submit"
                       disabled={isSubmitting || isLoading}
-                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
+                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-full font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
                     >
                       {isSubmitting || isLoading ? "Creating Account..." : "Create Account"}
                     </button>
@@ -441,7 +441,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                     <button
                       type="submit"
                       disabled={isSubmitting || isLoading}
-                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
+                      className="w-full bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white py-2.5 sm:py-3 rounded-full font-semibold hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg mt-4 sm:mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none text-sm sm:text-base"
                     >
                       {isSubmitting || isLoading ? "Sending..." : "Send Reset Link"}
                     </button>

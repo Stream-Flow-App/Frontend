@@ -149,8 +149,8 @@ export default function AdminUsersList() {
       <div className="flex flex-col gap-6 mb-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Manage Users</h2>
-            <span className="bg-purple-600/20 text-purple-400 px-3 py-1 rounded-full text-sm font-medium border border-purple-500/20">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Manage Users</h2>
+            <span className="bg-purple-600/20 text-purple-700 dark:text-purple-400 px-3 py-1 rounded-full text-sm font-medium border border-purple-500/20 whitespace-nowrap">
               {totalUsers || users.length} Users
             </span>
           </div>
@@ -208,17 +208,17 @@ export default function AdminUsersList() {
         <table className="w-full text-left text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
           <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400 font-medium">
             <tr>
-              <th className="px-6 py-4">User</th>
-              <th className="px-6 py-4">Username</th>
-              <th className="px-6 py-4">Email</th>
-              <th className="px-6 py-4">Role</th>
-              <th className="px-6 py-4 text-right">Actions</th>
+              <th className="px-4 py-3">User</th>
+              <th className="px-4 py-3">Username</th>
+              <th className="px-4 py-3">Email</th>
+              <th className="px-4 py-3">Role</th>
+              <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
             {users.map((user) => (
               <tr key={user._id} className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
-                <td className="px-6 py-4 flex items-center space-x-3">
+                <td className="px-4 py-3 flex items-center space-x-3">
                   {user.profileImg && user.profileImg !== 'No Profile Picture' && !user.profileImg.includes('default-profile') ? (
                     <img
                       src={user.profileImg.startsWith('http') ? user.profileImg : `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'}${user.profileImg.startsWith('/') ? '' : '/'}${user.profileImg}`}
@@ -240,12 +240,12 @@ export default function AdminUsersList() {
                   </div>
                   <span className="font-medium text-gray-900 dark:text-white">{user.name || user.username}</span>
                   {isSuspended(user) && (
-                    <span className="px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">{isBanned(user) ? 'Banned' : 'Deactivated'}</span>
+                    <span className="px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20">{isBanned(user) ? 'Banned' : 'Deactivated'}</span>
                   )}
                 </td>
-                <td className="px-6 py-4">{user.username}</td>
-                <td className="px-6 py-4">{user.email}</td>
-                <td className="px-6 py-4">
+                <td className="px-4 py-3">{user.username}</td>
+                <td className="px-4 py-3">{user.email}</td>
+                <td className="px-4 py-3">
                   {currentUser?.role === 'admin' && user.role !== 'admin' ? (
                     <CustomRoleSelect 
                       currentRole={user.role} 
@@ -255,17 +255,17 @@ export default function AdminUsersList() {
                     <span
                       className={`px-2 py-1 rounded-md text-xs font-medium ${
                         user.role === 'admin'
-                          ? 'bg-red-500/10 text-red-400 border border-red-500/20'
+                          ? 'bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20'
                           : user.role === 'moderator'
-                          ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20'
-                          : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                          ? 'bg-yellow-500/10 text-yellow-800 dark:text-yellow-400 border border-yellow-500/20'
+                          : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20'
                       }`}
                     >
                       {user.role}
                     </span>
                   )}
                 </td>
-                <td className="px-6 py-4 text-right">
+                <td className="px-4 py-3 text-right">
                   {user.role !== 'admin' && !(currentUser?.role === 'moderator' && user.role === 'moderator') && user.username !== currentUser?.username && (
                     <button
                       onClick={() => { setBanningUser(user); setBanDuration(isSuspended(user) ? '0' : '24'); }}

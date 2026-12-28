@@ -36,7 +36,7 @@ export default function ArtistPage() {
               ? apiSong.singer.join(', ') 
               : apiSong.singer || 'Unknown Artist',
             album: apiSong.album || 'Unknown Album',
-            coverImageUrl: apiSong.coverImageUrl || '/default-cover.png',
+            coverImageUrl: apiSong.coverImageUrl || '/cover.svg',
             audioUrl: apiSong.audioUrl,
             duration: formatDurationFromMs(apiSong.duration),
             durationSeconds: apiSong.durationSeconds || 0,
@@ -94,11 +94,11 @@ export default function ArtistPage() {
     : null
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 pb-24">
-      <div className="relative pt-20 pb-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-purple-100 to-gray-50 dark:from-purple-900/30 dark:to-gray-900">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center sm:items-end space-y-6 sm:space-y-0 sm:space-x-8">
+    <div className="space-y-8">
+      <div className="relative p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-purple-100 to-purple-50 dark:from-purple-900/40 dark:to-purple-900/10">
+        <div className="flex flex-col sm:flex-row items-center sm:items-end space-y-6 sm:space-y-0 sm:space-x-8">
           
-          <div className="w-40 h-40 sm:w-56 sm:h-56 rounded-full shadow-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden border-4 border-white dark:border-gray-800 relative z-10 flex-shrink-0">
+          <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full shadow-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden border-4 border-white dark:border-gray-800 relative z-10 flex-shrink-0">
             {profileImgUrl ? (
               <img 
                 src={smallImage(profileImgUrl, 480)} 
@@ -116,7 +116,7 @@ export default function ArtistPage() {
               <span>Artist</span>
             </div>
             
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-2 tracking-tight">
               {artist.name}
             </h1>
             
@@ -140,11 +140,11 @@ export default function ArtistPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div>
         {albums.length > 0 && (
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Albums</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
+          <div className="mb-8">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4 text-gray-900 dark:text-white">Albums</h2>
+            <div className="tiles">
               {albums.map((album) => (
                 <PlaylistCard 
                   key={album._id} 
@@ -156,10 +156,10 @@ export default function ArtistPage() {
           </div>
         )}
 
-        <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Popular Releases</h2>
+        <h2 className="text-xl sm:text-2xl font-bold mb-4 text-gray-900 dark:text-white">Popular Releases</h2>
         
         {audios.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
+          <div className="tiles">
             {audios.map((song, idx) => (
               <SongCard 
                 key={song.id} 

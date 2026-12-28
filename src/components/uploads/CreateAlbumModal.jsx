@@ -231,7 +231,7 @@ export default function CreateAlbumModal({ onClose }) {
                       </div>
                       
                       <div className="w-full aspect-square rounded-lg overflow-hidden mb-3 relative">
-                         <img src={track.cover || '/default-cover.png'} alt="" className="w-full h-full object-cover" />
+                         <img src={track.cover || '/cover.svg'} alt="" className="w-full h-full object-cover" />
                       </div>
                       
                       <div className="w-full text-center">
@@ -271,7 +271,7 @@ export default function CreateAlbumModal({ onClose }) {
           <button
             onClick={handleSubmit}
             disabled={isSubmitting || (selectedExistingTrackIds.length === 0)}
-            className="px-8 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-xl transition-colors disabled:opacity-50 flex items-center space-x-2"
+            className="px-8 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-full transition-colors disabled:opacity-50 flex items-center space-x-2"
           >
             {isSubmitting ? (
               <>

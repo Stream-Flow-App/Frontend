@@ -58,7 +58,7 @@ export const transformApiSong = (apiSong) => {
     totalListenSeconds: apiSong.totalListenSeconds || 0,
     cover: (() => {
       let coverPath = apiSong.coverImageUrl;
-      if (!coverPath) return "https://placehold.co/200x200/EFEFEF/AAAAAA?text=Song+Cover";
+      if (!coverPath) return "/cover.svg";
       if (coverPath.startsWith('http')) return coverPath;
       if (coverPath.includes('/uploads/audio/')) {
         coverPath = '/uploads/audio/' + coverPath.split('/uploads/audio/')[1];

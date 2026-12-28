@@ -1,4 +1,4 @@
-import { smallImage } from "../../utils/smallImage"
+import { smallImage, NO_COVER, onCoverError } from "../../utils/smallImage"
 import React from 'react'
 import { Heart, ListMusic } from 'lucide-react'
 
@@ -9,7 +9,7 @@ export default function SongInfo({ currentSong, isFavorite, onFavorite, onOpenQu
     const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
     const displayCover = rawCover
         ? rawCover.startsWith('/uploads/') ? `${API_BASE}${rawCover}` : rawCover
-        : "https://placehold.co/48x48/EFEFEF/AAAAAA?text=Cover"
+        : NO_COVER
 
     return (
         <div className="flex items-center justify-between sm:justify-start sm:space-x-3 sm:w-50 sm:min-w-0">
@@ -19,9 +19,7 @@ export default function SongInfo({ currentSong, isFavorite, onFavorite, onOpenQu
                         src={smallImage(displayCover, 120)}
                         alt={displayTitle}
                         className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg object-cover shadow-md"
-                        onError={(e) => {
-                            e.target.src = "https://placehold.co/48x48/EFEFEF/AAAAAA?text=Cover"
-                        }}
+                        onError={onCoverError}
                     />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -36,6 +34,7 @@ export default function SongInfo({ currentSong, isFavorite, onFavorite, onOpenQu
 
             <button
                 onClick={onFavorite}
+                aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
                 className={`p-2 rounded-full transition-all duration-200 flex-shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center ${isFavorite
                         ? "text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20"
                         : "text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700"

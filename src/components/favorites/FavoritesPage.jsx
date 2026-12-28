@@ -6,14 +6,14 @@ export default function FavoritesPage() {
   const { state } = useMusic()
 
   return (
-    <div className="space-y-4 sm:space-y-6 px-2 sm:px-0">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold">
             Liked Songs
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             {state.favorites.length} {state.favorites.length === 1 ? 'song' : 'songs'} in your favorites
           </p>
         </div>
@@ -22,7 +22,7 @@ export default function FavoritesPage() {
       {/* Content */}
       <div className="mt-6">
         {state.favorites.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4 md:gap-6">
+          <div className="tiles">
             {state.favorites.map((song, index) => (
               <SongCard
                 key={song._id}
@@ -38,7 +38,7 @@ export default function FavoritesPage() {
               <Heart className="w-8 h-8 sm:w-12 sm:h-12 text-red-500 dark:text-red-400" />
             </div>
             <h3 className="text-lg sm:text-xl font-semibold mb-2">No liked songs yet</h3>
-            <p className="text-sm sm:text-base text-gray-500 max-w-sm">
+            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-sm">
               Songs you like will appear here. Start exploring and click the heart icon on songs you love.
             </p>
           </div>

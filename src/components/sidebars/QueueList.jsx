@@ -3,7 +3,7 @@ import { GripVertical, X } from "lucide-react"
 import { smallImage } from "../../utils/smallImage"
 import { useMusic } from "../../context/MusicContext"
 
-const PLACEHOLDER = "https://placehold.co/48x48/EFEFEF/AAAAAA?text=Cover"
+const PLACEHOLDER = "/cover.svg"
 
 export default function QueueList() {
   const { state, dispatch } = useMusic()

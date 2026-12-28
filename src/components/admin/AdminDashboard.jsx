@@ -36,18 +36,18 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
+    <div className="max-w-7xl mx-auto w-full">
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
           Admin Dashboard
         </h1>
-        <p className="text-gray-500 dark:text-gray-400 mt-2">Manage your platform's users and content</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Manage your platform's users and content</p>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-8">
-        {/* Sidebar Nav */}
-        <div className="w-full md:w-64 flex-shrink-0">
-          <nav className="space-y-2">
+      <div className="space-y-6">
+        {/* Sections */}
+        <div>
+          <nav className="flex flex-wrap gap-2">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -55,13 +55,13 @@ export default function AdminDashboard() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-full text-sm transition-colors ${
                     isActive
-                      ? 'bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]'
-                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
+                      ? 'bg-purple-600 text-white'
+                      : 'bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/20'
                   }`}
                 >
-                  <Icon size={20} />
+                  <Icon size={16} />
                   <span className="font-medium">{tab.label}</span>
                 </button>
               );
@@ -70,7 +70,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 min-w-0 bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200 dark:border-gray-800 backdrop-blur-xl p-6 min-h-[500px]">
+        <div className="min-w-0">
           {activeTab === 'overview' && <AdminOverview />}
           {activeTab === 'applications' && <AdminApplicationsList />}
           {activeTab === 'moderation' && <AdminModerationTab />}

@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useMusic } from '../../context/MusicContext';
 import { updateProfile } from '../../utils/authUtils';
+import { fetchMyAudiosAPI } from '../../utils/apiUtils';
 import { Camera, Save, Heart, Music, ListMusic, CalendarDays, User } from 'lucide-react';
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth();
-  const { state } = useMusic();
+  const { state, dispatch } = useMusic();
   
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -21,6 +22,15 @@ export default function ProfilePage() {
   const [profileImg, setProfileImg] = useState(null);
   const [previewImg, setPreviewImg] = useState('');
   const fileInputRef = useRef(null);
+  const canUpload = Boolean(user?.role) && user.role !== 'user';
+
+  // The number of uploads below comes from the same list as the uploads page
+  useEffect(() => {
+    if (!canUpload) return;
+    fetchMyAudiosAPI()
+      .then((songs) => dispatch({ type: 'SET_UPLOADS', payload: songs }))
+      .catch((err) => console.error('Failed to load uploads:', err));
+  }, [canUpload, dispatch]);
 
   useEffect(() => {
     if (user) {
@@ -89,25 +99,25 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 pb-24">
+    <div className="max-w-5xl mx-auto">
       {/* Aesthetic Profile Banner */}
-      <div className="relative h-64 sm:h-80 overflow-hidden bg-[#0f0c29]">
+      <div className="relative h-40 sm:h-52 rounded-2xl overflow-hidden bg-[#0f0c29]">
         <div className="absolute inset-0 opacity-50">
           <div className="absolute top-[-50%] left-[-10%] w-[60%] h-[200%] bg-purple-600 rounded-full mix-blend-screen filter blur-[120px] animate-blob"></div>
           <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[150%] bg-blue-500 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000"></div>
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-32 relative z-10">
+      <div className="px-3 sm:px-6 -mt-20 relative z-10">
         
         {/* Profile Card & Stats Container */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="space-y-6">
           
           {/* Main Profile Editor Card */}
-          <div className="lg:col-span-2 bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-6 sm:p-8 shadow-xl border border-gray-200/50 dark:border-gray-700/50 transition-all">
+          <div className="bg-white dark:bg-[#1c1c1c] rounded-2xl p-5 sm:p-8 shadow-sm border border-gray-200/50 dark:border-gray-700/50 transition-all">
             <form onSubmit={handleSubmit}>
               
-              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6 mb-8 -mt-16 sm:-mt-20">
+              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6 -mt-16 sm:-mt-20">
                 {/* Avatar */}
                 <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                   <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full overflow-hidden border-4 border-white dark:border-gray-800 shadow-2xl bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center relative">
@@ -135,7 +145,7 @@ export default function ProfilePage() {
                 
                 {/* Basic Info Display */}
                 <div className="text-center sm:text-left flex-1 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900 dark:text-white drop-shadow-sm">{user.name}</h1>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{user.name}</h1>
                   <p className="text-purple-600 dark:text-purple-400 font-medium">@{user.username}</p>
                 </div>
                 
@@ -143,18 +153,18 @@ export default function ProfilePage() {
                    <button
                     type="button"
                     onClick={() => setIsEditing(!isEditing)}
-                    className="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white rounded-lg font-medium transition-colors"
+                    className="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white rounded-full font-medium transition-colors"
                   >
                     {isEditing ? 'Cancel Edit' : 'Edit Profile'}
                   </button>
                 </div>
               </div>
 
-              {error && <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 rounded-lg text-sm">{error}</div>}
-              {successMsg && <div className="mb-6 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-600 dark:text-green-400 rounded-lg text-sm">{successMsg}</div>}
+              {error && <div className="mt-6 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 rounded-lg text-sm">{error}</div>}
+              {successMsg && <div className="mt-6 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-600 dark:text-green-400 rounded-lg text-sm">{successMsg}</div>}
 
               {/* Public Fields Form */}
-              <div className={`space-y-6 transition-all duration-300 ${isEditing ? 'opacity-100 max-h-[500px]' : 'opacity-50 pointer-events-none max-h-0 overflow-hidden sm:max-h-[500px] sm:opacity-100'}`}>
+              {isEditing && <div className="space-y-6 mt-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-1.5">
                     <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Public Name</label>
@@ -185,21 +195,21 @@ export default function ProfilePage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-medium transition-all duration-200 disabled:opacity-70 transform hover:scale-[1.02] shadow-md shadow-purple-500/20"
+                      className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium transition-all duration-200 disabled:opacity-70 transform hover:scale-[1.02] shadow-md shadow-purple-500/20"
                     >
                       <Save className="w-4 h-4" />
                       {loading ? 'Saving...' : 'Save Public Profile'}
                     </button>
                   </div>
                 )}
-              </div>
+              </div>}
               
               {!isEditing && (
                 <div className="sm:hidden flex justify-center mt-6">
                    <button
                     type="button"
                     onClick={() => setIsEditing(true)}
-                    className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl font-medium"
+                    className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-full font-medium"
                   >
                     Edit Profile
                   </button>
@@ -210,10 +220,10 @@ export default function ProfilePage() {
 
           {/* Stats Sidebar */}
           <div className="space-y-6">
-            <div className="bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-gray-200/50 dark:border-gray-700/50">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6">Your Music Journey</h3>
+            <div className="bg-white dark:bg-[#1c1c1c] rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200/50 dark:border-gray-700/50">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Your Music Journey</h3>
               
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="flex items-center justify-between p-4 bg-purple-50 dark:bg-purple-900/10 rounded-xl border border-purple-100 dark:border-purple-800/30">
                   <div className="flex items-center gap-3 text-purple-600 dark:text-purple-400">
                     <Heart className="w-5 h-5 fill-current" />
@@ -240,17 +250,17 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-6 shadow-xl border border-gray-200/50 dark:border-gray-700/50">
+            {user.createdAt && <div className="bg-white dark:bg-[#1c1c1c] rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200/50 dark:border-gray-700/50">
                <div className="flex items-center gap-3 text-gray-600 dark:text-gray-400">
                   <CalendarDays className="w-5 h-5" />
                   <div>
                     <p className="text-xs uppercase tracking-wider font-semibold">StreamFlow Member Since</p>
                     <p className="text-sm font-medium text-gray-900 dark:text-white mt-1">
-                      {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '2026'}
+                      {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                     </p>
                   </div>
                </div>
-            </div>
+            </div>}
           </div>
 
         </div>

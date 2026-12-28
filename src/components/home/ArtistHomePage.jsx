@@ -1,4 +1,4 @@
-import { smallImage } from "../../utils/smallImage"
+import { smallImage, onCoverError } from "../../utils/smallImage"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../../context/AuthContext"
 import { Play, Music, Disc, Clock } from "lucide-react"
@@ -56,12 +56,12 @@ export default function ArtistHomePage() {
   return (
     <div className="space-y-6 md:space-y-8 animate-fade-in">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-600 to-indigo-600 p-8 sm:p-10 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 p-6 sm:p-10 text-white">
         <div className="relative z-10">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
+          <h1 className="text-3xl sm:text-4xl font-bold mb-3">
             Welcome back, {user?.name || user?.username || 'Artist'}!
           </h1>
-          <p className="text-purple-100 max-w-2xl text-lg">
+          <p className="text-purple-100 max-w-2xl text-base sm:text-lg">
             This is your artist dashboard. Track your performance, manage your uploads, and connect with your audience.
           </p>
         </div>
@@ -69,56 +69,56 @@ export default function ArtistHomePage() {
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-500 dark:text-gray-400 font-medium">Total Plays</h3>
+            <h3 className="text-sm sm:text-base text-gray-600 dark:text-gray-400 font-medium">Total Plays</h3>
             <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
               <Play className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-gray-900 dark:text-white">
+          <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
             {totalPlays.toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-500 dark:text-gray-400 font-medium">Your Uploads</h3>
+            <h3 className="text-sm sm:text-base text-gray-600 dark:text-gray-400 font-medium">Your Uploads</h3>
             <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
               <Music className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-gray-900 dark:text-white">
+          <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
               {totalUploads}
             </p>
             {totalUploads > 0 && (
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                 {approvedSongs.length} live · {totalUploads - approvedSongs.length} pending
               </p>
             )}
           </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-500 dark:text-gray-400 font-medium">Albums</h3>
+            <h3 className="text-sm sm:text-base text-gray-600 dark:text-gray-400 font-medium">Albums</h3>
             <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-600 dark:text-green-400">
               <Disc className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-gray-900 dark:text-white">
+          <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
             {albums.length}
           </p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-500 dark:text-gray-400 font-medium">Listen Time</h3>
+            <h3 className="text-sm sm:text-base text-gray-600 dark:text-gray-400 font-medium">Listen Time</h3>
             <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg text-orange-600 dark:text-orange-400">
               <Clock className="w-5 h-5" />
             </div>
           </div>
-          <p className="text-3xl font-bold text-gray-900 dark:text-white">
+          <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
             {formatListenTime(totalListenSeconds)}
           </p>
         </div>
@@ -126,7 +126,7 @@ export default function ArtistHomePage() {
 
       {/* Most Popular Songs Section */}
       {topSongs.length > 0 && (
-        <div className="pt-2">
+        <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
               Most Popular Songs
@@ -140,7 +140,7 @@ export default function ArtistHomePage() {
                     {index + 1}
                   </div>
                   <div className="h-12 w-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 dark:bg-gray-700 shadow-sm mr-4">
-                    <img src={smallImage(song.cover, 160)} alt={song.title} className="h-full w-full object-cover" />
+                    <img src={smallImage(song.cover, 160)} alt={song.title} className="h-full w-full object-cover" onError={onCoverError} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
@@ -150,7 +150,7 @@ export default function ArtistHomePage() {
                       {song.album || song.artist}
                     </p>
                   </div>
-                  <div className="flex items-center space-x-6 mr-2">
+                  <div className="flex items-center space-x-3 sm:space-x-6 flex-shrink-0">
                     <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
                       <Play className="w-4 h-4 mr-1 text-purple-500" />
                       {song.plays?.toLocaleString() || 0}
@@ -168,15 +168,15 @@ export default function ArtistHomePage() {
       )}
 
       {/* Recent Uploads Section */}
-      <div className="pt-4">
-        <div className="flex items-center justify-between mb-6">
+      <div>
+        <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
             Your Uploads
           </h2>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
+          <div className="tiles">
             {[...Array(5)].map((_, i) => <SongCardSkeleton key={i} />)}
           </div>
         ) : error ? (
@@ -190,7 +190,7 @@ export default function ArtistHomePage() {
             </button>
           </div>
         ) : songs.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6">
+          <div className="tiles">
             {songs.map((song) => (
               <SongCard key={song.id || song._id} song={song} songs={songs} />
             ))}

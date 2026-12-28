@@ -122,63 +122,63 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 pb-24">
+    <div className="max-w-5xl mx-auto space-y-6">
       {/* Settings Header */}
-      <div className="relative overflow-hidden bg-[#0f0c29] p-8 sm:p-12 text-white">
+      <div className="relative overflow-hidden bg-[#0f0c29] rounded-2xl p-6 sm:p-10 text-white">
         {/* Abstract shapes */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-40 pointer-events-none">
           <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[150%] bg-purple-600 rounded-full mix-blend-screen filter blur-[100px] opacity-50 animate-blob"></div>
           <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[120%] bg-cyan-500 rounded-full mix-blend-screen filter blur-[100px] opacity-40 animate-blob animation-delay-2000"></div>
         </div>
         
-        <div className="relative z-10 max-w-4xl mx-auto">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-2">App Settings</h1>
+        <div className="relative z-10">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">Settings</h1>
           <p className="text-gray-300 text-sm sm:text-base">Manage your private account details and app preferences.</p>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 -mt-8 relative z-20">
+      <div>
         
         {/* Navigation Tabs */}
         <div className="flex space-x-1 mb-6 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl p-1 rounded-xl shadow-sm border border-gray-200/50 dark:border-gray-700/50">
           <button
             onClick={() => setActiveTab('account')}
-            className={`flex-1 flex items-center justify-center space-x-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+            className={`flex-1 flex items-center justify-center gap-0 sm:gap-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
               activeTab === 'account' 
                 ? 'bg-purple-600 text-white shadow-md' 
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
             }`}
           >
-            <UserCog className="w-4 h-4" />
-            <span className="hidden sm:inline">Account</span>
+            <UserCog className="hidden sm:block w-4 h-4" />
+            <span>Account</span>
           </button>
           <button
             onClick={() => setActiveTab('security')}
-            className={`flex-1 flex items-center justify-center space-x-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+            className={`flex-1 flex items-center justify-center gap-0 sm:gap-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
               activeTab === 'security' 
                 ? 'bg-purple-600 text-white shadow-md' 
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
             }`}
           >
-            <Lock className="w-4 h-4" />
-            <span className="hidden sm:inline">Security</span>
+            <Lock className="hidden sm:block w-4 h-4" />
+            <span>Security</span>
           </button>
           <button
             onClick={() => setActiveTab('preferences')}
-            className={`flex-1 flex items-center justify-center space-x-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+            className={`flex-1 flex items-center justify-center gap-0 sm:gap-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
               activeTab === 'preferences' 
                 ? 'bg-purple-600 text-white shadow-md' 
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
             }`}
           >
-            <MonitorSmartphone className="w-4 h-4" />
-            <span className="hidden sm:inline">Preferences</span>
+            <MonitorSmartphone className="hidden sm:block w-4 h-4" />
+            <span>Preferences</span>
           </button>
         </div>
 
         {/* Account Content */}
         {activeTab === 'account' && (
-          <div className="bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200/50 dark:border-gray-700/50 transition-all">
+          <div className="bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-5 sm:p-8 shadow-sm border border-gray-200/50 dark:border-gray-700/50 transition-all">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Private Details</h2>
             
             <form onSubmit={handleAccountSubmit} className="space-y-6 max-w-xl">
@@ -203,8 +203,8 @@ export default function SettingsPage() {
                     name="phone"
                     value={accountData.phone}
                     onChange={handleAccountChange}
-                    className="flex-1 w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all dark:text-white"
-                    placeholder="Enter your phone number (e.g. 555-0100)"
+                    className="flex-1 min-w-0 w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all dark:text-white"
+                    placeholder="Phone number"
                   />
                 </div>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">This number is kept private and used for account recovery.</p>
@@ -221,7 +221,7 @@ export default function SettingsPage() {
                 <button
                   type="submit"
                   disabled={isAccountSaving}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-medium transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-95 shadow-md shadow-purple-500/20"
+                  className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-95 shadow-md shadow-purple-500/20"
                 >
                   <Save className="w-4 h-4" />
                   {isAccountSaving ? 'Saving...' : 'Save Private Details'}
@@ -233,7 +233,7 @@ export default function SettingsPage() {
 
         {/* Security Content */}
         {activeTab === 'security' && (
-          <div className="bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200/50 dark:border-gray-700/50 transition-all">
+          <div className="bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-5 sm:p-8 shadow-sm border border-gray-200/50 dark:border-gray-700/50 transition-all">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Security & Password</h2>
             
             <form onSubmit={handlePasswordSubmit} className="space-y-6 max-w-xl">
@@ -279,7 +279,7 @@ export default function SettingsPage() {
                 <button
                   type="submit"
                   disabled={isPasswordSaving}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-medium transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-95 shadow-md shadow-purple-500/20"
+                  className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-95 shadow-md shadow-purple-500/20"
                 >
                   <Lock className="w-4 h-4" />
                   {isPasswordSaving ? 'Updating...' : 'Update Password'}
@@ -293,13 +293,13 @@ export default function SettingsPage() {
 
         {/* Preferences Content */}
         {activeTab === 'preferences' && (
-          <div className="bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200/50 dark:border-gray-700/50 transition-all">
+          <div className="bg-white/90 dark:bg-white/5 backdrop-blur-xl rounded-2xl p-5 sm:p-8 shadow-sm border border-gray-200/50 dark:border-gray-700/50 transition-all">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">App Preferences</h2>
             
             <div className="space-y-8 max-w-2xl">
               
               {/* Theme Toggle */}
-              <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-6">
+              <div className="flex items-center justify-between gap-4 border-b border-gray-100 dark:border-gray-800 pb-6">
                 <div>
                   <h3 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                     {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />} 
@@ -309,7 +309,7 @@ export default function SettingsPage() {
                 </div>
                 <button
                   onClick={toggleTheme}
-                  className="relative inline-flex h-7 w-14 items-center rounded-full bg-gray-200 dark:bg-purple-600 transition-colors focus:outline-none"
+                  className="relative inline-flex flex-shrink-0 h-7 w-14 items-center rounded-full bg-gray-200 dark:bg-purple-600 transition-colors focus:outline-none"
                 >
                   <span
                     className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
@@ -320,7 +320,7 @@ export default function SettingsPage() {
               </div>
 
               {/* Audio Quality */}
-              <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-6">
+              <div className="flex items-center justify-between gap-4 border-b border-gray-100 dark:border-gray-800 pb-6">
                 <div>
                   <h3 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                     <Volume2 className="w-4 h-4" /> 
@@ -331,7 +331,7 @@ export default function SettingsPage() {
                 <select 
                   value={audioQuality}
                   onChange={(e) => setAudioQuality(e.target.value)}
-                  className="px-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 outline-none dark:text-white"
+                  className="flex-shrink-0 px-2 sm:px-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 outline-none dark:text-white"
                 >
                   <option value="standard">Standard (96 kbps)</option>
                   <option value="high">High (160 kbps)</option>
@@ -340,7 +340,7 @@ export default function SettingsPage() {
               </div>
 
               {/* Data Saver */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div>
                   <h3 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                     <Database className="w-4 h-4" /> 
@@ -350,7 +350,7 @@ export default function SettingsPage() {
                 </div>
                 <button
                   onClick={() => setDataSaver(!dataSaver)}
-                  className={`relative inline-flex h-7 w-14 items-center rounded-full transition-colors focus:outline-none ${dataSaver ? 'bg-purple-600' : 'bg-gray-200 dark:bg-gray-700'}`}
+                  className={`relative inline-flex flex-shrink-0 h-7 w-14 items-center rounded-full transition-colors focus:outline-none ${dataSaver ? 'bg-purple-600' : 'bg-gray-200 dark:bg-gray-700'}`}
                 >
                   <span
                     className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${

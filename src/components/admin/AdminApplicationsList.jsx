@@ -57,18 +57,18 @@ export default function AdminApplicationsList() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Artist Applications ({applications.length})</h2>
+      <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">Artist Applications ({applications.length})</h2>
       
       <div className="space-y-6">
         {applications.map((app) => (
           <div key={app._id} className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm dark:shadow-none">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-purple-900/50 rounded-full flex items-center justify-center overflow-hidden border border-purple-500/30">
+                <div className="w-12 h-12 flex-shrink-0 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center overflow-hidden border border-purple-500/30">
                   {app.user.profileImg && app.user.profileImg !== 'No Profile Picture' ? (
                     <img src={app.user.profileImg} alt={app.user.name} className="w-full h-full object-cover" />
                   ) : (
-                    <User className="text-purple-400" />
+                    <User className="text-purple-600 dark:text-purple-400" />
                   )}
                 </div>
                 <div>
@@ -81,14 +81,14 @@ export default function AdminApplicationsList() {
                 <button
                   onClick={() => setReviewing({ app, status: 'rejected' })}
                   disabled={actionLoading === app._id}
-                  className="flex-1 md:flex-none justify-center px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-red-600 text-gray-700 dark:text-white hover:text-white rounded-lg transition-colors text-sm font-medium flex items-center"
+                  className="flex-1 md:flex-none justify-center px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-red-600 text-gray-700 dark:text-white hover:text-white rounded-full transition-colors text-sm font-medium flex items-center"
                 >
                   <X size={16} className="mr-2" /> Reject
                 </button>
                 <button
                   onClick={() => setReviewing({ app, status: 'approved' })}
                   disabled={actionLoading === app._id}
-                  className="flex-1 md:flex-none justify-center px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-colors text-sm font-medium flex items-center"
+                  className="flex-1 md:flex-none justify-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-full transition-colors text-sm font-medium flex items-center"
                 >
                   <Check size={16} className="mr-2" /> Approve
                 </button>
@@ -105,17 +105,17 @@ export default function AdminApplicationsList() {
                 <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Portfolio Links</h4>
                 <div className="space-y-2">
                   {app.portfolioLinks.soundcloud && (
-                    <a href={app.portfolioLinks.soundcloud} target="_blank" rel="noreferrer" className="flex items-center text-sm text-blue-400 hover:text-blue-300">
+                    <a href={app.portfolioLinks.soundcloud} target="_blank" rel="noreferrer" className="flex items-center text-sm text-blue-700 dark:text-blue-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> SoundCloud
                     </a>
                   )}
                   {app.portfolioLinks.spotify && (
-                    <a href={app.portfolioLinks.spotify} target="_blank" rel="noreferrer" className="flex items-center text-sm text-green-400 hover:text-green-300">
+                    <a href={app.portfolioLinks.spotify} target="_blank" rel="noreferrer" className="flex items-center text-sm text-green-700 dark:text-green-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> Spotify
                     </a>
                   )}
                   {app.portfolioLinks.youtube && (
-                    <a href={app.portfolioLinks.youtube} target="_blank" rel="noreferrer" className="flex items-center text-sm text-red-400 hover:text-red-300">
+                    <a href={app.portfolioLinks.youtube} target="_blank" rel="noreferrer" className="flex items-center text-sm text-red-700 dark:text-red-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> YouTube
                     </a>
                   )}
@@ -129,12 +129,12 @@ export default function AdminApplicationsList() {
                 <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Social Media</h4>
                 <div className="space-y-2">
                   {app.socialLinks.instagram && (
-                    <a href={app.socialLinks.instagram} target="_blank" rel="noreferrer" className="flex items-center text-sm text-pink-400 hover:text-pink-300">
+                    <a href={app.socialLinks.instagram} target="_blank" rel="noreferrer" className="flex items-center text-sm text-pink-700 dark:text-pink-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> Instagram
                     </a>
                   )}
                   {app.socialLinks.twitter && (
-                    <a href={app.socialLinks.twitter} target="_blank" rel="noreferrer" className="flex items-center text-sm text-blue-300 hover:text-blue-200">
+                    <a href={app.socialLinks.twitter} target="_blank" rel="noreferrer" className="flex items-center text-sm text-blue-700 dark:text-blue-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> Twitter / X
                     </a>
                   )}

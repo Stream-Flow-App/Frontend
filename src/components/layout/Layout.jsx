@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Suspense } from "react"
-import { Outlet } from "react-router-dom"
+import { Link, Outlet } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
 import { useMusic } from "../../context/MusicContext"
 import Sidebar from "../sidebars/Sidebar"
@@ -70,7 +70,7 @@ export default function Layout() {
         <main className={`flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 flex flex-col ${
           hasCurrentSong ? 'pb-36 sm:pb-24 lg:pb-24' : ''
         }`}>
-          <div className="p-3 sm:p-4 lg:p-6 flex-1 min-h-full shrink-0">
+          <div className="p-3 sm:p-4 lg:p-6 min-h-full shrink-0">
             <MusicErrorBoundary 
               fallbackMessage="There was an issue loading this page"
               onReset={() => {}}
@@ -83,18 +83,21 @@ export default function Layout() {
           </div>
           
           {/* Small Footer */}
-          <footer className="w-full py-4 px-6 text-center text-xs text-gray-600 dark:text-gray-400 mt-auto">
+          <footer className="w-full py-4 px-6 text-center text-xs text-gray-600 dark:text-gray-400 mt-auto border-t border-gray-200 dark:border-white/10">
+            <nav className="flex justify-center gap-5 mb-2 font-medium">
+              <Link to="/about" className="hover:underline">About</Link>
+              <Link to="/privacy" className="hover:underline">Privacy</Link>
+              <Link to="/support" className="hover:underline">Support</Link>
+            </nav>
             <p className="flex items-center justify-center gap-1 flex-wrap">
-              &copy; {new Date().getFullYear()} StreamFlow. Built by{' '}
+              &copy; {new Date().getFullYear()} StreamFlow. Built by
               <a href="https://github.com/Zack-River" target="_blank" rel="noreferrer" className="text-purple-700 dark:text-purple-300 hover:text-purple-800 dark:hover:text-purple-400 font-medium transition-colors">
                 Zack River
               </a>
-              {' '}&amp;{' '}
-              <span className="flex items-center gap-1">
-                <a href="https://github.com/ziad328" target="_blank" rel="noreferrer" className="text-purple-700 dark:text-purple-300 hover:text-purple-800 dark:hover:text-purple-400 font-medium transition-colors">
-                  Ziad Seleem
-                </a>
-              </span>.
+              &amp;
+              <a href="https://github.com/ziad328" target="_blank" rel="noreferrer" className="text-purple-700 dark:text-purple-300 hover:text-purple-800 dark:hover:text-purple-400 font-medium transition-colors">
+                Ziad Seleem
+              </a>
             </p>
             <p className="mt-1">
               Ideas or bugs?{' '}

@@ -121,7 +121,7 @@ const EditPlaylistModal = ({ isOpen, onClose, playlist, onUpdatePlaylist }) => {
           <button
             type="submit"
             disabled={!name.trim()}
-            className="btn-primary w-full py-3 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary w-full py-3 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Save Changes
           </button>
@@ -173,7 +173,7 @@ const DeletePlaylistModal = ({ isOpen, onClose, playlist, onConfirmDelete, isSav
         <div className="flex space-x-2 sm:space-x-3">
           <button
             onClick={onClose}
-            className="btn-secondary flex-1 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium"
+            className="btn-secondary flex-1 px-3 sm:px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-medium"
           >
             Cancel
           </button>
@@ -336,7 +336,7 @@ export default function PlaylistPage() {
 
   return (
     <>
-      <div className="space-y-4 sm:space-y-6 px-4 sm:px-0">
+      <div className="space-y-4 sm:space-y-6">
         {/* Header Section */}
         <div className="flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex-1 min-w-0">
@@ -378,11 +378,11 @@ export default function PlaylistPage() {
             {playlist.isPublic && (
               <button
                 onClick={handleShare}
-                className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow hover:shadow-md transition-all hover:text-blue-600 dark:hover:text-blue-400"
+                className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow hover:shadow-md transition-all hover:text-purple-600 dark:hover:text-purple-400"
                 title="Share playlist"
               >
                 {copied ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
-                <span className="hidden xs:inline sm:inline">{copied ? "Copied!" : "Share"}</span>
+                <span className="inline">{copied ? "Copied!" : "Share"}</span>
               </button>
             )}
             
@@ -395,7 +395,7 @@ export default function PlaylistPage() {
                   title="Edit playlist"
                 >
                   <Edit2 className="w-4 h-4" />
-                  <span className="hidden xs:inline sm:inline">Edit</span>
+                  <span className="inline">Edit</span>
                 </button>
                 )}
                 <button
@@ -404,7 +404,7 @@ export default function PlaylistPage() {
                   title={isSavedAlbum ? "Remove from Library" : "Delete playlist"}
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span className="hidden xs:inline sm:inline">{isSavedAlbum ? "Remove" : "Delete"}</span>
+                  <span className="inline">{isSavedAlbum ? "Remove" : "Delete"}</span>
                 </button>
               </>
             )}
@@ -419,12 +419,12 @@ export default function PlaylistPage() {
                 {isSaved ? (
                   <>
                     <Trash2 className="w-4 h-4" />
-                    <span className="hidden xs:inline sm:inline">Remove</span>
+                    <span className="inline">Remove</span>
                   </>
                 ) : (
                   <>
                     <Save className="w-4 h-4" />
-                    <span className="hidden xs:inline sm:inline">{isCloning ? 'Saving...' : 'Save'}</span>
+                    <span className="inline">{isCloning ? 'Saving...' : 'Save'}</span>
                   </>
                 )}
               </button>
@@ -454,7 +454,7 @@ export default function PlaylistPage() {
           </div>
         ) : (
           // Show songs grid - Mobile-first responsive grid
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6 mt-4">
+          <div className="tiles">
             {playlistSongs.map((song) => (
               <SongCard key={song.id || song._id} song={song} playlist={playlistSongs} onRemoveFromPlaylist={isOwner && !isSavedAlbum ? handleRemoveSong : null} />
             ))}

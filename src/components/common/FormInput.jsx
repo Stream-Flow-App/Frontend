@@ -25,9 +25,9 @@ export default function FormInput({
                     {...props}
                     type={showPasswordToggle ? (showPassword ? "text" : "password") : type}
                     placeholder={placeholder}
-                    className={`w-full pl-8 sm:pl-10 ${showPasswordToggle ? 'pr-10 sm:pr-12' : 'pr-3 sm:pr-4'} py-2.5 sm:py-3 border-gray-500/25 dark:border-gray-600 bg-gray-100/80 dark:bg-gray-700/80 rounded-lg sm:rounded-xl border-2 transition-all duration-300 focus:outline-none focus:bg-white dark:focus:bg-gray-600 text-sm sm:text-base ${hasError
-                        ? "focus:border-red-500 dark:focus:border-red-500 " 
-                        : "border-transparent focus:border-purple-500 dark:focus:border-purple-500"
+                    className={`w-full pl-8 sm:pl-10 ${showPasswordToggle ? 'pr-10 sm:pr-12' : 'pr-3 sm:pr-4'} py-2.5 sm:py-3 bg-gray-100/80 dark:bg-gray-700/80 rounded-xl border transition-all duration-300 focus:outline-none focus:bg-white dark:focus:bg-gray-600 text-sm sm:text-base ${hasError
+                        ? "border-red-500" 
+                        : "border-gray-300 dark:border-white/10 focus:border-purple-500 dark:focus:border-purple-500"
                         }`}
                 />
                 

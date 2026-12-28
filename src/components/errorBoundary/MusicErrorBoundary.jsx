@@ -82,7 +82,7 @@ class MusicErrorBoundary extends React.Component {
                             {canRetry && (
                                 <button
                                     onClick={this.handleRetry}
-                                    className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                                    className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-full hover:bg-purple-700 transition-colors"
                                 >
                                     <RefreshCw className="w-4 h-4" />
                                     <span>Try Again ({this.state.maxRetries - this.state.retryCount} attempts left)</span>

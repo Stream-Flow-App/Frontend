@@ -101,16 +101,16 @@ export default function SongCard({
   const rawCover = song.cover || song.coverImageUrl;
   const displayCover = rawCover
       ? rawCover.startsWith('/uploads/') ? `${API_BASE}${rawCover}` : rawCover
-      : "https://placehold.co/200x200/EFEFEF/AAAAAA?text=Song+Cover"
+      : "/cover.svg"
   const displayDuration = typeof song.duration === 'number' ? formatTime(song.duration) : (song.duration || "0:00")
   const displayGenre = song.genre
 
   return (
     <>
       <div
-        className={`glass-panel rounded-3xl p-3 sm:p-4 song-card-hover group ${
+        className={`tile group ${
           !isEditMode ? 'cursor-pointer' : ''
-        } ${isCurrentSong ? 'ring-2 ring-aurora-violet ring-opacity-50' : ''}`}
+        } ${isCurrentSong ? 'ring-2 ring-purple-500' : ''}`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleCardClick}

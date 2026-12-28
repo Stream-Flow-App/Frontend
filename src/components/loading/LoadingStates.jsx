@@ -108,7 +108,7 @@ export function EmptyPlaylist({ title, description, action }) {
             {action && (
                 <button
                     onClick={action.onClick}
-                    className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                    className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-full hover:bg-purple-700 transition-colors"
                 >
                     {action.icon && <action.icon className="w-4 h-4" />}
                     <span>{action.text}</span>

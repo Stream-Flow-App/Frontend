@@ -1,4 +1,4 @@
-import { smallImage } from "../../utils/smallImage"
+import { smallImage, NO_COVER, onCoverError } from "../../utils/smallImage"
 import { useState, useRef, useEffect } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useTheme } from "../../context/ThemeContext"
@@ -39,11 +39,11 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
             const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
             const displayCover = album.cover && album.cover !== "No Cover"
                 ? album.cover.startsWith('http') ? album.cover : `${API_BASE}${album.cover.startsWith('/') ? '' : '/'}${album.cover}`
-                : "https://placehold.co/200x200/EFEFEF/AAAAAA?text=Album+Cover";
+                : NO_COVER;
             return (
             <button key={album._id} onClick={() => { navigate(`/album/${album._id}`); onClose(); }} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 transition-colors">
               {album.cover && album.cover !== "No Cover" ? (
-                <img src={smallImage(displayCover, 120)} className="w-8 h-8 rounded-md object-cover" alt="album cover" />
+                <img src={smallImage(displayCover, 120)} className="w-8 h-8 rounded-md object-cover" alt="album cover" onError={onCoverError} />
               ) : (
                 <Disc className="w-8 h-8 text-purple-600" />
               )}
@@ -81,11 +81,11 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
             const rawCover = song.cover || song.coverImageUrl;
             const displayCover = rawCover
                 ? rawCover.startsWith('/uploads/') ? `${API_BASE}${rawCover}` : rawCover
-                : "https://placehold.co/200x200/EFEFEF/AAAAAA?text=Song+Cover";
+                : NO_COVER;
             
             return (
             <button key={song._id || song.id} onClick={() => handlePlaySong(song)} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 group transition-colors">
-              <img src={smallImage(displayCover, 120)} alt="" className="w-8 h-8 rounded-md object-cover" />
+              <img src={smallImage(displayCover, 120)} alt="" className="w-8 h-8 rounded-md object-cover" onError={onCoverError} />
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-gray-900 dark:text-white truncate">{song.title}</div>
                 <div className="text-xs text-gray-500 truncate">{song.artist || song.singer}</div>
@@ -376,7 +376,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
         {/* Mobile Search Overlay */}
         {isMobileSearchOpen && (
           <div className="lg:hidden absolute inset-0 bg-white dark:bg-gray-800 z-40 flex items-center justify-center px-4 py-4">
-            <div className="relative flex max-w-full">
+            <div className="relative w-full">
               {/* Search Icon with loading state */}
               <div className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10">
                 {isSearching ? (
@@ -386,7 +386,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                     loading={true}
                   />
                 ) : (
-                  <Search className="text-black dark:text-gray-400 w-5 h-5" />
+                  <Search className="text-gray-500 dark:text-gray-400 w-5 h-5" />
                 )}
               </div>
 
@@ -476,7 +476,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                     ) : (
                       <button
                         onClick={handleSignInClick}
-                        className="px-2 py-2 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white rounded-xl hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg font-medium text-sm"
+                        className="px-4 py-2 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white rounded-full hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg font-medium text-sm"
                       >
                         Sign In
                       </button>
@@ -584,6 +584,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
               <div className="flex items-center space-x-4 flex-1 justify-center max-w-2xl">
                 <Link
                   to="/"
+                  aria-label="Home"
                   className={`p-3 rounded-xl transition-all duration-300 transform hover:scale-110 ${isHome
                     ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
                     : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400"
@@ -595,7 +596,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
 
                 <div className="relative flex-1 max-w-lg">
                   {/* Search Icon with loading state */}
-                  <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
+                  <div className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10 pointer-events-none">
                     {isSearching ? (
                       <PuffLoader
                         color="#7C3AED"
@@ -603,7 +604,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                         loading={true}
                       />
                     ) : (
-                      <Search className="text-black dark:text-gray-400 w-5 h-5" />
+                      <Search className="text-gray-500 dark:text-gray-400 w-5 h-5" />
                     )
                     }
                   </div>
@@ -669,13 +670,13 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                       <>
                         <button
                           onClick={handleSignUpClick}
-                          className="px-4 py-2 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900/20 rounded-xl transition-all duration-300 font-medium"
+                          className="px-4 py-2 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900/20 rounded-full transition-all duration-300 font-medium"
                         >
                           Sign Up
                         </button>
                         <button
                           onClick={handleSignInClick}
-                          className="px-4 py-2 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white rounded-xl hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg font-medium"
+                          className="px-4 py-2 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white rounded-full hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg font-medium"
                         >
                           Sign In
                         </button>

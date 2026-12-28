@@ -1,4 +1,4 @@
-import { smallImage } from "../../utils/smallImage"
+import { smallImage, NO_COVER, onCoverError } from "../../utils/smallImage"
 import { Heart, X } from "lucide-react"
 import QueueList from "./QueueList"
 import { useMusic } from "../../context/MusicContext"
@@ -66,7 +66,8 @@ export default function RightSidebar({ isOpen, onClose }) {
               {/* Cover Image */}
               <div className="relative">
                 <img
-                  src={smallImage(currentSong.cover, 800) || "https://placehold.co/200x200/EFEFEF/AAAAAA?text=Song+Cover"}
+                  src={smallImage(currentSong.cover, 800) || NO_COVER}
+                  onError={onCoverError}
                   alt={currentSong.title}
                   className="w-full aspect-square object-cover rounded-2xl shadow-lg max-w-[12rem] mx-auto lg:max-w-none"
                 />

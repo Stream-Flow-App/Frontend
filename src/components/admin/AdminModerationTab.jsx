@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchPendingAudios, updateAudioStatus, fetchPendingAlbums, updateAlbumStatus, problemOf } from '../../utils/adminApiUtils';
 import { CheckCircle, XCircle, Clock, PlayCircle, Edit2 } from 'lucide-react';
+import { NO_COVER, onCoverError } from '../../utils/smallImage';
 import { PuffLoader } from 'react-spinners';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { useMusic } from '../../context/MusicContext';
@@ -103,7 +104,7 @@ export default function AdminModerationTab() {
   const isAudioView = view === 'audio';
 
   const getCoverImageUrl = (url) => {
-    if (!url || url === 'No Cover') return '/assets/images/default-cover.jpg';
+    if (!url || url === 'No Cover') return NO_COVER;
     if (url.startsWith('http')) return url;
     let path = url;
     if (path.includes('uploads/')) {
@@ -117,7 +118,7 @@ export default function AdminModerationTab() {
   return (
     <div className="animate-fade-in space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Moderation Queue</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Moderation Queue</h2>
         <div className="flex bg-gray-200 dark:bg-gray-800 p-1 rounded-xl">
           <button
             onClick={() => setView('audio')}
@@ -147,15 +148,16 @@ export default function AdminModerationTab() {
       ) : (
         <div className="grid gap-4">
           {currentItems.map((item) => (
-            <div key={item._id} className="bg-white dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-4 w-full sm:w-auto flex-1 min-w-0">
+            <div key={item._id} className="bg-white dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 rounded-2xl p-4 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
+              <div className="flex items-center gap-4 w-full xl:w-auto xl:flex-1 min-w-0">
                 <img
                   src={getCoverImageUrl(isAudioView ? item.coverImageUrl : item.cover)}
                   alt={item.title || item.name}
                   className="w-16 h-16 rounded-lg object-cover border border-gray-200 dark:border-gray-700 flex-shrink-0"
+                  onError={onCoverError}
                 />
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-white truncate">{item.title || item.name}</h3>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate">{item.title || item.name}</h3>
                   <p className="text-gray-500 dark:text-gray-400 text-sm truncate">
                     Uploaded by: <span className="text-gray-700 dark:text-gray-300 font-medium">
                       {isAudioView ? (item.uploadedBy?.username || 'Unknown') : (item.owner?.username || 'Unknown')}
@@ -176,51 +178,51 @@ export default function AdminModerationTab() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full sm:w-auto flex-shrink-0 mt-2 sm:mt-0">
+              <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full xl:w-auto flex-shrink-0">
                 {isAudioView ? (
                   <>
                     <button
                       onClick={() => handleEditClick(item)}
-                      className="p-2 rounded-lg bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 border border-purple-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
+                      className="px-3 py-2 justify-center rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:bg-purple-500/20 border border-purple-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
                       title="Edit Info"
                     >
                       <Edit2 size={18} />
-                      <span className="hidden sm:inline">Edit</span>
+                      <span>Edit</span>
                     </button>
                     <button
                       onClick={() => playSong({ id: item._id, ...item })}
-                      className="p-2 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
+                      className="px-3 py-2 justify-center rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
                       title="Listen"
                     >
                       <PlayCircle size={18} />
-                      <span className="hidden sm:inline">Listen</span>
+                      <span>Listen</span>
                     </button>
                   </>
                 ) : (
                   <button
                     onClick={() => handleEditAlbumClick(item)}
-                    className="p-2 rounded-lg bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 border border-purple-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
+                    className="px-3 py-2 justify-center rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:bg-purple-500/20 border border-purple-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
                     title="Edit Album"
                   >
                     <Edit2 size={18} />
-                    <span className="hidden sm:inline">Edit</span>
+                    <span>Edit</span>
                   </button>
                 )}
                 <button
                   onClick={() => isAudioView ? handleAudioStatusUpdate(item._id, 'approved') : handleAlbumStatusUpdate(item._id, 'approved')}
-                  className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
+                  className="px-3 py-2 justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
                   title="Approve"
                 >
                   <CheckCircle size={18} />
-                  <span className="hidden sm:inline">Approve</span>
+                  <span>Approve</span>
                 </button>
                 <button
                   onClick={() => setRejecting(item)}
-                  className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
+                  className="px-3 py-2 justify-center rounded-full bg-red-500/10 text-red-700 dark:text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
                   title="Reject"
                 >
                   <XCircle size={18} />
-                  <span className="hidden sm:inline">Reject</span>
+                  <span>Reject</span>
                 </button>
               </div>
             </div>
