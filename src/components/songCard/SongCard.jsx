@@ -12,7 +12,8 @@ export default function SongCard({
   onEditClick = null,
   onAuthRequired = null,
   playlist = [],
-  playlistName = null
+  playlistName = null,
+  onRemoveFromPlaylist = null
 }) {
   const songCardHook = useSongCard(song, onAuthRequired, playlist)
   
@@ -83,6 +84,10 @@ export default function SongCard({
       e.stopPropagation()
       setShowMenu(false)
       if (onEditClick) onEditClick(song)
+    } else if (option === 'remove-from-playlist') {
+      e.stopPropagation()
+      setShowMenu(false)
+      onRemoveFromPlaylist(song)
     } else {
       handleMenuOption(option, e)
     }
@@ -142,6 +147,7 @@ export default function SongCard({
           menuRef={menuRef}
           onMenuToggle={handleMenuToggle}
           onMenuOption={handleMenuOptionIntercept}
+          canRemoveFromPlaylist={Boolean(onRemoveFromPlaylist)}
           onAuthRequired={onAuthRequired}
           isInQueue={isInQueue}
           isUploaded={isUploaded}

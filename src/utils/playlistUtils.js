@@ -1,7 +1,9 @@
 import { authApi } from './authUtils';
 import { transformApiSong } from './apiUtils';
+import { loadAllPages } from './libraryUtils';
 
 const BASE_URL = '/api/playlists';
+const PAGE_SIZE = 100; // the most the server gives at once
 
 const transformPlaylist = (playlist) => {
   if (!playlist) return playlist;
@@ -18,11 +20,8 @@ const transformPlaylist = (playlist) => {
  */
 export const fetchUserPlaylists = async () => {
   try {
-    const response = await authApi.get(`${BASE_URL}/me`);
-    if (response.data.playlists) {
-      response.data.playlists = response.data.playlists.map(transformPlaylist);
-    }
-    return response.data;
+    const data = await loadAllPages(async (page) => (await authApi.get(`${BASE_URL}/me`, { params: { page, limit: PAGE_SIZE } })).data, PAGE_SIZE);
+    return { ...data, playlists: data.playlists.map(transformPlaylist) };
   } catch (error) {
     console.error('Error fetching user playlists:', error);
     throw error;

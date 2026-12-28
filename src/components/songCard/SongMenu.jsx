@@ -1,11 +1,12 @@
 // components/songCard/SongMenu.jsx (Complete Implementation)  
 import React from 'react'
-import { Plus, PlayCircle, Music, Trash2, Edit2 } from 'lucide-react'
+import { Plus, PlayCircle, Music, Trash2, Edit2, ListMinus } from 'lucide-react'
 
 export default function SongMenu({
     isAuthenticated,
     isInQueue,
     isUploaded,
+    canRemoveFromPlaylist,
     onMenuOption,
     onAuthRequired
 }) {
@@ -63,6 +64,16 @@ export default function SongMenu({
                 <Music className="w-3 h-3" />
                 <span>Add to Playlist</span>
             </button>
+
+            {canRemoveFromPlaylist && (
+                <button
+                    onClick={(e) => onMenuOption("remove-from-playlist", e)}
+                    className="w-full text-left px-3 py-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center space-x-2"
+                >
+                    <ListMinus className="w-3 h-3 flex-shrink-0" />
+                    <span>Remove from Playlist</span>
+                </button>
+            )}
 
             {isUploaded && (
                 <>

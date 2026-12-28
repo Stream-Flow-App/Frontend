@@ -469,9 +469,9 @@ export function MusicProvider({ children }) {
   }, [state.queue.length, state.queueIndex, state.repeatMode, state.currentTime])
 
   // Playlist functions
-  const createPlaylist = useCallback(async (name, description = "", isPublic = false) => {
+  const createPlaylist = useCallback(async (name, description = "", isPublic = false, audio = []) => {
     try {
-      const response = await playlistUtils.createPlaylist({ name, description, isPublic })
+      const response = await playlistUtils.createPlaylist({ name, description, isPublic, audio })
       if (response.success) {
         dispatch(createMusicAction(MUSIC_ACTIONS.CREATE_PLAYLIST, response.playlist))
       }
@@ -653,6 +653,7 @@ export function MusicProvider({ children }) {
     deletePlaylist,
     updatePlaylist,
     addSongToPlaylist,
+    removeSongFromPlaylist,
     // Playlist and favorites API actions
     fetchPlaylists,
     fetchFavorites,

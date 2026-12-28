@@ -1,4 +1,5 @@
 import { smallImage } from "../../utils/smallImage"
+import { isOwnedBy, savedCopyOf, reasonOf } from "../../utils/libraryUtils"
 import { useEffect, useState, useCallback } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { PuffLoader } from 'react-spinners'
@@ -8,7 +9,7 @@ import ConfirmModal from "../common/ConfirmModal"
 
 import { useAuth } from "../../context/AuthContext"
 import { useMusic, MUSIC_ACTIONS, createMusicAction } from "../../context/MusicContext"
-import { useToast } from "../common/Toast"
+import { showToast } from "../../utils/toastUtils"
 
 import * as albumUtils from "../../utils/albumUtils"
 import { transformApiSong } from "../../utils/apiUtils"
@@ -97,20 +98,12 @@ export default function AlbumPage() {
   
   const { isAuthenticated, user } = useAuth()
   const { createPlaylist, deletePlaylist, fetchPlaylists, state, dispatch } = useMusic()
-  const { showToast } = useToast()
 
-  const savedAlbumPlaylist = state.playlists?.find(p => p.originalId === albumId || p._id === albumId || p.id === albumId)
+  const savedAlbumPlaylist = savedCopyOf(albumId, state.playlists)
   const isSaved = !!savedAlbumPlaylist
 
   // Check if owner
-  const userId = user?._id || user?.id;
-  const ownerObj = albumData?.owner;
-  const ownerId = ownerObj?._id || ownerObj?.id || (typeof ownerObj === 'string' ? ownerObj : null);
-  
-  const isOwner = Boolean(
-    (userId && ownerId && String(userId) === String(ownerId)) ||
-    (user?.username && ownerObj?.username && user.username === ownerObj.username)
-  );
+  const isOwner = isOwnedBy(albumData, user)
 
   const loadAlbum = useCallback(async () => {
     try {
@@ -178,19 +171,14 @@ export default function AlbumPage() {
         await deletePlaylist(savedAlbumPlaylist._id || savedAlbumPlaylist.id)
         showToast('Album removed from your library', 'success')
       } else {
-        await playlistUtils.createPlaylist({ 
-          name: albumName, 
-          description: `Album by ${artistName}`, 
-          isPublic: false, 
-          audio: songs.map(s => s.id || s._id),
-          originalId: albumId
-        })
+        // The server copies the name, cover and songs from the album itself
+        await playlistUtils.createPlaylist({ name: albumName, originalId: albumId })
         showToast('Album saved to your library', 'success')
       }
-      if (fetchPlaylists) fetchPlaylists()
+      fetchPlaylists().catch(() => {}) // the album itself is saved by now
     } catch (err) {
       console.error(err)
-      showToast('Failed to save album', 'error')
+      showToast(reasonOf(err, isSaved ? 'Failed to remove album' : 'Failed to save album'), 'error')
     } finally {
       setIsSaving(false)
     }

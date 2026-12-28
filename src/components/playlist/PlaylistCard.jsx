@@ -4,12 +4,11 @@ import { Link } from 'react-router-dom';
 import { Edit2, Trash2 } from 'lucide-react';
 import ConfirmModal from '../common/ConfirmModal';
 import { deleteAlbumAPI } from '../../utils/albumUtils';
-import { useToast } from '../common/Toast';
+import { showSuccessToast, showErrorToast } from '../../utils/toastUtils';
 
 const PlaylistCard = ({ playlist, showStatus = false, isAlbum = false, isEditMode = false, onEditClick }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const { showSuccessToast, showErrorToast } = useToast();
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
   const getCoverUrl = (cover) => {

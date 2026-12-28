@@ -20,7 +20,7 @@ export const showToast = (message, type = TOAST_TYPES.INFO, duration = 5000) => 
 
   // Create toast element
   const toast = document.createElement('div')
-  toast.className = `toast-${type} fixed top-[88px] right-4 z-[70] max-w-sm transform transition-all duration-300 translate-x-0 opacity-100`
+  toast.className = `toast-${type} fixed top-[88px] right-4 z-[110] max-w-sm transform transition-all duration-300 translate-x-0 opacity-100`
   
   // Toast styles based on type
   const styles = {
@@ -45,7 +45,7 @@ export const showToast = (message, type = TOAST_TYPES.INFO, duration = 5000) => 
     <div class="flex items-start space-x-3">
       <div class="text-lg flex-shrink-0">${icons[type]}</div>
       <div class="flex-1">
-        <p class="text-sm font-medium break-words">${message}</p>
+        <p class="text-sm font-medium break-words"></p>
       </div>
       <button class="toast-close flex-shrink-0 text-current opacity-50 hover:opacity-100 transition-opacity ml-2" aria-label="Close">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -54,6 +54,9 @@ export const showToast = (message, type = TOAST_TYPES.INFO, duration = 5000) => 
       </button>
     </div>
   `
+
+  // As text, never as HTML: messages contain song titles and playlist names people typed
+  toast.querySelector('p').textContent = message
 
   // Add close functionality
   const closeButton = toast.querySelector('.toast-close')

@@ -2,6 +2,8 @@ import { smallImage } from "../../utils/smallImage"
 import React, { useState, useEffect } from 'react'
 import { X, Plus, Music } from 'lucide-react'
 import { useMusic } from '../../context/MusicContext'
+import { showErrorToast, showSuccessToast } from '../../utils/toastUtils'
+import { reasonOf } from '../../utils/libraryUtils'
 
 export default function PlaylistSelectionModal() {
   const { state, closePlaylistModal, createPlaylist, addSongToPlaylist, fetchPlaylists } = useMusic()
@@ -15,7 +17,7 @@ export default function PlaylistSelectionModal() {
 
   useEffect(() => {
     if (isOpen) {
-      fetchPlaylists()
+      fetchPlaylists().catch(() => showErrorToast('Could not load your playlists'))
       setIsCreating(false)
       setNewPlaylistName('')
       setIsPublic(false)
@@ -23,6 +25,9 @@ export default function PlaylistSelectionModal() {
   }, [isOpen, fetchPlaylists])
 
   if (!isOpen || !song) return null
+
+  // A saved album follows the artist's album, so songs cannot be added to it
+  const playlists = state.playlists.filter((p) => !p.isSavedAlbum)
 
   const handleClose = () => {
     closePlaylistModal()
@@ -34,13 +39,11 @@ export default function PlaylistSelectionModal() {
 
     try {
       setLoading(true)
-      const res = await createPlaylist(newPlaylistName.trim(), "", isPublic)
-      if (res?.playlist) {
-        await addSongToPlaylist(res.playlist._id || res.playlist.id, song.id || song._id)
-        handleClose()
-      }
+      await createPlaylist(newPlaylistName.trim(), "", isPublic, [song.id || song._id])
+      showSuccessToast(`Added to "${newPlaylistName.trim()}"`)
+      handleClose()
     } catch (error) {
-      console.error('Failed to create playlist:', error)
+      showErrorToast(reasonOf(error, 'Failed to create the playlist'))
     } finally {
       setLoading(false)
     }
@@ -50,9 +53,10 @@ export default function PlaylistSelectionModal() {
     try {
       setLoading(true)
       await addSongToPlaylist(playlistId, song.id || song._id)
+      showSuccessToast('Added to the playlist')
       handleClose()
     } catch (error) {
-      console.error('Failed to add song to playlist:', error)
+      showErrorToast(reasonOf(error, 'Failed to add the song'))
     } finally {
       setLoading(false)
     }
@@ -131,8 +135,8 @@ export default function PlaylistSelectionModal() {
 
           {/* Playlist List */}
           <div className="space-y-1">
-            {state.playlists.length > 0 ? (
-              state.playlists.map((playlist) => {
+            {playlists.length > 0 ? (
+              playlists.map((playlist) => {
                 const isAdded = playlist.audio?.some(a => (a._id || a) === (song._id || song.id)) || playlist.songs?.some(s => (s._id || s.id) === (song._id || song.id));
                 return (
                   <button

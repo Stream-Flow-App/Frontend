@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { fetchPendingAudios, updateAudioStatus, fetchPendingAlbums, updateAlbumStatus } from '../../utils/adminApiUtils';
 import { CheckCircle, XCircle, Clock, PlayCircle, Edit2 } from 'lucide-react';
 import { PuffLoader } from 'react-spinners';
-import { useToast } from '../common/Toast';
+import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { useMusic } from '../../context/MusicContext';
 import UploadModal from '../uploads/UploadModal';
 import EditAlbumModal from '../uploads/EditAlbumModal';
@@ -16,7 +16,6 @@ export default function AdminModerationTab() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [editingAlbum, setEditingAlbum] = useState(null);
   const [showEditAlbumModal, setShowEditAlbumModal] = useState(false);
-  const { showErrorToast, showSuccessToast } = useToast();
   const { playSong } = useMusic();
 
   useEffect(() => {
@@ -24,7 +23,6 @@ export default function AdminModerationTab() {
 
     window.addEventListener('songUploaded', loadPendingContent);
     return () => window.removeEventListener('songUploaded', loadPendingContent);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadPendingContent = async () => {

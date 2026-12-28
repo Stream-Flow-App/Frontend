@@ -5,19 +5,20 @@ import { useAuth } from "../../context/AuthContext"
 import { useParams, useNavigate } from "react-router-dom"
 import { useState, useEffect } from "react"
 import * as playlistUtils from "../../utils/playlistUtils"
-import { useToast } from "../common/Toast"
+import { isOwnedBy, savedCopyOf, descriptionOf, reasonOf } from "../../utils/libraryUtils"
+import { showToast } from "../../utils/toastUtils"
 
 // Edit Playlist Modal Component
 const EditPlaylistModal = ({ isOpen, onClose, playlist, onUpdatePlaylist }) => {
   const [name, setName] = useState(playlist?.name || "")
-  const [description, setDescription] = useState(playlist?.description || "")
+  const [description, setDescription] = useState(descriptionOf(playlist))
   const [isPublic, setIsPublic] = useState(playlist?.isPublic || false)
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
     if (isOpen && playlist) {
       setName(playlist.name || "")
-      setDescription(playlist.description || "")
+      setDescription(descriptionOf(playlist))
       setIsPublic(playlist.isPublic || false)
       setIsVisible(true)
     }
@@ -38,7 +39,7 @@ const EditPlaylistModal = ({ isOpen, onClose, playlist, onUpdatePlaylist }) => {
     setIsVisible(false)
     setTimeout(() => {
       setName(playlist?.name || "")
-      setDescription(playlist?.description || "")
+      setDescription(descriptionOf(playlist))
       setIsPublic(playlist?.isPublic || false)
       onClose()
     }, 300)
@@ -131,7 +132,7 @@ const EditPlaylistModal = ({ isOpen, onClose, playlist, onUpdatePlaylist }) => {
 }
 
 // Delete Playlist Confirmation Modal Component
-const DeletePlaylistModal = ({ isOpen, onClose, playlist, onConfirmDelete }) => {
+const DeletePlaylistModal = ({ isOpen, onClose, playlist, onConfirmDelete, isSavedCopy }) => {
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === "Escape" && isOpen) {
@@ -143,6 +144,7 @@ const DeletePlaylistModal = ({ isOpen, onClose, playlist, onConfirmDelete }) => 
   }, [isOpen, onClose])
 
   if (!isOpen || !playlist) return null
+  const count = (playlist.audio || playlist.songs || []).length
 
   return (
     <div
@@ -156,14 +158,16 @@ const DeletePlaylistModal = ({ isOpen, onClose, playlist, onConfirmDelete }) => 
           <Trash2 className="w-5 h-5 sm:w-6 sm:h-6 text-red-600 dark:text-red-400" />
         </div>
 
-        <h3 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-center">Delete Playlist</h3>
+        <h3 className="text-base sm:text-lg font-bold mb-3 sm:mb-4 text-center">{isSavedCopy ? "Remove from Library" : "Delete Playlist"}</h3>
 
         <p className="text-gray-600 dark:text-gray-400 mb-3 sm:mb-4 text-xs sm:text-sm text-center">
-          Are you sure you want to delete <span className="font-semibold">"{playlist.name}"</span>?
+          Are you sure you want to {isSavedCopy ? "remove" : "delete"} <span className="font-semibold">"{playlist.name}"</span>?
         </p>
 
         <p className="text-gray-500 dark:text-gray-500 mb-4 sm:mb-6 text-xs text-center">
-          This action cannot be undone and will remove all {playlist.songs?.length || 0} songs from this playlist.
+          {isSavedCopy
+            ? (playlist.isSavedAlbum ? "It leaves your library. You can save the album again any time." : "Your saved copy goes, with any changes you made to it. The original stays.")
+            : `This action cannot be undone. The playlist has ${count} ${count === 1 ? "song" : "songs"}; the songs themselves stay on StreamFlow.`}
         </p>
 
         <div className="flex space-x-2 sm:space-x-3">
@@ -186,7 +190,7 @@ const DeletePlaylistModal = ({ isOpen, onClose, playlist, onConfirmDelete }) => 
 }
 
 export default function PlaylistPage() {
-  const { state, deletePlaylist, updatePlaylist, fetchPlaylists } = useMusic()
+  const { state, deletePlaylist, updatePlaylist, removeSongFromPlaylist, fetchPlaylists } = useMusic()
   const { user, isAuthenticated } = useAuth()
   const { playlistId } = useParams()
   const navigate = useNavigate()
@@ -194,7 +198,6 @@ export default function PlaylistPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [copied, setCopied] = useState(false)
   const [isCloning, setIsCloning] = useState(false)
-  const { showToast } = useToast()
   
   const [fetchedPlaylist, setFetchedPlaylist] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -202,16 +205,18 @@ export default function PlaylistPage() {
   // Find the specific playlist by ID from context
   const contextPlaylist = state.playlists?.find(p => (p.id || p._id) === playlistId)
   
-  // Prefer fetched playlist to ensure fresh data, fallback to context playlist
-  const playlist = fetchedPlaylist || contextPlaylist
-  const playlistSongs = playlist?.audio || playlist?.songs || []
-  
-  const isOwner = playlist && user && (playlist.owner?._id === user.id || playlist.owner?._id === user._id || playlist.owner === user.id || playlist.owner === user._id)
-  
-  // Check if the user has already cloned this playlist
-  const clonedPlaylist = state.playlists?.find(p => p.originalId === playlistId || p._id === playlistId || p.id === playlistId);
-  // We consider it saved if they have a cloned copy in their library (and they aren't looking at their own copy natively)
-  const isSaved = !!clonedPlaylist;
+  // Prefer the fetched playlist, but never one that belongs to the page we just left
+  const fetched = fetchedPlaylist && (fetchedPlaylist._id || fetchedPlaylist.id) === playlistId ? fetchedPlaylist : null
+  const playlist = fetched || contextPlaylist
+  // Right after creating a playlist, its songs are only ids
+  const playlistSongs = (playlist?.audio || playlist?.songs || []).filter((song) => song && typeof song === "object")
+
+  const isOwner = isOwnedBy(playlist, user)
+  const isSavedAlbum = Boolean(playlist?.isSavedAlbum)
+
+  // The copy this person saved of somebody else's playlist
+  const savedCopy = savedCopyOf(playlistId, state.playlists)
+  const isSaved = Boolean(savedCopy)
 
   useEffect(() => {
     let isMounted = true
@@ -234,18 +239,46 @@ export default function PlaylistPage() {
     return () => { isMounted = false }
   }, [playlistId])
 
+  const showSaved = (response) => {
+    if (response?.playlist) setFetchedPlaylist(response.playlist)
+  }
+
   const handleUpdatePlaylist = async (name, description, isPublic) => {
-    updatePlaylist(playlistId, { name, description, isPublic })
+    try {
+      showSaved(await updatePlaylist(playlistId, { name, description, isPublic }))
+      showToast('Playlist updated', 'success')
+    } catch (e) {
+      showToast(reasonOf(e, 'Failed to update playlist'), 'error')
+    }
+  }
+
+  const handleRemoveSong = async (song) => {
+    try {
+      showSaved(await removeSongFromPlaylist(playlistId, song.id || song._id))
+      showToast(`Removed "${song.title}" from the playlist`, 'success')
+    } catch (e) {
+      showToast(reasonOf(e, 'Failed to remove the song'), 'error')
+    }
   }
 
   const handleDeleteClick = () => {
     setShowDeleteModal(true)
   }
 
-  const handleConfirmDelete = () => {
-    deletePlaylist(playlistId)
+  const handleConfirmDelete = async () => {
     setShowDeleteModal(false)
-    navigate("/")
+    try {
+      if (isOwner) {
+        await deletePlaylist(playlistId)
+        showToast(isSavedAlbum ? 'Album removed from your library' : 'Playlist deleted', 'success')
+        navigate("/")
+      } else if (savedCopy) {
+        await deletePlaylist(savedCopy._id || savedCopy.id)
+        showToast('Playlist removed from your library', 'success')
+      }
+    } catch (e) {
+      showToast(reasonOf(e, 'Failed to delete playlist'), 'error')
+    }
   }
 
   const handleShare = () => {
@@ -259,25 +292,17 @@ export default function PlaylistPage() {
       window.dispatchEvent(new CustomEvent('auth:required'));
       return;
     }
+    if (isSaved) {
+      setShowDeleteModal(true) // asks first
+      return
+    }
     try {
       setIsCloning(true);
-      if (isSaved) {
-        // Remove the cloned copy
-        const cloneId = clonedPlaylist._id || clonedPlaylist.id;
-        await deletePlaylist(cloneId);
-        showToast('Playlist removed from your library', 'success');
-        // Fetch to ensure state is clean, though deletePlaylist might already update it
-        fetchPlaylists && fetchPlaylists();
-      } else {
-        // Clone the public playlist
-        await playlistUtils.clonePlaylist(playlistId);
-        showToast('Playlist saved to your library', 'success');
-        // Refresh user playlists in background
-        fetchPlaylists && fetchPlaylists();
-      }
+      await playlistUtils.clonePlaylist(playlistId);
+      showToast('Playlist saved to your library', 'success');
+      fetchPlaylists().catch(() => {}); // the copy itself is saved by now
     } catch (e) {
-      console.error(e);
-      showToast(isSaved ? 'Failed to remove playlist' : 'Failed to save playlist', 'error');
+      showToast(reasonOf(e, 'Failed to save playlist'), 'error');
     } finally {
       setIsCloning(false);
     }
@@ -331,9 +356,12 @@ export default function PlaylistPage() {
                 </div>
               )}
             </div>
-            {playlist.description && (
+            {isSavedAlbum && (
+              <p className="text-xs sm:text-sm text-purple-600 dark:text-purple-400 mb-2">Saved album. It updates when the artist updates it.</p>
+            )}
+            {descriptionOf(playlist) && (
               <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-300 line-clamp-2 mb-3 sm:mb-4">
-                {playlist.description}
+                {descriptionOf(playlist)}
               </p>
             )}
             <div className="flex items-center space-x-3 sm:space-x-4 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
@@ -358,6 +386,7 @@ export default function PlaylistPage() {
             
             {isOwner && (
               <>
+                {!isSavedAlbum && (
                 <button
                   onClick={() => setShowEditModal(true)}
                   className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow hover:shadow-md transition-all"
@@ -366,13 +395,14 @@ export default function PlaylistPage() {
                   <Edit2 className="w-4 h-4" />
                   <span className="hidden xs:inline sm:inline">Edit</span>
                 </button>
+                )}
                 <button
                   onClick={handleDeleteClick}
                   className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow hover:shadow-md transition-all hover:text-red-600 dark:hover:text-red-400"
-                  title="Delete playlist"
+                  title={isSavedAlbum ? "Remove from Library" : "Delete playlist"}
                 >
                   <Trash2 className="w-4 h-4" />
-                  <span className="hidden xs:inline sm:inline">Delete</span>
+                  <span className="hidden xs:inline sm:inline">{isSavedAlbum ? "Remove" : "Delete"}</span>
                 </button>
               </>
             )}
@@ -387,7 +417,7 @@ export default function PlaylistPage() {
                 {isSaved ? (
                   <>
                     <Trash2 className="w-4 h-4" />
-                    <span className="hidden xs:inline sm:inline">{isCloning ? 'Removing...' : 'Remove'}</span>
+                    <span className="hidden xs:inline sm:inline">Remove</span>
                   </>
                 ) : (
                   <>
@@ -418,7 +448,7 @@ export default function PlaylistPage() {
           // Show songs grid - Mobile-first responsive grid
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5 lg:gap-6 mt-4">
             {playlistSongs.map((song) => (
-              <SongCard key={song.id || song._id} song={song} playlist={playlistSongs} />
+              <SongCard key={song.id || song._id} song={song} playlist={playlistSongs} onRemoveFromPlaylist={isOwner && !isSavedAlbum ? handleRemoveSong : null} />
             ))}
           </div>
         )}
@@ -436,7 +466,8 @@ export default function PlaylistPage() {
       <DeletePlaylistModal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
-        playlist={playlist}
+        playlist={isOwner ? playlist : savedCopy}
+        isSavedCopy={isSavedAlbum || !isOwner}
         onConfirmDelete={handleConfirmDelete}
       />
     </>

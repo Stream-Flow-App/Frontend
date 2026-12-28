@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Music, Upload, CheckCircle, Loader2, Search } from 'lucide-react';
 import { api, uploadAudioAPI, fetchMyUploads } from '../../utils/apiUtils';
 import { authApi } from '../../utils/authUtils';
-import { useToast } from '../common/Toast';
+import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 
 export default function CreateAlbumModal({ onClose }) {
   const [formData, setFormData] = useState({ name: '', description: '' });
@@ -15,7 +15,6 @@ export default function CreateAlbumModal({ onClose }) {
   const [selectedCover, setSelectedCover] = useState(null);
   const [coverPreview, setCoverPreview] = useState(null);
   const coverInputRef = React.useRef(null);
-  const { showErrorToast, showSuccessToast } = useToast();
 
   useEffect(() => {
     // Fetch artist's existing approved and pending tracks

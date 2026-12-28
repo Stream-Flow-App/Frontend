@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { fetchAdminAudios, deleteAdminAudio } from '../../utils/adminApiUtils';
 import { Trash2, AlertTriangle, PlayCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PuffLoader } from 'react-spinners';
-import { useToast } from '../common/Toast';
+import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { useMusic } from '../../context/MusicContext';
 
 export default function AdminAudioList() {
@@ -12,11 +12,9 @@ export default function AdminAudioList() {
   const [page, setPage] = useState(1);
   const limit = 10;
   const { playSong } = useMusic();
-  const { showErrorToast, showSuccessToast } = useToast();
 
   useEffect(() => {
     loadAudios();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadAudios = async () => {

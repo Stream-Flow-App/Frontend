@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { fetchAdminUsers, updateAdminUserBan, updateAdminUserRole } from '../../utils/adminApiUtils';
 import { Shield, AlertTriangle, ShieldAlert, Search, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { PuffLoader } from 'react-spinners';
-import { useToast } from '../common/Toast';
+import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 
 import { useAuth } from '../../context/AuthContext';
 
@@ -71,7 +71,6 @@ export default function AdminUsersList() {
   const [totalUsers, setTotalUsers] = useState(0);
   const [banningUser, setBanningUser] = useState(null);
   const [banDuration, setBanDuration] = useState('24');
-  const { showErrorToast, showSuccessToast } = useToast();
 
   const loadUsers = useCallback(async (currentSearch, currentPage, currentUserType, isBackground = false) => {
     try {
@@ -89,7 +88,7 @@ export default function AdminUsersList() {
     } finally {
       setLoading(false);
     }
-  }, [showErrorToast]);
+  }, []);
 
   useEffect(() => {
     // Initial load is true, subsequent search loads are background

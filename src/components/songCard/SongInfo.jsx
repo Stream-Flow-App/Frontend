@@ -17,7 +17,8 @@ export default function SongInfo({
     onMenuOption,
     onAuthRequired,
     isInQueue,
-    isUploaded
+    isUploaded,
+    canRemoveFromPlaylist
 }) {
     return (
         <div className="space-y-0.5 sm:space-y-1">
@@ -58,6 +59,7 @@ export default function SongInfo({
                                 isAuthenticated={isAuthenticated}
                                 isInQueue={isInQueue}
                                 isUploaded={isUploaded}
+                                canRemoveFromPlaylist={canRemoveFromPlaylist}
                                 onMenuOption={onMenuOption}
                                 onAuthRequired={onAuthRequired}
                             />

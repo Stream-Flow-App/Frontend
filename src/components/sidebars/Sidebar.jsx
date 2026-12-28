@@ -4,6 +4,8 @@ import { Library, Plus, Heart, X, Upload, ListMusic, ShieldAlert, Info, Shield, 
 import UploadModal from "../uploads/UploadModal"
 import { useMusic } from "../../context/MusicContext"
 import { useAuth } from "../../context/AuthContext"
+import { showErrorToast } from "../../utils/toastUtils"
+import { reasonOf } from "../../utils/libraryUtils"
 
 // Create Playlist Modal Component
 const CreatePlaylistModal = ({ isOpen, onClose, onCreatePlaylist }) => {
@@ -187,7 +189,7 @@ export default function Sidebar({ isOpen, onClose }) {
   const isActive = (path) => location.pathname === path
 
   const handleCreatePlaylist = (name, description, isPublic) => {
-    createPlaylist(name, description, isPublic)
+    createPlaylist(name, description, isPublic).catch((error) => showErrorToast(reasonOf(error, 'Failed to create the playlist')))
   }
 
   return (

@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { X, Music, Upload, CheckCircle, Loader2, Search } from 'lucide-react';
 import { authApi } from '../../utils/authUtils';
-import { useToast } from '../common/Toast';
+import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 
 import { createPortal } from 'react-dom';
 import ConfirmModal from '../common/ConfirmModal';
 import { deleteAlbumAPI } from '../../utils/albumUtils';
+import { descriptionOf } from '../../utils/libraryUtils';
 
 export default function EditAlbumModal({ onClose, editAlbum }) {
   const [formData, setFormData] = useState({ 
     name: editAlbum?.name || '', 
-    description: editAlbum?.description || '' 
+    description: descriptionOf(editAlbum)
   });
   const [existingTracks, setExistingTracks] = useState(editAlbum?.audio || []);
   const [selectedExistingTrackIds, setSelectedExistingTrackIds] = useState(
@@ -22,7 +23,6 @@ export default function EditAlbumModal({ onClose, editAlbum }) {
   const [selectedCover, setSelectedCover] = useState(null);
   const [coverPreview, setCoverPreview] = useState(editAlbum?.cover && editAlbum.cover !== 'No Cover' ? editAlbum.cover : null);
   const coverInputRef = React.useRef(null);
-  const { showErrorToast, showSuccessToast } = useToast();
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -76,7 +76,7 @@ export default function EditAlbumModal({ onClose, editAlbum }) {
       setStatusText('Updating album...');
       const data = new FormData();
       data.append('name', formData.name);
-      data.append('description', formData.description || 'Album');
+      data.append('description', formData.description);
       allTrackIds.forEach(id => data.append('audio', id));
       
       if (selectedCover instanceof File) {
