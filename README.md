@@ -1,11 +1,20 @@
 <div align="center">
-  <img src="logo.png" alt="Stream Flow Logo" width="150" height="150" style="border-radius: 20px;">
-  <h1>Stream Flow - Client</h1>
-  <p>A modern, premium music streaming web application built with React and Vite.</p>
+  <img src="logo.png" alt="Streamflow logo" width="120" height="120">
+  <h1>Streamflow web app</h1>
+  <p>The site of a music platform: listeners play and search, artists upload, and staff review every song before it goes live.</p>
+
+  [![Tests](https://github.com/Stream-Flow-App/Frontend/actions/workflows/tests.yml/badge.svg)](https://github.com/Stream-Flow-App/Frontend/actions/workflows/tests.yml)
+
+  [Live app](https://streamflow-online.vercel.app) · [Backend](https://github.com/Stream-Flow-App/Backend) · [Case study](https://www.zackriver.com/projects/streamflow)
 </div>
 
-## Overview
-Stream Flow is a sleek and highly dynamic music streaming platform featuring a modern UI with glassmorphism, vibrant gradients, and intuitive navigation. The frontend client integrates with the Stream Flow Backend API to provide user authentication, global search, playlist management, and high-quality audio playback.
+## What it does
+- **Search:** songs, artists, albums and playlists in one place.
+- **Player:** the music keeps playing while you move between pages.
+- **Library:** listeners keep favourites and make playlists.
+- **Artists:** they upload songs and see which are waiting, approved or refused.
+- **Staff:** moderators and admins review songs and manage accounts.
+- **Phones first:** every screen works on small and large displays.
 
 ## Tech Stack
 - **Framework:** React + Vite
@@ -15,13 +24,6 @@ Stream Flow is a sleek and highly dynamic music streaming platform featuring a m
 - **Icons:** Lucide React
 - **Forms:** Formik + Yup
 - **HTTP Client:** Axios
-
-## Core Features
-- **Global Search:** Spotify-style dropdown search across songs, artists, and albums.
-- **Audio Player:** Persistent audio playback across route transitions.
-- **Library Management:** Users can upload audio, create/manage playlists, and like their favorite tracks.
-- **Profiles:** Dedicated artist pages and public user profiles.
-- **Responsive Design:** Mobile-first approach with fluid layouts and micro-animations.
 
 ## Getting Started
 1. `npm install`
