@@ -6,6 +6,7 @@ import UploadModal from "./UploadModal"
 import { fetchMyAudiosAPI } from "../../utils/apiUtils"
 import { fetchUserAlbums } from "../../utils/albumUtils"
 import PlaylistCard from "../playlist/PlaylistCard.jsx"
+import { Button, Tabs } from "../common/Button"
 
 export default function UploadsPage() {
   const { state, dispatch } = useMusic()
@@ -62,48 +63,21 @@ export default function UploadsPage() {
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
               Your Uploads
             </h1>
-            <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit">
-              <button
-                onClick={() => setActiveTab("songs")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                  activeTab === "songs" 
-                    ? "bg-white dark:bg-gray-700 text-purple-600 shadow-sm" 
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                }`}
-              >
-                Songs ({songs.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("albums")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                  activeTab === "albums" 
-                    ? "bg-white dark:bg-gray-700 text-purple-600 shadow-sm" 
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                }`}
-              >
-                Albums ({albums.length})
-              </button>
-            </div>
+            <Tabs
+              label="Your uploads"
+              items={[{ id: "songs", label: `Songs (${songs.length})` }, { id: "albums", label: `Albums (${albums.length})` }]}
+              value={activeTab}
+              onChange={setActiveTab}
+            />
           </div>
 
           <div className="flex items-center space-x-2 self-start sm:self-center">
             {isEditMode ? (
-              <button
-                onClick={handleCancelEdit}
-                className="btn-ghost flex items-center space-x-2 px-3 sm:px-4 py-2 rounded-lg sm:rounded-xl text-sm"
-              >
-                <X className="w-4 h-4" />
-                <span>Cancel</span>
-              </button>
+              <Button kind="secondary" icon={X} onClick={handleCancelEdit}>Cancel</Button>
             ) : (
-              <button
-                onClick={() => setIsEditMode(true)}
-                className="btn-ghost flex items-center space-x-2 px-3 sm:px-4 py-2 cursor-pointer rounded-lg sm:rounded-xl hover:text-purple-600 dark:hover:text-purple-400 text-sm"
-                disabled={activeTab === "songs" ? songs.length === 0 : albums.length === 0}
-              >
-                <Edit2 className="w-4 h-4" />
-                <span>Edit {activeTab === "songs" ? "Songs" : "Albums"}</span>
-              </button>
+              <Button kind="secondary" icon={Edit2} onClick={() => setIsEditMode(true)} disabled={activeTab === "songs" ? songs.length === 0 : albums.length === 0}>
+                Edit {activeTab === "songs" ? "Songs" : "Albums"}
+              </Button>
             )}
           </div>
         </div>

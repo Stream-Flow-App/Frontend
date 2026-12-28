@@ -2,6 +2,7 @@ import { smallImage, NO_COVER, onCoverError } from "../../utils/smallImage"
 import { Heart, X } from "lucide-react"
 import QueueList from "./QueueList"
 import { useMusic } from "../../context/MusicContext"
+import { Button, IconButton } from "../common/Button"
 
 export default function RightSidebar({ isOpen, onClose }) {
   const { state, handleToggleFavorite } = useMusic()
@@ -48,13 +49,7 @@ export default function RightSidebar({ isOpen, onClose }) {
           {/* MOBILE: Header with close button */}
           <div className="flex items-center justify-between p-4 lg:px-6 lg:pb-2 border-b border-gray-200/50 dark:border-gray-700/50 lg:border-none">
             <h2 className="text-lg font-semibold">Now Playing</h2>
-            <button
-              onClick={handleClose}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center"
-              aria-label="Close now playing"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <IconButton size="lg" label="Close now playing" icon={X} onClick={handleClose} className="inline-flex lg:hidden" />
 
           </div>
 
@@ -84,32 +79,13 @@ export default function RightSidebar({ isOpen, onClose }) {
 
                   {/* DESKTOP: Heart button on desktop */}
                   <div className="hidden lg:flex items-center space-x-2 ml-4">
-                    <button
-                      onClick={handleFavorite}
-                      className={`p-2 rounded-full transition-all duration-200 min-w-[44px] min-h-[44px] flex items-center justify-center ${isFavorite
-                        ? "text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20"
-                        : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        }`}
-                    >
-                      <Heart className={`w-5 h-5 ${isFavorite ? "fill-current" : ""}`} />
-                    </button>
+                    <IconButton size="lg" label={isFavorite ? "Remove from favorites" : "Add to favorites"} icon={Heart} active={isFavorite} activeLook="red" filled={isFavorite} onClick={handleFavorite} />
                   </div>
                 </div>
 
                 {/* MOBILE: Favorite button centered below song info */}
                 <div className="flex justify-center lg:hidden">
-                  <button
-                    onClick={handleFavorite}
-                    className={`flex items-center space-x-2 px-6 py-3 rounded-xl transition-all duration-200 ${isFavorite
-                      ? "text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20"
-                      : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                      }`}
-                  >
-                    <Heart className={`w-5 h-5 ${isFavorite ? "fill-current" : ""}`} />
-                    <span className="font-medium">
-                      {isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-                    </span>
-                  </button>
+                  <Button kind={isFavorite ? "dangerSoft" : "secondary"} icon={Heart} onClick={handleFavorite}>{isFavorite ? "Remove from Favorites" : "Add to Favorites"}</Button>
                 </div>
 
                 {/* Duration */}

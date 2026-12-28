@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Loader2 } from 'lucide-react';
 import Modal from '../common/Modal';
 import AlbumFields from './AlbumFields';
 import { authApi } from '../../utils/authUtils';
@@ -8,6 +7,7 @@ import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import ConfirmModal from '../common/ConfirmModal';
 import { deleteAlbumAPI } from '../../utils/albumUtils';
 import { descriptionOf } from '../../utils/libraryUtils';
+import { Button } from '../common/Button';
 
 export default function EditAlbumModal({ onClose, editAlbum, canDelete = true }) {
   const [formData, setFormData] = useState({ 
@@ -123,15 +123,14 @@ export default function EditAlbumModal({ onClose, editAlbum, canDelete = true })
       footer={
         <>
           {editAlbum && canDelete && (
-            <button type="button" onClick={() => setShowDeleteConfirm(true)} disabled={isSubmitting || isDeleting} className="mr-auto py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50">
-              Delete<span className="hidden sm:inline"> Album</span>
-            </button>
+            <Button kind="textDanger" onClick={() => setShowDeleteConfirm(true)} disabled={isSubmitting || isDeleting} className="mr-auto">
+              <span>Delete<span className="hidden sm:inline"> Album</span></span>
+            </Button>
           )}
-          <button type="button" onClick={onClose} disabled={isSubmitting || isDeleting} className="btn-secondary">Cancel</button>
-          <button type="submit" form="album-form" disabled={!formData.name || selectedExistingTrackIds.length === 0 || isSubmitting || isDeleting} className="btn-primary flex items-center gap-2">
-            {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+          <Button kind="secondary" onClick={onClose} disabled={isSubmitting || isDeleting}>Cancel</Button>
+          <Button type="submit" form="album-form" disabled={!formData.name || selectedExistingTrackIds.length === 0 || isSubmitting || isDeleting} busy={isSubmitting}>
             {isSubmitting ? statusText || 'Saving...' : 'Save Changes'}
-          </button>
+          </Button>
         </>
       }
     >

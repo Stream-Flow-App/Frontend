@@ -9,6 +9,7 @@ import MusicErrorBoundary from "./components/errorBoundary/MusicErrorBoundary"
 import ProtectedRoute from "./components/layout/ProtectedRoute"
 import AdminRoute from "./components/layout/AdminRoute"
 import "./index.css"
+import { Button } from './components/common/Button'
 
 // Each page is downloaded when somebody opens it
 const HomePage = lazy(() => import("./components/home/HomePage"))
@@ -40,12 +41,7 @@ const router = createBrowserRouter([
           <div className="text-center">
             <h1 className="text-2xl font-bold mb-4">Page Error</h1>
             <p className="text-gray-600 mb-4">Something went wrong with this page.</p>
-            <button 
-              onClick={() => window.location.href = '/'}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
-            >
-              Go Home
-            </button>
+            <Button onClick={() => window.location.href = '/'}>Go Home</Button>
           </div>
         </div>
       </MusicErrorBoundary>

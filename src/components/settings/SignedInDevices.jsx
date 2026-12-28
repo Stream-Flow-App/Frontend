@@ -3,6 +3,7 @@ import { Laptop, Smartphone, Tablet } from 'lucide-react';
 import { endSession, fetchSessions } from '../../utils/authUtils';
 import { showToast, TOAST_TYPES } from '../../utils/toastUtils';
 import DataTable, { RowTitle } from '../common/DataTable';
+import { Button } from '../common/Button';
 
 const ICONS = { Mobile: Smartphone, Tablet };
 const when = (date) => new Date(date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -40,7 +41,7 @@ export default function SignedInDevices() {
 
       {failed && (
         <p className="text-sm text-red-600 dark:text-red-400">
-          The list could not be loaded. <button type="button" onClick={load} className="underline font-medium">Try again</button>
+          The list could not be loaded. <Button kind="textDanger" size="inline" onClick={load}>Try again</Button>
         </p>
       )}
       {!sessions && !failed && <p className="text-sm text-gray-600 dark:text-gray-400">Loading...</p>}
@@ -68,9 +69,7 @@ export default function SignedInDevices() {
             {
               head: 'Sign out', right: true, width: 'w-28',
               cell: (session) => !session.isCurrent && (
-                <button type="button" disabled={busy} onClick={() => signOut(session.id)} className="font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50 py-2">
-                  Sign out
-                </button>
+                <Button kind="textDanger" size="sm" disabled={busy} onClick={() => signOut(session.id)}>Sign out</Button>
               ),
             },
           ]}
@@ -78,9 +77,7 @@ export default function SignedInDevices() {
       )}
 
       {others.length > 1 && (
-        <button type="button" disabled={busy} onClick={() => signOut()} className="mt-4 text-sm font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50">
-          Sign out all other devices
-        </button>
+        <Button kind="dangerSoft" disabled={busy} onClick={() => signOut()} className="mt-4">Sign out all other devices</Button>
       )}
     </section>
   );

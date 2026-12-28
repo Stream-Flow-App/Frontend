@@ -2,6 +2,7 @@
 import { smallImage, onCoverError } from "../../utils/smallImage"
 import React from 'react'
 import { Play, Pause, Heart, Edit2, ListMusic, Trash2 } from 'lucide-react'
+import { IconButton } from '../common/Button'
 
 export default function SongCover({
     displayCover,
@@ -24,17 +25,26 @@ export default function SongCover({
     return (
         <div className="relative mb-2 sm:mb-3">
             {/* Status badges */}
-            <div className="absolute top-1 sm:top-2 left-1 sm:left-2 flex flex-col gap-1 z-10">
+            <div className="absolute top-1 sm:top-2 left-1 sm:left-2 flex flex-col items-start gap-1 z-10">
                 {displayGenre && (
-                    <div className="bg-purple-600 text-white text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-medium">
+                    <div className="bg-purple-600 text-white text-[11px] px-2 py-0.5 rounded-full font-medium">
                         {displayGenre}
+                    </div>
+                )}
+                {/* Status Badge — only shown on the artist's own uploads page */}
+                {isUploaded && status && (
+                    <div className={`px-2 py-0.5 rounded-full text-[11px] font-medium text-white ${
+                        status === 'approved' ? 'bg-emerald-700' :
+                        status === 'rejected' ? 'bg-red-600' : 'bg-yellow-500 text-yellow-900'
+                    }`}>
+                        {status.charAt(0).toUpperCase() + status.slice(1)}
                     </div>
                 )}
             </div>
 
             {/* Queue indicator */}
             {isInQueue && !isCurrentSong && (
-                <div className="absolute top-1 sm:top-2 right-1 sm:right-2 bg-blue-500 text-white text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full font-medium z-10 flex items-center">
+                <div className="absolute top-1 sm:top-2 right-1 sm:right-2 bg-blue-500 text-white px-1 sm:px-1.5 py-0.5 rounded-full font-medium z-10 flex items-center">
                     <ListMusic className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
                 </div>
             )}
@@ -48,70 +58,40 @@ export default function SongCover({
 
             {/* Edit mode overlay */}
             {isEditMode && (
-                <div className="absolute inset-0 bg-black bg-opacity-40 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3">
-                    <button
-                        onClick={onEditClick}
-                        className="bg-purple-500 hover:bg-purple-600 text-white p-2 sm:p-2.5 rounded-full shadow-lg transition-colors"
-                        title="Edit song"
-                    >
-                        <Edit2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                    </button>
-                    <button
-                        onClick={onDeleteClick}
-                        className="bg-red-500 hover:bg-red-600 text-white p-2 sm:p-2.5 rounded-full shadow-lg transition-colors"
-                        title="Delete song"
-                    >
-                        <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                    </button>
+                <div className="absolute inset-0 bg-black/40 rounded-xl flex items-center justify-center gap-3">
+                    <IconButton kind="primary" label="Edit song" icon={Edit2} onClick={onEditClick} />
+                    <IconButton kind="danger" label="Delete song" icon={Trash2} onClick={onDeleteClick} />
                 </div>
             )}
 
             {/* Play controls overlay */}
             {!isEditMode && (
                 <div
-                    className={`absolute inset-0 bg-black bg-opacity-40 rounded-xl flex items-center justify-center transition-opacity duration-200 ${isHovered || isPlaying ? "opacity-100" : "opacity-0"
+                    className={`absolute inset-0 bg-black bg-opacity-40 rounded-xl flex items-center justify-center transition-opacity duration-200 focus-within:opacity-100 ${isHovered || isPlaying ? "opacity-100" : "opacity-0"
                         }`}
                 >
-                    <button
+                    <IconButton
+                        kind={isAuthenticated ? "floating" : "primary"}
+                        size="lg"
+                        label={isAuthenticated ? (isPlaying ? "Pause" : "Play") : "Sign in to play music"}
+                        icon={isAuthenticated && isPlaying ? Pause : Play}
                         onClick={onPlayPause}
-                        className={`w-11 h-11 rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-lg ${isAuthenticated
-                                ? "bg-white text-gray-900"
-                                : "bg-purple-500 text-white hover:bg-purple-600"
-                            }`}
-                        title={isAuthenticated ? (isPlaying ? "Pause" : "Play") : "Sign in to play music"}
-                    >
-                        {isAuthenticated && isPlaying ? (
-                            <Pause className="w-5 h-5" />
-                        ) : (
-                            <Play className="w-5 h-5 ml-0.5" />
-                        )}
-                    </button>
+                    />
                 </div>
             )}
 
             {/* Favorite button */}
             {!isEditMode && (
-                <button
+                <IconButton
+                    kind="cover"
+                    label={!isAuthenticated ? "Sign in to add to favorites" : isFavorite ? "Remove from favorites" : "Add to favorites"}
+                    icon={Heart}
+                    active={isFavorite && isAuthenticated}
+                    activeLook="redSolid"
+                    filled={isFavorite && isAuthenticated}
                     onClick={onFavorite}
-                    className={`absolute bottom-1 sm:bottom-2 right-1 sm:right-2 w-8 h-8 rounded-full flex items-center justify-center transition-all ${!isAuthenticated
-                            ? "bg-gray-500 bg-opacity-70 text-gray-300 hover:bg-purple-500 hover:text-white hover:bg-opacity-90"
-                            : isFavorite
-                                ? "bg-red-500 text-white hover:bg-red-600"
-                                : "bg-black bg-opacity-50 text-white hover:bg-opacity-70"
-                        }`}
-                    title={!isAuthenticated ? "Sign in to add to favorites" : (isFavorite ? "Remove from favorites" : "Add to favorites")}
-                >
-                    <Heart className={`w-4 h-4 ${isFavorite && isAuthenticated ? "fill-current" : ""}`} />
-                </button>
-            )}
-            {/* Status Badge — only shown on the artist's own uploads page */}
-            {isUploaded && status && (
-                <div className={`absolute bottom-1 sm:bottom-2 left-1 sm:left-2 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium text-white z-10 ${
-                    status === 'approved' ? 'bg-emerald-700' :
-                    status === 'rejected' ? 'bg-red-600' : 'bg-yellow-500 text-yellow-900'
-                }`}>
-                    {status.charAt(0).toUpperCase() + status.slice(1)}
-                </div>
+                    className="inline-flex absolute bottom-1 sm:bottom-2 right-1 sm:right-2"
+                />
             )}
         </div>
     )

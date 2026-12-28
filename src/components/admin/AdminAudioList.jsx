@@ -6,6 +6,7 @@ import { useMusic } from '../../context/MusicContext';
 import ConfirmModal from '../common/ConfirmModal';
 import DataTable, { PlayCover, RowTitle } from '../common/DataTable';
 import { Empty, Failed, Loading, Pager } from './AdminParts';
+import { IconButton } from '../common/Button';
 
 const PER_PAGE = 10;
 const STATUS = {
@@ -95,9 +96,7 @@ export default function AdminAudioList() {
             {
               head: 'Delete', right: true, width: 'w-20',
               cell: (song) => (
-                <button onClick={() => setDeleting(song)} title="Delete Audio" aria-label={`Delete ${song.title}`} className="w-10 h-10 inline-flex items-center justify-center rounded-full text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors">
-                  <Trash2 size={18} />
-                </button>
+                <IconButton kind="warn" icon={Trash2} label={`Delete ${song.title}`} title="Delete Audio" onClick={() => setDeleting(song)} />
               ),
             },
           ]}

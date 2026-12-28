@@ -42,7 +42,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+    <div className="app-height flex flex-col bg-gray-50 dark:bg-gray-900">
       <MusicErrorBoundary 
         fallbackMessage="There was an issue with the navigation"
         onReset={() => {
@@ -68,7 +68,7 @@ export default function Layout() {
         
         {/* Main content with padding bottom when audio player is visible */}
         <main className={`flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 flex flex-col ${
-          hasCurrentSong ? 'pb-36 sm:pb-24 lg:pb-24' : ''
+          hasCurrentSong ? 'pb-40 sm:pb-28 short:pb-20' : ''
         }`}>
           <div className="p-3 sm:p-4 lg:p-6 min-h-full shrink-0">
             <MusicErrorBoundary 
@@ -85,9 +85,9 @@ export default function Layout() {
           {/* Small Footer */}
           <footer className="w-full py-4 px-6 text-center text-xs text-gray-600 dark:text-gray-400 mt-auto border-t border-gray-200 dark:border-white/10">
             <nav className="flex justify-center gap-5 mb-2 font-medium">
-              <Link to="/about" className="hover:underline">About</Link>
-              <Link to="/privacy" className="hover:underline">Privacy</Link>
-              <Link to="/support" className="hover:underline">Support</Link>
+              <Link to="/about" className="inline-flex items-center min-h-[40px] hover:underline">About</Link>
+              <Link to="/privacy" className="inline-flex items-center min-h-[40px] hover:underline">Privacy</Link>
+              <Link to="/support" className="inline-flex items-center min-h-[40px] hover:underline">Support</Link>
             </nav>
             <p className="flex items-center justify-center gap-1 flex-wrap">
               &copy; {new Date().getFullYear()} StreamFlow. Built by
@@ -127,7 +127,7 @@ export default function Layout() {
       
       {/* Fixed Audio Player - positioned to hover at viewport bottom */}
       {hasCurrentSong && (
-        <div className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 max-w-7xl mx-auto z-50 transition-all duration-300">
+        <div className="fixed bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 short:bottom-1 z-50 transition-all duration-300">
           <MusicErrorBoundary 
             fallbackMessage="There was an issue with the audio player"
             onReset={() => {

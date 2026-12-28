@@ -5,6 +5,7 @@ import { problemOf } from '../../utils/adminApiUtils';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import ConfirmModal from '../common/ConfirmModal';
 import { Empty, Failed, Loading } from './AdminParts';
+import { Button } from '../common/Button';
 
 export default function AdminApplicationsList() {
   const [applications, setApplications] = useState([]);
@@ -75,20 +76,8 @@ export default function AdminApplicationsList() {
               </div>
               
               <div className="flex space-x-3 w-full md:w-auto">
-                <button
-                  onClick={() => setReviewing({ app, status: 'rejected' })}
-                  disabled={actionLoading === app._id}
-                  className="btn-secondary flex-1 md:flex-none flex items-center justify-center"
-                >
-                  <X size={16} className="mr-2" /> Reject
-                </button>
-                <button
-                  onClick={() => setReviewing({ app, status: 'approved' })}
-                  disabled={actionLoading === app._id}
-                  className="btn-primary flex-1 md:flex-none flex items-center justify-center"
-                >
-                  <Check size={16} className="mr-2" /> Approve
-                </button>
+                <Button kind="dangerSoft" icon={X} onClick={() => setReviewing({ app, status: 'rejected' })} disabled={actionLoading === app._id} className="flex-1 md:flex-none">Reject</Button>
+                <Button icon={Check} onClick={() => setReviewing({ app, status: 'approved' })} disabled={actionLoading === app._id} className="flex-1 md:flex-none">Approve</Button>
               </div>
             </div>
 
@@ -102,17 +91,17 @@ export default function AdminApplicationsList() {
                 <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Portfolio Links</h4>
                 <div className="space-y-2">
                   {app.portfolioLinks.soundcloud && (
-                    <a href={app.portfolioLinks.soundcloud} target="_blank" rel="noreferrer" className="flex items-center text-sm text-blue-700 dark:text-blue-400 hover:underline">
+                    <a href={app.portfolioLinks.soundcloud} target="_blank" rel="noreferrer" className="flex items-center min-h-[40px] text-sm text-blue-700 dark:text-blue-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> SoundCloud
                     </a>
                   )}
                   {app.portfolioLinks.spotify && (
-                    <a href={app.portfolioLinks.spotify} target="_blank" rel="noreferrer" className="flex items-center text-sm text-green-700 dark:text-green-400 hover:underline">
+                    <a href={app.portfolioLinks.spotify} target="_blank" rel="noreferrer" className="flex items-center min-h-[40px] text-sm text-green-700 dark:text-green-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> Spotify
                     </a>
                   )}
                   {app.portfolioLinks.youtube && (
-                    <a href={app.portfolioLinks.youtube} target="_blank" rel="noreferrer" className="flex items-center text-sm text-red-700 dark:text-red-400 hover:underline">
+                    <a href={app.portfolioLinks.youtube} target="_blank" rel="noreferrer" className="flex items-center min-h-[40px] text-sm text-red-700 dark:text-red-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> YouTube
                     </a>
                   )}
@@ -126,12 +115,12 @@ export default function AdminApplicationsList() {
                 <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Social Media</h4>
                 <div className="space-y-2">
                   {app.socialLinks.instagram && (
-                    <a href={app.socialLinks.instagram} target="_blank" rel="noreferrer" className="flex items-center text-sm text-pink-700 dark:text-pink-400 hover:underline">
+                    <a href={app.socialLinks.instagram} target="_blank" rel="noreferrer" className="flex items-center min-h-[40px] text-sm text-pink-700 dark:text-pink-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> Instagram
                     </a>
                   )}
                   {app.socialLinks.twitter && (
-                    <a href={app.socialLinks.twitter} target="_blank" rel="noreferrer" className="flex items-center text-sm text-blue-700 dark:text-blue-400 hover:underline">
+                    <a href={app.socialLinks.twitter} target="_blank" rel="noreferrer" className="flex items-center min-h-[40px] text-sm text-blue-700 dark:text-blue-400 hover:underline">
                       <ExternalLink size={14} className="mr-2" /> Twitter / X
                     </a>
                   )}

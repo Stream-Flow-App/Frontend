@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react"
-import { Link } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
 import { useMusic } from "../../context/MusicContext"
 import { Play, Music, Disc, Clock } from "lucide-react"
@@ -10,6 +9,7 @@ import SongCard from "../songCard/SongCard.jsx"
 import SongCardSkeleton from "../common/SongCardSkeleton.jsx"
 import UploadModal from "../uploads/UploadModal"
 import DataTable, { PlayCover, RowTitle } from "../common/DataTable"
+import { Button } from "../common/Button"
 
 const LATEST = 10
 
@@ -17,7 +17,7 @@ const Stat = ({ title, value, note, icon, color }) => {
   const Icon = icon
   return (
   <div className="panel p-4 sm:p-6">
-    <div className="flex items-center justify-between mb-4">
+    <div className="flex items-center justify-between gap-2 mb-4">
       <h3 className="font-sans text-sm text-gray-600 dark:text-gray-400 font-medium">{title}</h3>
       <div className={`p-2 rounded-lg ${color}`}><Icon className="w-5 h-5" /></div>
     </div>
@@ -103,13 +103,13 @@ export default function ArtistHomePage() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Latest Uploads</h2>
-          {songs?.length > 0 && <Link to="/uploads" className="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline">See All</Link>}
+          {songs?.length > 0 && <Button kind="text" size="sm" to="/uploads" className="-my-1.5">See All</Button>}
         </div>
 
         {error && !songs ? (
           <div role="alert" className="panel text-center py-10">
             <p className="text-sm text-red-700 dark:text-red-400 mb-4">{error}</p>
-            <button onClick={load} className="btn-primary">Try Again</button>
+            <Button onClick={load}>Try Again</Button>
           </div>
         ) : !songs ? (
           <div className="tiles">

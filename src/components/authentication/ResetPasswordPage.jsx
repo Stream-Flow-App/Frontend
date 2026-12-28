@@ -7,6 +7,7 @@ import FormInput from "../common/FormInput"
 import { resetPasswordWithToken } from "../../utils/authUtils"
 import { newPassword } from "../../utils/passwordRule"
 import { showToast, TOAST_TYPES } from "../../utils/toastUtils"
+import { Button } from "../common/Button"
 
 const resetSchema = Yup.object({
   password: newPassword,
@@ -104,14 +105,7 @@ export default function ResetPasswordPage() {
                   )}
                 </Field>
 
-                <button
-                  type="button"
-                  onClick={formikSubmit}
-                  disabled={isSubmitting}
-                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-full font-semibold hover:opacity-90 transform hover:scale-[1.02] transition-all duration-300 shadow-lg mt-6 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                >
-                  {isSubmitting ? "Resetting..." : "Reset Password"}
-                </button>
+                <Button full size="lg" onClick={formikSubmit} busy={isSubmitting} className="mt-6">{isSubmitting ? "Resetting..." : "Reset Password"}</Button>
               </div>
             )}
           </Formik>

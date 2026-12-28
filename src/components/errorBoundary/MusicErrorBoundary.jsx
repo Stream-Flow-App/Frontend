@@ -1,5 +1,6 @@
 import React from 'react'
 import { AlertCircle, RefreshCw, Home } from 'lucide-react'
+import { Button } from '../common/Button'
 
 class MusicErrorBoundary extends React.Component {
     constructor(props) {
@@ -80,22 +81,12 @@ class MusicErrorBoundary extends React.Component {
 
                         <div className="space-y-3">
                             {canRetry && (
-                                <button
-                                    onClick={this.handleRetry}
-                                    className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-full hover:bg-purple-700 transition-colors"
-                                >
-                                    <RefreshCw className="w-4 h-4" />
-                                    <span>Try Again ({this.state.maxRetries - this.state.retryCount} attempts left)</span>
-                                </button>
+                                <Button full icon={RefreshCw} onClick={this.handleRetry}>
+                                    Try Again ({this.state.maxRetries - this.state.retryCount} attempts left)
+                                </Button>
                             )}
 
-                            <button
-                                onClick={this.handleReset}
-                                className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-                            >
-                                <Home className="w-4 h-4" />
-                                <span>Reset App</span>
-                            </button>
+                            <Button full kind="secondary" icon={Home} onClick={this.handleReset}>Reset App</Button>
                         </div>
 
                         {process.env.NODE_ENV === 'development' && this.state.error && (

@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from "lucide-react"
+import { IconButton } from "./Button"
 
 export default function FormInput({
     field,
@@ -25,20 +26,19 @@ export default function FormInput({
                     {...props}
                     type={showPasswordToggle ? (showPassword ? "text" : "password") : type}
                     placeholder={placeholder}
-                    className={`w-full pl-8 sm:pl-10 ${showPasswordToggle ? 'pr-10 sm:pr-12' : 'pr-3 sm:pr-4'} py-2.5 sm:py-3 bg-gray-50 dark:bg-white/5 rounded-xl border transition-all duration-300 focus:outline-none text-base sm:text-sm ${hasError
+                    className={`w-full pl-8 sm:pl-10 ${showPasswordToggle ? 'pr-12' : 'pr-3 sm:pr-4'} py-2.5 sm:py-3 bg-gray-50 dark:bg-white/5 rounded-xl border transition-all duration-300 focus:outline-none text-base sm:text-sm ${hasError
                         ? "border-red-500" 
                         : "border-gray-300 dark:border-white/10 focus:border-purple-500 dark:focus:border-purple-500"
                         }`}
                 />
                 
                 {showPasswordToggle && (
-                    <button
-                        type="button"
+                    <IconButton
+                        label={showPassword ? "Hide password" : "Show password"}
+                        icon={showPassword ? EyeOff : Eye}
                         onClick={onPasswordToggle}
-                        className="absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors p-1"
-                    >
-                        {showPassword ? <EyeOff className="w-4 h-4 sm:w-5 sm:h-5" /> : <Eye className="w-4 h-4 sm:w-5 sm:h-5" />}
-                    </button>
+                        className="inline-flex absolute right-1 top-1/2 -translate-y-1/2"
+                    />
                 )}
             </div>
             {hasError && (

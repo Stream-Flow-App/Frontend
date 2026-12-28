@@ -9,12 +9,7 @@ import UploadModal from '../uploads/UploadModal';
 import EditAlbumModal from '../uploads/EditAlbumModal';
 import ConfirmModal from '../common/ConfirmModal';
 import { Empty, Failed, Loading } from './AdminParts';
-
-const ACTION = 'px-3 py-2 rounded-full border transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50';
-const PURPLE = 'bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:bg-purple-500/20 border-purple-500/20';
-const BLUE = 'bg-blue-500/10 text-blue-700 dark:text-blue-400 hover:bg-blue-500/20 border-blue-500/20';
-const GREEN = 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 border-emerald-500/20';
-const RED = 'bg-red-500/10 text-red-700 dark:text-red-400 hover:bg-red-500/20 border-red-500/20';
+import { Button, Tabs } from '../common/Button';
 
 export default function AdminModerationTab() {
   const [pending, setPending] = useState(null); // { songs, albums }
@@ -69,24 +64,18 @@ export default function AdminModerationTab() {
     <div className="animate-fade-in space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Moderation Queue</h2>
-        <div className="flex bg-gray-100 dark:bg-white/10 p-1 rounded-full">
-          {[['Songs', pending.songs.length, true], ['Albums', pending.albums.length, false]].map(([label, count, songs]) => (
-            <button
-              key={label}
-              onClick={() => setParams(songs ? { tab: 'moderation' } : { tab: 'moderation', view: 'albums' })}
-              aria-pressed={songs === isAudioView}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${songs === isAudioView ? 'bg-purple-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'}`}
-            >
-              {label} ({count})
-            </button>
-          ))}
-        </div>
+        <Tabs
+          label="What to review"
+          items={[{ id: 'songs', label: `Songs (${pending.songs.length})` }, { id: 'albums', label: `Albums (${pending.albums.length})` }]}
+          value={isAudioView ? 'songs' : 'albums'}
+          onChange={(id) => setParams(id === 'songs' ? { tab: 'moderation' } : { tab: 'moderation', view: 'albums' })}
+        />
       </div>
 
       {items.length === 0 ? (
         <Empty title="All caught up!">There are no {isAudioView ? 'songs' : 'albums'} to review.</Empty>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {items.map((item) => (
             <div key={item._id} className="panel p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
               <div className="flex items-center gap-4 xl:flex-1 min-w-0">
@@ -111,10 +100,10 @@ export default function AdminModerationTab() {
               </div>
 
               <div className="grid grid-cols-2 sm:flex items-center gap-2 flex-shrink-0">
-                <button onClick={() => setEditing(item)} disabled={busy === item._id} className={`${ACTION} ${PURPLE}`}><Edit2 size={16} /> Edit</button>
-                {isAudioView && <button onClick={() => playSong(item)} className={`${ACTION} ${BLUE}`}><PlayCircle size={16} /> Listen</button>}
-                <button onClick={() => answer(item, 'approved')} disabled={busy === item._id} className={`${ACTION} ${GREEN}`}><CheckCircle size={16} /> Approve</button>
-                <button onClick={() => setRejecting(item)} disabled={busy === item._id} className={`${ACTION} ${RED}`}><XCircle size={16} /> Reject</button>
+                <Button kind="secondary" size="sm" icon={Edit2} onClick={() => setEditing(item)} disabled={busy === item._id}>Edit</Button>
+                {isAudioView && <Button kind="secondary" size="sm" icon={PlayCircle} onClick={() => playSong(item)}>Listen</Button>}
+                <Button size="sm" icon={CheckCircle} onClick={() => answer(item, 'approved')} disabled={busy === item._id}>Approve</Button>
+                <Button kind="dangerSoft" size="sm" icon={XCircle} onClick={() => setRejecting(item)} disabled={busy === item._id}>Reject</Button>
               </div>
             </div>
           ))}

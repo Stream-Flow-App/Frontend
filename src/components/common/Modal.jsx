@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
+import { IconButton } from "./Button"
 
 const WIDTHS = { sm: "max-w-sm", md: "max-w-md", lg: "max-w-2xl" }
 
@@ -55,15 +56,7 @@ export default function Modal({ title, subtitle, icon, size = "md", onClose, bus
             <h2 className="text-lg sm:text-xl font-bold leading-snug">{title}</h2>
             {subtitle && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{subtitle}</p>}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            aria-label="Close"
-            className="flex-shrink-0 w-10 h-10 -mr-2 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors disabled:opacity-50"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <IconButton label="Close" icon={X} onClick={onClose} disabled={busy} className="inline-flex -mr-2" />
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto p-5">{children}</div>

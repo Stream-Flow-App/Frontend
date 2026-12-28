@@ -4,6 +4,7 @@ import { useMusic } from '../../context/MusicContext';
 import { updateProfile } from '../../utils/authUtils';
 import { fetchMyAudiosAPI } from '../../utils/apiUtils';
 import { Camera, Save, Heart, Music, ListMusic, CalendarDays, User } from 'lucide-react';
+import { Button } from '../common/Button';
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth();
@@ -150,13 +151,7 @@ export default function ProfilePage() {
                 </div>
                 
                 <div className="hidden sm:block pb-4">
-                   <button
-                    type="button"
-                    onClick={() => setIsEditing(!isEditing)}
-                    className="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white rounded-full font-medium transition-colors"
-                  >
-                    {isEditing ? 'Cancel Edit' : 'Edit Profile'}
-                  </button>
+                   <Button kind="secondary" onClick={() => setIsEditing(!isEditing)}>{isEditing ? 'Cancel Edit' : 'Edit Profile'}</Button>
                 </div>
               </div>
 
@@ -192,27 +187,14 @@ export default function ProfilePage() {
 
                 {isEditing && (
                   <div className="flex justify-end pt-4 border-t border-gray-100 dark:border-gray-800">
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium transition-all duration-200 disabled:opacity-70 transform hover:scale-[1.02] shadow-md shadow-purple-500/20"
-                    >
-                      <Save className="w-4 h-4" />
-                      {loading ? 'Saving...' : 'Save Public Profile'}
-                    </button>
+                    <Button type="submit" icon={Save} busy={loading}>{loading ? 'Saving...' : 'Save Public Profile'}</Button>
                   </div>
                 )}
               </div>}
               
               {!isEditing && (
                 <div className="sm:hidden flex justify-center mt-6">
-                   <button
-                    type="button"
-                    onClick={() => setIsEditing(true)}
-                    className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-full font-medium"
-                  >
-                    Edit Profile
-                  </button>
+                   <Button full kind="secondary" onClick={() => setIsEditing(true)}>Edit Profile</Button>
                 </div>
               )}
             </form>

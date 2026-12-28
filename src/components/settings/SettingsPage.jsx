@@ -5,6 +5,7 @@ import { newPassword, PASSWORD_HINT } from '../../utils/passwordRule';
 import SignedInDevices from './SignedInDevices';
 import { useTheme } from '../../context/ThemeContext';
 import { UserCog, Lock, Save, Phone, KeyRound, CheckCircle2, AlertCircle, MonitorSmartphone, Sun, Moon, Volume2, Database } from 'lucide-react';
+import { Button, Switch, Tabs } from '../common/Button';
 
 const countryCodes = [
   { code: '+1', label: '🇺🇸 +1' },
@@ -140,41 +141,18 @@ export default function SettingsPage() {
       <div>
         
         {/* Navigation Tabs */}
-        <div className="flex space-x-1 mb-6 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl p-1 rounded-xl shadow-sm border border-gray-200/50 dark:border-gray-700/50">
-          <button
-            onClick={() => setActiveTab('account')}
-            className={`flex-1 flex items-center justify-center gap-0 sm:gap-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-              activeTab === 'account' 
-                ? 'bg-purple-600 text-white shadow-md' 
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
-            }`}
-          >
-            <UserCog className="hidden sm:block w-4 h-4" />
-            <span>Account</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('security')}
-            className={`flex-1 flex items-center justify-center gap-0 sm:gap-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-              activeTab === 'security' 
-                ? 'bg-purple-600 text-white shadow-md' 
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
-            }`}
-          >
-            <Lock className="hidden sm:block w-4 h-4" />
-            <span>Security</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('preferences')}
-            className={`flex-1 flex items-center justify-center gap-0 sm:gap-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-              activeTab === 'preferences' 
-                ? 'bg-purple-600 text-white shadow-md' 
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
-            }`}
-          >
-            <MonitorSmartphone className="hidden sm:block w-4 h-4" />
-            <span>Preferences</span>
-          </button>
-        </div>
+        <Tabs
+          full
+          label="Settings sections"
+          className="mb-6"
+          items={[
+            { id: 'account', label: 'Account', icon: UserCog },
+            { id: 'security', label: 'Security', icon: Lock },
+            { id: 'preferences', label: 'Preferences', icon: MonitorSmartphone },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
+        />
 
         {/* Account Content */}
         {activeTab === 'account' && (
@@ -218,14 +196,7 @@ export default function SettingsPage() {
               )}
 
               <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
-                <button
-                  type="submit"
-                  disabled={isAccountSaving}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-95 shadow-md shadow-purple-500/20"
-                >
-                  <Save className="w-4 h-4" />
-                  {isAccountSaving ? 'Saving...' : 'Save Private Details'}
-                </button>
+                <Button type="submit" icon={Save} busy={isAccountSaving}>{isAccountSaving ? 'Saving...' : 'Save Private Details'}</Button>
               </div>
             </form>
           </div>
@@ -276,14 +247,7 @@ export default function SettingsPage() {
               )}
 
               <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
-                <button
-                  type="submit"
-                  disabled={isPasswordSaving}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-95 shadow-md shadow-purple-500/20"
-                >
-                  <Lock className="w-4 h-4" />
-                  {isPasswordSaving ? 'Updating...' : 'Update Password'}
-                </button>
+                <Button type="submit" icon={Lock} busy={isPasswordSaving}>{isPasswordSaving ? 'Updating...' : 'Update Password'}</Button>
               </div>
             </form>
 
@@ -307,16 +271,7 @@ export default function SettingsPage() {
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Toggle between Light and Dark mode.</p>
                 </div>
-                <button
-                  onClick={toggleTheme}
-                  className="relative inline-flex flex-shrink-0 h-7 w-14 items-center rounded-full bg-gray-200 dark:bg-purple-600 transition-colors focus:outline-none"
-                >
-                  <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                      isDark ? 'translate-x-8' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
+                <Switch label="Dark mode" checked={isDark} onChange={toggleTheme} />
               </div>
 
               {/* Audio Quality */}
@@ -348,16 +303,7 @@ export default function SettingsPage() {
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Sets audio quality to standard when on mobile data.</p>
                 </div>
-                <button
-                  onClick={() => setDataSaver(!dataSaver)}
-                  className={`relative inline-flex flex-shrink-0 h-7 w-14 items-center rounded-full transition-colors focus:outline-none ${dataSaver ? 'bg-purple-600' : 'bg-gray-200 dark:bg-gray-700'}`}
-                >
-                  <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                      dataSaver ? 'translate-x-8' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
+                <Switch label="Data saver" checked={dataSaver} onChange={setDataSaver} />
               </div>
 
             </div>

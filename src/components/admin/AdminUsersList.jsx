@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import ConfirmModal from '../common/ConfirmModal';
 import DataTable, { RowTitle } from '../common/DataTable';
 import { Empty, Failed, Loading, Pager } from './AdminParts';
+import { Button, IconButton, Tabs } from '../common/Button';
 
 const isBanned = (user) => !!user.bannedUntil && new Date(user.bannedUntil) > new Date();
 const isSuspended = (user) => user.isActive === false || isBanned(user);
@@ -95,18 +96,12 @@ export default function AdminUsersList() {
         </div>
       </div>
 
-      <div className="flex w-fit bg-gray-100 dark:bg-white/10 p-1 rounded-full">
-        {GROUPS.map(([id, label]) => (
-          <button
-            key={id}
-            onClick={() => { if (id !== asked.group) { setData(null); setAsked({ ...asked, group: id, page: 1 }); } }}
-            aria-pressed={asked.group === id}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${asked.group === id ? 'bg-purple-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        label="Groups of users"
+        items={GROUPS.map(([id, label]) => ({ id, label }))}
+        value={asked.group}
+        onChange={(group) => { setData(null); setAsked({ ...asked, group, page: 1 }); }}
+      />
 
       {failed ? <Failed onRetry={() => load()}>The users could not be loaded.</Failed>
         : !data ? <Loading />
@@ -145,14 +140,15 @@ export default function AdminUsersList() {
               {
                 head: 'Ban', right: true, width: 'w-20',
                 cell: (user) => mayBan(user) && (
-                  <button
-                    onClick={() => { setBanningUser(user); setBanDuration(isSuspended(user) ? '0' : '24'); }}
+                  <IconButton
+                    kind="warn"
+                    active={isSuspended(user)}
+                    activeLook="yellow"
+                    icon={isSuspended(user) ? ShieldAlert : Shield}
+                    label={`${isSuspended(user) ? 'Manage the ban of' : 'Suspend'} ${user.username}`}
                     title={isSuspended(user) ? 'Manage Ban' : 'Suspend User'}
-                    aria-label={`${isSuspended(user) ? 'Manage the ban of' : 'Suspend'} ${user.username}`}
-                    className={`w-10 h-10 inline-flex items-center justify-center rounded-full transition-colors ${isSuspended(user) ? 'text-yellow-800 dark:text-yellow-400 bg-yellow-500/10 hover:bg-yellow-500/20' : 'text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10'}`}
-                  >
-                    {isSuspended(user) ? <ShieldAlert size={18} /> : <Shield size={18} />}
-                  </button>
+                    onClick={() => { setBanningUser(user); setBanDuration(isSuspended(user) ? '0' : '24'); }}
+                  />
                 ),
               },
             ]}
@@ -183,10 +179,8 @@ export default function AdminUsersList() {
           }
           footer={
             <>
-              <button type="button" onClick={() => setBanningUser(null)} className="btn-secondary">Cancel</button>
-              <button type="button" onClick={handleBan} className={banDuration === '0' ? 'btn-primary' : 'btn-danger'}>
-                {banDuration === '0' ? 'Lift Ban' : 'Ban User'}
-              </button>
+              <Button kind="secondary" onClick={() => setBanningUser(null)}>Cancel</Button>
+              <Button kind={banDuration === '0' ? 'primary' : 'danger'} onClick={handleBan}>{banDuration === '0' ? 'Lift Ban' : 'Ban User'}</Button>
             </>
           }
         >

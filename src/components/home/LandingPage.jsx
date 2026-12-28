@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { Mic2, ShieldCheck, Users } from 'lucide-react';
+import { Button } from '../common/Button';
 
 export default function LandingPage() {
   return (
@@ -17,12 +17,8 @@ export default function LandingPage() {
             The next generation of music streaming. Designed for listeners to discover, and for artists to thrive. 
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 sm:gap-4">
-            <Link to="/" className="px-8 py-3 border border-transparent text-base font-medium rounded-full text-white bg-purple-600 hover:bg-purple-700 transition-colors">
-              Start Listening
-            </Link>
-            <Link to="/apply-artist" className="px-8 py-3 border border-gray-500 text-base font-medium rounded-full text-white bg-transparent hover:bg-white/10 transition-colors">
-              Apply as Artist
-            </Link>
+            <Button to="/" size="lg">Start Listening</Button>
+            <Button to="/apply-artist" kind="outline" size="lg">Apply as Artist</Button>
           </div>
         </div>
       </div>
@@ -71,9 +67,7 @@ export default function LandingPage() {
           <p className="text-purple-200 mb-10 text-lg">
             We are currently accepting applications for new artists. Submit your portfolio, social links, and a short bio. Our moderation team reviews applications within 48 hours.
           </p>
-          <Link to="/apply-artist" className="inline-block px-8 py-3 bg-white text-purple-900 font-bold rounded-full hover:bg-gray-100 transition-colors shadow-lg">
-            Submit Artist Application
-          </Link>
+          <Button to="/apply-artist" kind="light" size="lg">Submit Artist Application</Button>
         </div>
       </div>
 

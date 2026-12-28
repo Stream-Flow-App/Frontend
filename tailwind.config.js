@@ -7,6 +7,10 @@ export default {
   ],
   theme: {
     extend: {
+      screens: {
+        // A phone on its side: hardly any height
+        short: { raw: '(max-height: 500px) and (min-width: 640px)' },
+      },
       colors: {
         'oled': '#05050A',
         'aurora-violet': '#8B5CF6',

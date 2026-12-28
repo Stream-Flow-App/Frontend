@@ -226,8 +226,8 @@ export default function AudioPlayer({ onToggleRightSidebar, isRightSidebarOpen }
 
     return (
       <>
-        <div className="glass-panel px-2 py-2 sm:px-4 lg:px-6 w-full rounded-2xl sm:rounded-3xl">
-        <div className="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between">
+        <div className="glass-panel relative px-2 py-1.5 sm:px-4 lg:px-6 short:py-1 w-full rounded-2xl sm:rounded-3xl">
+        <div className="flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
           
           {/* Song Info + Favorite */}
           <SongInfo 
@@ -238,7 +238,7 @@ export default function AudioPlayer({ onToggleRightSidebar, isRightSidebarOpen }
           />
 
           {/* Controls Section */}
-          <div className="flex flex-col space-y-1 sm:space-y-1 flex-1 sm:max-w-md mt-2 sm:mt-0">
+          <div className="flex flex-col min-w-0">
             <PlayerControls
               isPlaying={isPlaying}
               isShuffled={isShuffled}
@@ -262,7 +262,7 @@ export default function AudioPlayer({ onToggleRightSidebar, isRightSidebarOpen }
           </div>
 
           {/* Right Controls */}
-          <div className="hidden sm:flex items-center space-x-2 w-32 lg:w-40 justify-end">
+          <div className="hidden sm:flex items-center gap-1 lg:gap-2 justify-end">
             <RightSidebarToggle
               isOpen={isRightSidebarOpen}
               onToggle={onToggleRightSidebar}

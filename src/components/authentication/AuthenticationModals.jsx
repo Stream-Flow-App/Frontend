@@ -7,6 +7,7 @@ import * as Yup from "yup"
 import { Mail, Lock, User } from "lucide-react"
 import { requestPasswordReset } from "../../utils/authUtils"
 import { newPassword } from "../../utils/passwordRule"
+import { Button } from "../common/Button"
 
 const FormObserver = ({ values, onChange }) => {
   useEffect(() => {
@@ -257,33 +258,16 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                         />
                         Remember me
                       </label>
-                      <button
-                        type="button"
-                        onClick={() => switchMode("forgot-password")}
-                        className="text-xs sm:text-sm text-purple-600 dark:text-purple-400 hover:underline font-medium transition-colors"
-                      >
-                        Forgot Password?
-                      </button>
+                      <Button kind="text" size="sm" onClick={() => switchMode("forgot-password")}>Forgot Password?</Button>
                     </div>
 
-                    <button
-                      type="submit"
-                      disabled={isSubmitting || isLoading}
-                      className="btn-primary w-full !py-3 !mt-6"
-                    >
+                    <Button type="submit" size="lg" full busy={isSubmitting || isLoading} className="mt-6">
                       {isSubmitting || isLoading ? "Signing In..." : "Sign In"}
-                    </button>
+                    </Button>
 
                     <p className="text-center text-gray-600 dark:text-gray-400 text-xs sm:text-sm mt-3 sm:mt-4">
                       Don't have an account?{" "}
-                      <button
-                        type="button"
-                        onClick={() => switchMode("signup")}
-                        disabled={isSubmitting || isLoading}
-                        className="text-purple-600 dark:text-purple-400 hover:underline font-semibold transition-colors disabled:opacity-50"
-                      >
-                        Sign up here
-                      </button>
+                      <Button kind="text" size="inline" onClick={() => switchMode("signup")} disabled={isSubmitting || isLoading}>Sign up here</Button>
                     </p>
                   </form>
                 )}
@@ -355,24 +339,13 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                       )}
                     </Field>
 
-                    <button
-                      type="submit"
-                      disabled={isSubmitting || isLoading}
-                      className="btn-primary w-full !py-3 !mt-6"
-                    >
+                    <Button type="submit" size="lg" full busy={isSubmitting || isLoading} className="mt-6">
                       {isSubmitting || isLoading ? "Creating Account..." : "Create Account"}
-                    </button>
+                    </Button>
 
                     <p className="text-center text-gray-600 dark:text-gray-400 text-xs sm:text-sm mt-3 sm:mt-4">
                       Already have an account?{" "}
-                      <button
-                        type="button"
-                        onClick={() => switchMode("signin")}
-                        disabled={isSubmitting || isLoading}
-                        className="text-purple-600 dark:text-purple-400 hover:underline font-semibold transition-colors disabled:opacity-50"
-                      >
-                        Sign in here
-                      </button>
+                      <Button kind="text" size="inline" onClick={() => switchMode("signin")} disabled={isSubmitting || isLoading}>Sign in here</Button>
                     </p>
                   </form>
                 )}
@@ -408,24 +381,13 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                       )}
                     </Field>
 
-                    <button
-                      type="submit"
-                      disabled={isSubmitting || isLoading}
-                      className="btn-primary w-full !py-3 !mt-6"
-                    >
+                    <Button type="submit" size="lg" full busy={isSubmitting || isLoading} className="mt-6">
                       {isSubmitting || isLoading ? "Sending..." : "Send Reset Link"}
-                    </button>
+                    </Button>
 
                     <p className="text-center text-gray-600 dark:text-gray-400 text-xs sm:text-sm mt-3 sm:mt-4">
                       Remember your password?{" "}
-                      <button
-                        type="button"
-                        onClick={() => switchMode("signin")}
-                        disabled={isSubmitting || isLoading}
-                        className="text-purple-600 dark:text-purple-400 hover:underline font-semibold transition-colors disabled:opacity-50"
-                      >
-                        Sign in
-                      </button>
+                      <Button kind="text" size="inline" onClick={() => switchMode("signin")} disabled={isSubmitting || isLoading}>Sign in</Button>
                     </p>
                   </form>
                 )}

@@ -1,16 +1,16 @@
 import { smallImage } from "../../utils/smallImage"
 import { useEffect, useState } from "react"
-import { useParams, useNavigate } from "react-router-dom"
+import { useParams } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
 import { api, formatDurationFromMs } from "../../utils/apiUtils"
 import { PuffLoader } from 'react-spinners'
 import SongCard from "../songCard/SongCard.jsx"
 import PlaylistCard from "../playlist/PlaylistCard.jsx"
 import { User, Music, Disc3 } from "lucide-react"
+import { Button } from "../common/Button"
 
 export default function ArtistPage() {
   const { username } = useParams()
-  const navigate = useNavigate()
   const { user: currentUser } = useAuth()
   
   const [artist, setArtist] = useState(null)
@@ -79,12 +79,7 @@ export default function ArtistPage() {
         <User className="w-16 h-16 text-gray-400 mb-4" />
         <h2 className="text-2xl font-bold mb-2">Artist Not Found</h2>
         <p className="text-gray-500 dark:text-gray-400 mb-6">{error || 'The profile you are looking for does not exist.'}</p>
-        <button 
-          onClick={() => navigate('/')}
-          className="px-6 py-2 bg-purple-600 text-white rounded-full hover:bg-purple-700 transition-colors"
-        >
-          Go Home
-        </button>
+        <Button to="/">Go Home</Button>
       </div>
     )
   }

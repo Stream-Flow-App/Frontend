@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom"
+import { Button } from "../common/Button"
 
 export default function NotFound404() {
   return (
@@ -11,7 +11,7 @@ export default function NotFound404() {
             The page you're looking for doesn't exist or has been moved.
           </p>
         </div>
-        <Link to="/" className="inline-block px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium transition-colors">Go Home</Link>
+        <Button to="/">Go Home</Button>
       </div>
     </div>
   )

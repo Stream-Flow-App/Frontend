@@ -7,6 +7,7 @@ import AdminModerationTab from './AdminModerationTab';
 import AdminApplicationsList from './AdminApplicationsList';
 import AdminActivity from './AdminActivity';
 import { LayoutDashboard, Users, Music, ShieldAlert, FileText, History } from 'lucide-react';
+import { Chip } from '../common/Button';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, Page: AdminOverview },
@@ -33,22 +34,11 @@ export default function AdminDashboard() {
       </div>
 
       <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2">
-        {tabs.map(({ id, label, icon }) => {
-          const Icon = icon;
-          return (<button
-            key={id}
-            onClick={() => setParams(id === 'overview' ? {} : { tab: id })}
-            aria-current={active.id === id ? 'page' : undefined}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              active.id === id
-                ? 'bg-purple-600 text-white'
-                : 'bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/20'
-            }`}
-          >
-            <Icon size={16} />
+        {tabs.map(({ id, label, icon }) => (
+          <Chip key={id} icon={icon} active={active.id === id} aria-current={active.id === id ? 'page' : undefined} onClick={() => setParams(id === 'overview' ? {} : { tab: id })}>
             {label}
-          </button>);
-        })}
+          </Chip>
+        ))}
       </nav>
 
       <div className="min-w-0"><Page /></div>

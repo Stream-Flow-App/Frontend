@@ -9,6 +9,7 @@ import { reasonOf } from "../../utils/libraryUtils"
 import { onCoverError } from "../../utils/smallImage"
 import ConfirmModal from "../common/ConfirmModal"
 import Modal from "../common/Modal"
+import { Button } from "../common/Button"
 
 /** One file to choose, by button or by dropping it on the box. `kind` is "image" or "audio". */
 function FilePicker({ kind, label, icon, title, hint, button, disabled, onFile, children }) {
@@ -42,9 +43,7 @@ function FilePicker({ kind, label, icon, title, hint, button, disabled, onFile, 
           <p className="text-sm font-medium truncate" title={title}>{title}</p>
           <p className="mt-0.5 mb-2 text-xs text-gray-600 dark:text-gray-400">{hint}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={() => input.current?.click()} disabled={disabled} className="btn-secondary !px-4 !py-2 inline-flex items-center gap-2">
-              <Upload className="w-4 h-4" /> {button}
-            </button>
+            <Button kind="secondary" size="sm" icon={Upload} onClick={() => input.current?.click()} disabled={disabled}>{button}</Button>
             {children}
           </div>
         </div>
@@ -219,14 +218,14 @@ export default function UploadModal({ onClose, editSong = null, canDelete = true
       footer={
         <>
           {isEditMode && canDelete && (
-            <button type="button" onClick={() => setShowDeleteConfirm(true)} disabled={busy} className="mr-auto py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50">
-              Delete<span className="hidden sm:inline"> Song</span>
-            </button>
+            <Button kind="textDanger" onClick={() => setShowDeleteConfirm(true)} disabled={busy} className="mr-auto">
+              <span>Delete<span className="hidden sm:inline"> Song</span></span>
+            </Button>
           )}
-          <button type="button" onClick={onClose} disabled={busy} className="btn-secondary">Cancel</button>
-          <button type="submit" form="song-form" disabled={!isComplete || busy} className="btn-primary">
+          <Button kind="secondary" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button type="submit" form="song-form" disabled={!isComplete || busy} busy={isUploading}>
             {isUploading ? (isEditMode ? "Saving..." : "Uploading...") : isEditMode ? "Save Changes" : "Upload Song"}
-          </button>
+          </Button>
         </>
       }
     >
@@ -255,7 +254,7 @@ export default function UploadModal({ onClose, editSong = null, canDelete = true
           icon={<span className={pickerIcon}><Music className="w-7 h-7" /></span>}
         >
           {isEditMode && selectedFile && (
-            <button type="button" onClick={() => setSelectedFile(null)} disabled={busy} className="text-sm text-gray-600 dark:text-gray-400 hover:underline">Keep the current one</button>
+            <Button kind="text" size="sm" onClick={() => setSelectedFile(null)} disabled={busy}>Keep the current one</Button>
           )}
         </FilePicker>
 

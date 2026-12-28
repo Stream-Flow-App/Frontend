@@ -1,4 +1,5 @@
 import React from 'react'
+import { Button } from '../common/Button'
 
 export default function HeroSection({ onStartListening }) {
     return (
@@ -19,12 +20,7 @@ export default function HeroSection({ onStartListening }) {
                 <p className="text-base sm:text-lg lg:text-xl text-white/90 mb-6 sm:mb-8 max-w-lg leading-relaxed font-medium">
                     Discover, upload, and stream your favorite music with our hyper-modern platform.
                 </p>
-                <button 
-                    onClick={onStartListening}
-                    className="bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold shadow-[0_0_20px_rgba(168,85,247,0.4)] transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] hover:scale-105 hover:from-purple-500 hover:via-purple-500 hover:to-blue-500 hover:shadow-[0_0_30px_rgba(168,85,247,0.6)] active:scale-95 text-base sm:text-lg border border-white/10"
-                >
-                    Start Listening
-                </button>
+                <Button size="lg" onClick={onStartListening}>Start Listening</Button>
             </div>
         </div>
     )

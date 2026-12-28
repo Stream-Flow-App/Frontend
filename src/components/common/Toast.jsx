@@ -80,11 +80,12 @@ const Toast = ({
           <p className="text-xs sm:text-sm font-medium break-words leading-snug">{message}</p>
         </div>
         <button
+          type="button"
           onClick={handleClose}
-          className="flex-shrink-0 text-current opacity-50 hover:opacity-100 transition-opacity ml-1 sm:ml-2"
+          className="flex-shrink-0 w-10 h-10 -my-2 -mr-2 flex items-center justify-center rounded-full text-current opacity-70 hover:opacity-100 transition-opacity"
           aria-label="Close"
         >
-          <X className="w-3 h-3 sm:w-4 sm:h-4" />
+          <X className="w-4 h-4" />
         </button>
       </div>
     </div>

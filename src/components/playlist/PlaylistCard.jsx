@@ -6,6 +6,7 @@ import { Edit2, Trash2 } from 'lucide-react';
 import ConfirmModal from '../common/ConfirmModal';
 import { deleteAlbumAPI } from '../../utils/albumUtils';
 import { showSuccessToast, showErrorToast } from '../../utils/toastUtils';
+import { IconButton } from '../common/Button';
 
 const PlaylistCard = ({ playlist, showStatus = false, isAlbum = false, isEditMode = false, onEditClick }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -58,7 +59,7 @@ const PlaylistCard = ({ playlist, showStatus = false, isAlbum = false, isEditMod
           onError={onCoverError}
         />
         {showStatus && playlist.status && (
-          <div className={`absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-medium text-white z-10 ${
+          <div className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-medium text-white z-10 ${
               playlist.status === 'approved' ? 'bg-emerald-700' :
               playlist.status === 'rejected' ? 'bg-red-600' : 'bg-yellow-500 text-yellow-900'
           }`}>
@@ -73,21 +74,9 @@ const PlaylistCard = ({ playlist, showStatus = false, isAlbum = false, isEditMod
           </div>
         )}
         {isEditMode && (
-          <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-3 z-20">
-            <button
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); onEditClick(); }}
-              className="bg-purple-500 hover:bg-purple-600 text-white p-2.5 rounded-full shadow-lg transition-colors"
-              title="Edit album"
-            >
-              <Edit2 className="w-4 h-4" />
-            </button>
-            <button
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowDeleteConfirm(true); }}
-              className="bg-red-500 hover:bg-red-600 text-white p-2.5 rounded-full shadow-lg transition-colors"
-              title="Delete album"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+          <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-3 z-20">
+            <IconButton kind="primary" label="Edit album" icon={Edit2} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onEditClick(); }} />
+            <IconButton kind="danger" label="Delete album" icon={Trash2} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowDeleteConfirm(true); }} />
           </div>
         )}
       </div>

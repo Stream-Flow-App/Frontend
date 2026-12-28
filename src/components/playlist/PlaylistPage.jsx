@@ -9,6 +9,7 @@ import { isOwnedBy, savedCopyOf, descriptionOf, reasonOf, songsIn } from "../../
 import { showToast } from "../../utils/toastUtils"
 import PlaylistFormModal from "../modals/PlaylistFormModal"
 import ConfirmModal from "../common/ConfirmModal"
+import { Button } from "../common/Button"
 
 export default function PlaylistPage() {
   const { state, deletePlaylist, updatePlaylist, removeSongFromPlaylist, fetchPlaylists } = useMusic()
@@ -200,60 +201,28 @@ export default function PlaylistPage() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center space-x-2 sm:ml-4 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:ml-4 flex-shrink-0">
             {playlist.isPublic && (
-              <button
-                onClick={handleShare}
-                className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow hover:shadow-md transition-all hover:text-purple-600 dark:hover:text-purple-400"
-                title="Share playlist"
-              >
-                {copied ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
-                <span className="inline">{copied ? "Copied!" : "Share"}</span>
-              </button>
+              <Button kind="secondary" icon={copied ? Check : Share2} onClick={handleShare} title="Share playlist">
+                {copied ? "Copied!" : "Share"}
+              </Button>
             )}
             
             {isOwner && (
               <>
                 {!isSavedAlbum && (
-                <button
-                  onClick={() => setShowEditModal(true)}
-                  className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow hover:shadow-md transition-all"
-                  title="Edit playlist"
-                >
-                  <Edit2 className="w-4 h-4" />
-                  <span className="inline">Edit</span>
-                </button>
+                <Button kind="secondary" icon={Edit2} onClick={() => setShowEditModal(true)} title="Edit playlist">Edit</Button>
                 )}
-                <button
-                  onClick={handleDeleteClick}
-                  className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow hover:shadow-md transition-all hover:text-red-600 dark:hover:text-red-400"
-                  title={isSavedAlbum ? "Remove from Library" : "Delete playlist"}
-                >
-                  <Trash2 className="w-4 h-4" />
-                  <span className="inline">{isSavedAlbum ? "Remove" : "Delete"}</span>
-                </button>
+                <Button kind="dangerSoft" icon={Trash2} onClick={handleDeleteClick} title={isSavedAlbum ? "Remove from Library" : "Delete playlist"}>
+                  {isSavedAlbum ? "Remove" : "Delete"}
+                </Button>
               </>
             )}
             
             {isAuthenticated && !isOwner && (
-              <button
-                onClick={handleClonePlaylist}
-                disabled={isCloning}
-                className={`flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow hover:shadow-md transition-all disabled:opacity-50 ${isSaved ? 'text-purple-600 dark:text-purple-400' : 'text-gray-700 dark:text-gray-200'}`}
-                title={isSaved ? "Remove from Library" : "Save to Library"}
-              >
-                {isSaved ? (
-                  <>
-                    <Trash2 className="w-4 h-4" />
-                    <span className="inline">Remove</span>
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    <span className="inline">{isCloning ? 'Saving...' : 'Save'}</span>
-                  </>
-                )}
-              </button>
+              <Button kind="secondary" icon={isSaved ? Trash2 : Save} onClick={handleClonePlaylist} disabled={isCloning} title={isSaved ? "Remove from Library" : "Save to Library"}>
+                {isSaved ? "Remove" : isCloning ? "Saving..." : "Save"}
+              </Button>
             )}
           </div>
         </div>

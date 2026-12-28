@@ -2,6 +2,7 @@
 import React from 'react'
 import { MoreHorizontal } from 'lucide-react'
 import SongMenu from './SongMenu'
+import { IconButton } from '../common/Button'
 
 export default function SongInfo({
     displayTitle,
@@ -43,16 +44,13 @@ export default function SongInfo({
                 {/* More options menu */}
                 {!isEditMode && (
                     <div className="relative" ref={menuRef}>
-                        <button
+                        <IconButton
+                            label={isAuthenticated ? "More options" : "Sign in for more options"}
+                            icon={MoreHorizontal}
                             onClick={onMenuToggle}
-                            className={`p-2 -m-1 rounded-full transition-colors ${isAuthenticated
-                                    ? "hover:bg-gray-100 dark:hover:bg-gray-700"
-                                    : "hover:bg-purple-100 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400"
-                                }`}
-                            title={isAuthenticated ? "More options" : "Sign in for more options"}
-                        >
-                            <MoreHorizontal className="w-4 h-4" />
-                        </button>
+                            aria-expanded={showMenu}
+                            className="inline-flex -m-2"
+                        />
 
                         {showMenu && (
                             <SongMenu

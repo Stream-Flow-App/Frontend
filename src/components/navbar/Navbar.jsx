@@ -11,6 +11,7 @@ import { PuffLoader } from 'react-spinners'
 import logoImage from "../../assets/logo_transparent.webp"
 import { Search, Home, Menu, Sun, Moon, User, Settings, LogOut, X, ShieldAlert, Play, Disc, Info, Shield, HelpCircle } from "lucide-react"
 import AuthenticationModals from "../authentication/AuthenticationModals"
+import { Button, IconButton, MenuItem } from "../common/Button"
 
 const getMediaUrl = (url) => {
   if (!url || url === 'No Profile Picture' || url.includes('default-profile')) return null;
@@ -112,6 +113,21 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+function AccountMenu({ ref, user, busy, onClose, onLogout }) {
+  return (
+    <div ref={ref} className="absolute right-0 top-full mt-3 w-56 menu z-50">
+      <div className="px-3 py-2 mb-1 border-b border-gray-200 dark:border-white/10">
+        <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{user?.username || user?.name}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-400 truncate">{user?.email}</p>
+      </div>
+      <MenuItem to="/profile" icon={User} onClick={onClose}>Profile</MenuItem>
+      <MenuItem to="/settings" icon={Settings} onClick={onClose}>Settings</MenuItem>
+      <hr className="my-1 border-gray-200 dark:border-white/10" />
+      <MenuItem danger icon={LogOut} onClick={onLogout} disabled={busy}>{busy ? 'Logging out...' : 'Logout'}</MenuItem>
     </div>
   )
 }
@@ -400,13 +416,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                   }`}
               />
 
-              <button
-                aria-label="Close search"
-                onClick={closeMobileSearch}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors z-10"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <IconButton label="Close search" icon={X} onClick={closeMobileSearch} className="inline-flex absolute right-1 top-1/2 -translate-y-1/2 z-10" />
 
               <div ref={dropdownRef}>
                 <SearchDropdown 
@@ -423,44 +433,26 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
         )}
 
         {/* Main Navbar */}
-        <div className={`px-3 sm:px-4 lg:px-6 py-3 sm:py-4 transition-opacity duration-300 ${isMobileSearchOpen ? 'opacity-0 lg:opacity-100' : 'opacity-100'}`}>
+        <div className={`px-2 sm:px-4 lg:px-6 py-2.5 sm:py-3 short:py-1 transition-opacity duration-300 ${isMobileSearchOpen ? 'opacity-0 lg:opacity-100' : 'opacity-100'}`}>
           <div className="flex items-center justify-between">
             {/* Mobile Layout: Menu - Search - Logo - Theme - Auth */}
-            <div className="lg:hidden flex items-center justify-between w-full">
+            <div className="lg:hidden flex items-center justify-between gap-1 w-full">
               {/* Left: Menu + Search Icon */}
-              <div className="flex items-center space-x-2">
-                <button
-                  aria-label="Open menu"
-                  onClick={onMenuClick}
-                  className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <Menu className="w-5 h-5" />
-                </button>
+              <div className="flex items-center sm:gap-2 [@media(min-width:400px)]:flex-1">
+                <IconButton label="Open menu" icon={Menu} onClick={onMenuClick} />
 
-                <button
-                  aria-label="Search"
-                  onClick={openMobileSearch}
-                  className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <Search className="w-5 h-5" />
-                </button>
+                <IconButton label="Search" icon={Search} onClick={openMobileSearch} />
               </div>
               {/* Center: Logo + App Name */}
-              <Link to="/" className="flex items-center space-x-2 absolute left-1/2 transform -translate-x-1/2">
-                <span className="font-bold text-lg sm:text-xl bg-gradient-to-bl from-purple-600 via-purple-500 to-blue-600 bg-clip-text text-transparent">
+              <Link to="/" className="flex items-center min-h-[40px]">
+                <span className="font-bold text-base [@media(min-width:400px)]:text-lg bg-gradient-to-bl from-purple-600 via-purple-500 to-blue-600 bg-clip-text text-transparent">
                   StreamFlow
                 </span>
               </Link>
 
               {/* Right: Theme + Auth */}
-              <div className="flex items-center space-x-2">
-                <button
-                  aria-label="Switch theme"
-                  onClick={toggleTheme}
-                  className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300"
-                >
-                  {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-                </button>
+              <div className="flex items-center justify-end sm:gap-2 [@media(min-width:400px)]:flex-1">
+                <IconButton label="Switch theme" icon={isDark ? Sun : Moon} onClick={toggleTheme} />
 
                 {/* Mobile Auth */}
                 {!isAuthenticated ? (
@@ -474,12 +466,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                         />
                       </div>
                     ) : (
-                      <button
-                        onClick={handleSignInClick}
-                        className="px-4 py-2 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white rounded-full hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg font-medium text-sm"
-                      >
-                        Sign In
-                      </button>
+                      <Button size="sm" onClick={handleSignInClick}>Sign In</Button>
                     )}
                   </div>
                 ) : (
@@ -488,78 +475,25 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                       ref={userMenuButtonMobileRef}
                       aria-label="Account menu"
                       onClick={toggleUserMenuMobile}
-                      className="flex items-center p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 group"
+                      className="flex items-center p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors group"
                       title={`Logged in as ${user?.username || user?.name || 'User'}`}
                     >
                       {getMediaUrl(user?.profileImg) ? (
                         <img
                           src={smallImage(getMediaUrl(user.profileImg), 160)}
                           alt={user.username || user.name}
-                          className="w-6 h-6 sm:w-8 sm:h-8 rounded-full object-cover border-2 border-purple-400 dark:border-purple-600 group-hover:border-purple-600 dark:group-hover:border-purple-800 transition-colors"
+                          className="w-8 h-8 rounded-full object-cover border-2 border-purple-400 dark:border-purple-600 group-hover:border-purple-600 dark:group-hover:border-purple-800 transition-colors"
                         />
                       ) : (
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg group-hover:from-purple-700 group-hover:via-purple-700 group-hover:to-blue-700 transition-all duration-300">
-                          <User className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                        <div className="w-8 h-8 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg group-hover:from-purple-700 group-hover:via-purple-700 group-hover:to-blue-700 transition-all duration-300">
+                          <User className="w-4 h-4 text-white" />
                         </div>
                       )}
                     </button>
 
                     {/* Mobile User Menu */}
                     {showUserMenuMobile && (
-                      <div
-                        ref={userMenuMobileRef}
-                        className="absolute right-0 mt-3 w-48 bg-white dark:bg-gray-800 backdrop-blur-lg rounded-2xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 py-3 z-50"
-                        style={{ top: '100%' }}
-                      >
-                        <div className="px-4 py-2 border-b border-gray-200/50 dark:border-gray-700/50 mb-2">
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                            {user?.username || user?.name}
-                          </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                            {user?.email}
-                          </p>
-                        </div>
-                        <Link to="/profile" onClick={() => setShowUserMenuMobile(false)} >
-                          <div
-                            className="flex items-center px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors rounded-xl mx-2 w-11/12 text-left"
-                          >
-                            <User className="w-4 h-4 mr-3" />
-                            Profile
-                          </div>
-                        </Link>
-                        <Link to="/settings" onClick={() => setShowUserMenuMobile(false)} >
-                          <button
-                            className="flex items-center px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors rounded-xl mx-2 w-11/12 text-left"
-                          >
-                            <Settings className="w-4 h-4 mr-3" />
-                            Settings
-                          </button>
-                        </Link>
-
-                        <hr className="my-2 border-gray-200/50 dark:border-gray-700/50 mx-4" />
-
-                        <button
-                          onClick={handleLogout}
-                          disabled={authLoading}
-                          className="flex items-center px-4 py-3 text-sm hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition-colors rounded-xl mx-2 w-11/12 text-left disabled:opacity-50 group"
-                        >
-                          {authLoading ? (
-                            <>
-                              <PuffLoader
-                                color="#DC2626"
-                                size={14}
-                                loading={true}
-                              />
-                              <span className="ml-3">Logging out...</span>
-                            </>
-                          ) : (
-                            <>
-                              <LogOut className="w-4 h-4 mr-3" />
-                              Logout
-                            </>
-                          )}
-                        </button>
-                      </div>
+                      <AccountMenu ref={userMenuMobileRef} user={user} busy={authLoading} onClose={() => setShowUserMenuMobile(false)} onLogout={handleLogout} />
                     )}
                   </div>
                 )}
@@ -582,16 +516,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
 
               {/* Center - Home Icon and Search Bar */}
               <div className="flex items-center space-x-4 flex-1 justify-center max-w-2xl">
-                <Link
-                  to="/"
-                  aria-label="Home"
-                  className={`p-3 rounded-xl transition-all duration-300 transform hover:scale-110 ${isHome
-                    ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400"
-                    }`}
-                >
-                  <Home className="w-5 h-5" />
-                </Link>
+                <IconButton to="/" size="lg" label="Home" icon={Home} active={isHome} />
 
 
                 <div className="relative flex-1 max-w-lg">
@@ -620,13 +545,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                   />
 
                   {localSearchQuery && (
-                    <button
-                      aria-label="Clear search"
-                      onClick={clearSearch}
-                      className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
+                    <IconButton label="Clear search" icon={X} onClick={clearSearch} className="inline-flex absolute right-1.5 top-1/2 -translate-y-1/2" />
                   )}
                   
                   <div ref={dropdownRef}>
@@ -644,13 +563,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
 
               {/* Right side: Theme + Auth */}
               <div className="flex items-center space-x-3">
-                <button
-                  aria-label="Switch theme"
-                  onClick={toggleTheme}
-                  className="p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 transform hover:scale-110"
-                >
-                  {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-                </button>
+                <IconButton label="Switch theme" icon={isDark ? Sun : Moon} onClick={toggleTheme} />
 
                 {/* Desktop Authentication buttons or User menu */}
                 {!isAuthenticated ? (
@@ -668,18 +581,8 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                       </div>
                     ) : (
                       <>
-                        <button
-                          onClick={handleSignUpClick}
-                          className="px-4 py-2 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900/20 rounded-full transition-all duration-300 font-medium"
-                        >
-                          Sign Up
-                        </button>
-                        <button
-                          onClick={handleSignInClick}
-                          className="px-4 py-2 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 text-white rounded-full hover:from-purple-700 hover:via-purple-700 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg font-medium"
-                        >
-                          Sign In
-                        </button>
+                        <Button kind="ghost" onClick={handleSignUpClick}>Sign Up</Button>
+                        <Button onClick={handleSignInClick}>Sign In</Button>
                       </>
                     )}
                   </div>
@@ -689,7 +592,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                       ref={userMenuButtonDesktopRef}
                       aria-label="Account menu"
                       onClick={toggleUserMenuDesktop}
-                      className="flex items-center space-x-2 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 group"
+                      className="flex items-center space-x-2 p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors group"
                       title={`Logged in as ${user?.username || user?.name || 'User'}`}
                     >
                       {getMediaUrl(user?.profileImg) ? (
@@ -699,7 +602,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
                           className="w-8 h-8 rounded-full object-cover border-2 border-purple-400 dark:border-purple-600 group-hover:border-purple-600 dark:group-hover:border-purple-800 transition-colors"
                         />
                       ) : (
-                        <div className="w-8 h-8 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg group-hover:from-purple-700 group-hover:via-purple-700 group-hover:to-blue-700 transition-all duration-300 group-hover:shadow-xl">
+                        <div className="w-8 h-8 bg-gradient-to-bl from-purple-600 via-purple-600 to-blue-600 rounded-full flex items-center justify-center shadow-lg group-hover:from-purple-700 group-hover:via-purple-700 group-hover:to-blue-700 transition-all duration-300 ">
                           <User className="w-4 h-4 text-white" />
                         </div>
                       )}
@@ -710,61 +613,7 @@ export default function Navbar({ onMenuClick, onSearch, searchQuery, authLoading
 
                     {/* Desktop User Menu */}
                     {showUserMenuDesktop && (
-                      <div
-                        ref={userMenuDesktopRef}
-                        className="absolute right-0 mt-3 w-48 bg-white dark:bg-gray-800 backdrop-blur-lg rounded-2xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 py-3 z-50"
-                        style={{ top: '100%' }}
-                      >
-                        <div className="px-4 py-2 border-b border-gray-200/50 dark:border-gray-700/50 mb-2">
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                            {user?.username || user?.name}
-                          </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                            {user?.email}
-                          </p>
-                        </div>
-                        <Link to="/profile" onClick={() => setShowUserMenuDesktop(false)} >
-                          <button
-                            className="flex items-center px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors rounded-xl mx-2 w-11/12 text-left"
-                          >
-                            <User className="w-4 h-4 mr-3" />
-                            Profile
-                          </button>
-                        </Link>
-
-                        <Link to="/settings" onClick={() => setShowUserMenuDesktop(false)} >
-                          <button
-                            className="flex items-center px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors rounded-xl mx-2 w-11/12 text-left"
-                          >
-                            <Settings className="w-4 h-4 mr-3" />
-                            Settings
-                          </button>
-                        </Link>
-
-                        <hr className="my-2 border-gray-200/50 dark:border-gray-700/50 mx-4" />
-
-                        <button
-                          onClick={handleLogout}
-                          disabled={authLoading}
-                          className="flex items-center px-4 py-3 text-sm hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition-colors rounded-xl mx-2 w-11/12 text-left disabled:opacity-50 group"
-                        >
-                          {authLoading ? (
-                            <>
-                              <PuffLoader
-                                color="#DC2626"
-                                size={14}
-                                loading={true}
-                              />
-                              <span className="ml-3">Logging out...</span>
-                            </>
-                          ) : (
-                            <>
-                              <LogOut className="w-4 h-4 mr-3" />
-                              Logout
-                            </>
-                          )}
-                        </button>
-                      </div>
+                      <AccountMenu ref={userMenuDesktopRef} user={user} busy={authLoading} onClose={() => setShowUserMenuDesktop(false)} onLogout={handleLogout} />
                     )}
                   </div>
                 )}

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import Modal from "../common/Modal"
 import { descriptionOf } from "../../utils/libraryUtils"
+import { Button } from "../common/Button"
 
 /** Creates a playlist, or edits the one it is given. */
 export default function PlaylistFormModal({ playlist = null, onClose, onSave }) {
@@ -21,10 +22,10 @@ export default function PlaylistFormModal({ playlist = null, onClose, onSave }) 
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
-          <button type="submit" form="playlist-form" disabled={!name.trim()} className="btn-primary">
+          <Button kind="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="submit" form="playlist-form" disabled={!name.trim()}>
             {playlist ? "Save Changes" : "Create Playlist"}
-          </button>
+          </Button>
         </>
       }
     >

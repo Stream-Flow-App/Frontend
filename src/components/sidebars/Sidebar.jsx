@@ -7,6 +7,7 @@ import { useMusic } from "../../context/MusicContext"
 import { useAuth } from "../../context/AuthContext"
 import { showErrorToast } from "../../utils/toastUtils"
 import { reasonOf } from "../../utils/libraryUtils"
+import { Button, IconButton } from "../common/Button"
 
 export default function Sidebar({ isOpen, onClose }) {
   const [showCreatePlaylist, setShowCreatePlaylist] = useState(false)
@@ -104,13 +105,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Your Library</h2>
               </div>
               {/* MOBILE: Close button visible on mobile */}
-              <button
-                onClick={onClose}
-                className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label="Close sidebar"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <IconButton size="lg" label="Close sidebar" icon={X} onClick={onClose} className="inline-flex lg:hidden" />
             </div>
           </div>
 
@@ -119,12 +114,7 @@ export default function Sidebar({ isOpen, onClose }) {
               <Library className="w-12 h-12 text-gray-400 dark:text-gray-600 mb-2" />
               <h3 className="text-lg font-bold text-gray-900 dark:text-white">Sign in to view your library</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">Save your favorite songs and create playlists.</p>
-              <button 
-                onClick={() => window.dispatchEvent(new CustomEvent('auth:required'))}
-                className="mt-4 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-full transition-colors"
-              >
-                Sign In
-              </button>
+              <Button onClick={() => window.dispatchEvent(new CustomEvent('auth:required'))}>Sign In</Button>
             </div>
           ) : (
             <>
@@ -138,7 +128,7 @@ export default function Sidebar({ isOpen, onClose }) {
                   onClick={handleMobileClose}
                   className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 w-full text-left min-h-[48px] ${isActive(item.path)
                     ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                    : "hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                     }`}
                 >
                   <item.icon className="w-5 h-5" />
@@ -154,14 +144,7 @@ export default function Sidebar({ isOpen, onClose }) {
               <h3 className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 Playlists ({state.playlists?.length || 0})
               </h3>
-              <button
-                onClick={() => setShowCreatePlaylist(true)}
-                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full duration-200 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                title="Create new playlist"
-                aria-label="Create new playlist"
-              >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 dark:text-gray-400" />
-              </button>
+              <IconButton size="lg" label="Create new playlist" icon={Plus} onClick={() => setShowCreatePlaylist(true)} />
             </div>
 
             <nav className="space-y-1 overflow-y-auto flex-1 pr-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:dark:bg-gray-600 [&::-webkit-scrollbar-thumb]:rounded-full">
@@ -172,7 +155,7 @@ export default function Sidebar({ isOpen, onClose }) {
                   onClick={handleMobileClose}
                   className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 w-full text-left min-h-[48px] ${isActive(`/playlist/${playlist._id || playlist.id}`)
                     ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                    : "hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                     }`}
                 >
                   <ListMusic className="w-5 h-5" />
@@ -201,7 +184,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 onClick={handleMobileClose}
                 className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 ${isActive('/about')
                   ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                  : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                  : "hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                   }`}
               >
                 <Info className="w-5 h-5" />
@@ -212,7 +195,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 onClick={handleMobileClose}
                 className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 ${isActive('/privacy')
                   ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                  : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                  : "hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                   }`}
               >
                 <Shield className="w-5 h-5" />
@@ -223,7 +206,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 onClick={handleMobileClose}
                 className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 ${isActive('/support')
                   ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                  : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                  : "hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                   }`}
               >
                 <HelpCircle className="w-5 h-5" />

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { GripVertical, X } from "lucide-react"
 import { smallImage } from "../../utils/smallImage"
 import { useMusic } from "../../context/MusicContext"
+import { Button, IconButton } from "../common/Button"
 
 const PLACEHOLDER = "/cover.svg"
 
@@ -72,12 +73,7 @@ export default function QueueList() {
           Next up {upcoming.length > 0 && <span className="text-sm text-gray-500 dark:text-gray-400">({upcoming.length})</span>}
         </h4>
         {upcoming.length > 0 && (
-          <button
-            onClick={() => dispatch({ type: "CLEAR_QUEUE" })}
-            className="text-sm text-purple-700 dark:text-purple-300 hover:underline px-2 min-h-[44px]"
-          >
-            Clear
-          </button>
+          <Button kind="text" onClick={() => dispatch({ type: "CLEAR_QUEUE" })}>Clear</Button>
         )}
       </div>
 
@@ -109,13 +105,7 @@ export default function QueueList() {
                 <span className="block text-xs text-gray-600 dark:text-gray-400 truncate">{song.artist}</span>
               </span>
             </button>
-            <button
-              onClick={() => dispatch({ type: "REMOVE_FROM_QUEUE", payload: queueIndex + 1 + index })}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 w-10 min-h-[44px] flex items-center justify-center flex-shrink-0"
-              aria-label={`Remove ${song.title} from the queue`}
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <IconButton label={`Remove ${song.title} from the queue`} title="Remove" icon={X} onClick={() => dispatch({ type: "REMOVE_FROM_QUEUE", payload: queueIndex + 1 + index })} />
           </li>
         ))}
       </ul>

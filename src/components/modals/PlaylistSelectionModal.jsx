@@ -5,6 +5,7 @@ import Modal from '../common/Modal'
 import { useMusic } from '../../context/MusicContext'
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils'
 import { reasonOf } from '../../utils/libraryUtils'
+import { Button } from '../common/Button'
 
 export default function PlaylistSelectionModal() {
   const { state, closePlaylistModal, createPlaylist, addSongToPlaylist, fetchPlaylists } = useMusic()
@@ -83,8 +84,8 @@ export default function PlaylistSelectionModal() {
             Make playlist public
           </label>
           <div className="flex justify-end gap-3">
-            <button type="button" onClick={() => setIsCreating(false)} className="btn-secondary" disabled={loading}>Cancel</button>
-            <button type="submit" disabled={!newPlaylistName.trim() || loading} className="btn-primary">Create</button>
+            <Button kind="secondary" onClick={() => setIsCreating(false)} disabled={loading}>Cancel</Button>
+            <Button type="submit" disabled={!newPlaylistName.trim() || loading}>Create</Button>
           </div>
         </form>
       )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import Modal from './Modal';
+import { Button } from './Button';
 
 export default function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirm', cancelText = 'Cancel', isDangerous = true, isLoading = false, askReason = false }) {
   const [reason, setReason] = useState('');
@@ -22,15 +23,10 @@ export default function ConfirmModal({ isOpen, onClose, onConfirm, title, messag
       }
       footer={
         <>
-          <button type="button" onClick={onClose} disabled={isLoading} className="btn-secondary">{cancelText}</button>
-          <button
-            type="button"
-            onClick={askReason ? () => onConfirm(reason.trim()) : onConfirm}
-            disabled={isLoading}
-            className={isDangerous ? 'btn-danger' : 'btn-primary'}
-          >
+          <Button kind="secondary" onClick={onClose} disabled={isLoading}>{cancelText}</Button>
+          <Button kind={isDangerous ? 'danger' : 'primary'} onClick={askReason ? () => onConfirm(reason.trim()) : onConfirm} busy={isLoading}>
             {isLoading ? 'Processing...' : confirmText}
-          </button>
+          </Button>
         </>
       }
     >

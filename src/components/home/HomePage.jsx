@@ -2,7 +2,6 @@ import { smallImage } from "../../utils/smallImage"
 import { useEffect, useState, useRef, useCallback } from "react"
 import { useDebounce } from "../../hooks/useDebounce"
 import { useDragScroll } from "../../hooks/useDragScroll"
-import { Link } from "react-router-dom"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { PuffLoader } from 'react-spinners'
 import SongCard from "../songCard/SongCard.jsx"
@@ -18,6 +17,7 @@ import {
 } from "../../utils/apiUtils.js"
 import HeroSection from "./HeroSection.jsx"
 import AuthenticationModals from "../authentication/AuthenticationModals.jsx"
+import { Button, Chip, IconButton } from "../common/Button"
 
 
 
@@ -37,22 +37,16 @@ const ScrollRow = ({ step = 300, className = '', children }) => {
     return () => window.removeEventListener('resize', look)
   }, [look, children])
 
-  const arrow = 'absolute z-10 w-10 h-10 hidden sm:flex items-center justify-center bg-white dark:bg-gray-700 border border-gray-200 dark:border-white/10 rounded-full shadow-lg hover:scale-110 transition-transform'
-
   return (
     <div className="relative flex items-center w-full">
       {ends.left && (
-        <button aria-label="Scroll left" onClick={() => scrollRef.current?.scrollBy({ left: -step, behavior: 'smooth' })} className={`${arrow} left-1`}>
-          <ChevronLeft className="w-5 h-5" />
-        </button>
+        <IconButton kind="floating" label="Scroll left" icon={ChevronLeft} onClick={() => scrollRef.current?.scrollBy({ left: -step, behavior: 'smooth' })} className="hidden sm:inline-flex absolute z-10 left-1" />
       )}
       <div ref={scrollRef} onScroll={look} className={`flex overflow-x-auto scrollbar-hide -mx-1 px-1 py-1 w-full cursor-grab active:cursor-grabbing ${className}`}>
         {children}
       </div>
       {ends.right && (
-        <button aria-label="Scroll right" onClick={() => scrollRef.current?.scrollBy({ left: step, behavior: 'smooth' })} className={`${arrow} right-1`}>
-          <ChevronRight className="w-5 h-5" />
-        </button>
+        <IconButton kind="floating" label="Scroll right" icon={ChevronRight} onClick={() => scrollRef.current?.scrollBy({ left: step, behavior: 'smooth' })} className="hidden sm:inline-flex absolute z-10 right-1" />
       )}
     </div>
   )
@@ -61,17 +55,9 @@ const ScrollRow = ({ step = 300, className = '', children }) => {
 const ScrollableTabs = ({ items, selected, onSelect }) => (
   <ScrollRow step={200} className="gap-2">
     {items.map(item => (
-      <button
-        key={item}
-        onClick={() => onSelect(item)}
-        className={`px-4 py-2 rounded-full whitespace-nowrap text-sm font-semibold transition-colors flex-shrink-0 ${
-          selected === item
-            ? 'bg-purple-600 text-white'
-            : 'bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/20'
-        }`}
-      >
+      <Chip key={item} active={selected === item} onClick={() => onSelect(item)}>
         {item === 'all' ? 'All' : item.charAt(0).toUpperCase() + item.slice(1)}
-      </button>
+      </Chip>
     ))}
   </ScrollRow>
 )
@@ -276,7 +262,7 @@ export default function HomePage() {
                         <h2 className="text-2xl font-bold mb-2">Oops! Something went wrong</h2>
             <p className="text-gray-600 dark:text-gray-400 mb-4">{error}</p>
             <div className="flex gap-4">
-              <button onClick={handleRetry} className="bg-purple-600 text-white px-6 py-3 rounded-full font-semibold">Try Again</button>
+              <Button onClick={handleRetry}>Try Again</Button>
             </div>
           </div>
         </div>
@@ -328,9 +314,7 @@ export default function HomePage() {
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl sm:text-2xl font-bold">Featured Albums</h2>
-                <Link to="/browse?tab=albums" className="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:underline">
-                  See All
-                </Link>
+                <Button kind="text" size="sm" to="/browse?tab=albums" className="-my-1.5">See All</Button>
               </div>
               <div className="tiles">
                 {publicAlbums.slice(0, 5).map(album => (

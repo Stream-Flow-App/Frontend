@@ -8,6 +8,7 @@ import { useMusic } from "../../context/MusicContext"
 import { useAuth } from "../../context/AuthContext"
 import { showErrorToast } from "../../utils/toastUtils"
 import { reasonOf } from "../../utils/libraryUtils"
+import { Button, IconButton } from "../common/Button"
 
 export default function ArtistSidebar({ isOpen, onClose }) {
   const [showUploadModal, setShowUploadModal] = useState(false)
@@ -117,13 +118,7 @@ export default function ArtistSidebar({ isOpen, onClose }) {
                 <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Your Library</h2>
               </div>
               {/* MOBILE: Close button visible on mobile */}
-              <button
-                onClick={onClose}
-                className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label="Close sidebar"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <IconButton size="lg" label="Close sidebar" icon={X} onClick={onClose} className="inline-flex lg:hidden" />
             </div>
           </div>
 
@@ -137,7 +132,7 @@ export default function ArtistSidebar({ isOpen, onClose }) {
                   onClick={handleMobileClose}
                   className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 w-full text-left min-h-[48px] ${isActive(item.path)
                     ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                    : "hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                     }`}
                 >
                   <item.icon className="w-5 h-5" />
@@ -153,14 +148,7 @@ export default function ArtistSidebar({ isOpen, onClose }) {
               <h3 className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 Playlists ({state.playlists?.length || 0})
               </h3>
-              <button
-                onClick={() => setShowCreatePlaylist(true)}
-                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full duration-200 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                title="Create new playlist"
-                aria-label="Create new playlist"
-              >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 dark:text-gray-400" />
-              </button>
+              <IconButton size="lg" label="Create new playlist" icon={Plus} onClick={() => setShowCreatePlaylist(true)} />
             </div>
 
             <nav className="space-y-1 overflow-y-auto flex-1 pr-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:dark:bg-gray-600 [&::-webkit-scrollbar-thumb]:rounded-full">
@@ -171,7 +159,7 @@ export default function ArtistSidebar({ isOpen, onClose }) {
                   onClick={handleMobileClose}
                   className={`flex items-center space-x-3 px-3 sm:px-4 py-3 rounded-xl transition-all duration-200 w-full text-left min-h-[48px] ${isActive(`/playlist/${playlist._id || playlist.id}`)
                     ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                    : "hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300"
                     }`}
                 >
                   <ListMusic className="w-5 h-5" />
@@ -192,26 +180,9 @@ export default function ArtistSidebar({ isOpen, onClose }) {
 
           {/* MOBILE: Upload Buttons with enhanced styling */}
           <div className="my-4 sm:my-6 flex-shrink-0 flex flex-col space-y-3">
-            <div className="uploadButton rounded-full p-0.5">
-              <button
-                onClick={handleUploadClick}
-                className="w-full text-black dark:text-white bg-white dark:bg-gray-900 
-                font-medium py-3 px-4 sm:px-6 rounded-full transition-all duration-200 transform
-                min-h-[48px] flex items-center justify-center space-x-3"
-              >
-                <Upload className="w-5 h-5" />
-                <span className="text-sm sm:text-base">Upload Song</span>
-              </button>
-            </div>
+            <Button full size="lg" icon={Upload} onClick={handleUploadClick}>Upload Song</Button>
             
-            <button
-                onClick={() => setShowCreateAlbumModal(true)}
-                className="w-full text-purple-700 dark:text-purple-300 border border-purple-500/40 hover:bg-purple-50 dark:hover:bg-purple-900/20 font-medium py-3 px-4 sm:px-6 rounded-full transition-all duration-200
-                min-h-[48px] flex items-center justify-center space-x-3"
-              >
-                <ListMusic className="w-5 h-5" />
-                <span className="text-sm sm:text-base">Create Album</span>
-              </button>
+            <Button full size="lg" kind="secondary" icon={ListMusic} onClick={() => setShowCreateAlbumModal(true)}>Create Album</Button>
           </div>
 
           {/* MOBILE: Bottom spacing for better UX */}

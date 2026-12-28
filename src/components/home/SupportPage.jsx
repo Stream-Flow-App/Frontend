@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { HelpCircle, Mail, MessageSquare, Send, Linkedin, Github } from 'lucide-react';
 
 import { api } from '../../utils/apiUtils';
+import { Button } from '../common/Button';
 
 export default function SupportPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -90,10 +91,7 @@ export default function SupportPage() {
                 </div>
               )}
 
-              <button disabled={isLoading} type="submit" className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-full shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors disabled:opacity-50">
-                <Send className="w-4 h-4 mr-2" />
-                {isLoading ? 'Sending...' : 'Send Message'}
-              </button>
+              <Button type="submit" size="lg" full icon={Send} busy={isLoading}>{isLoading ? 'Sending...' : 'Send Message'}</Button>
             </form>
           )}
         </div>

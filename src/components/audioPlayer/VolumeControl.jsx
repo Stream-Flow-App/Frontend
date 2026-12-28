@@ -1,6 +1,7 @@
 // components/audioPlayer/VolumeControl.jsx (Complete Implementation)
 import React, { useState, useEffect } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
+import { Button, IconButton } from '../common/Button'
 
 export default function VolumeControl({
     volume,
@@ -40,28 +41,23 @@ export default function VolumeControl({
         <>
             <div className="flex items-center space-x-1 lg:space-x-2 justify-end relative">
                 {/* Volume Icon */}
-                <button
-                    ref={refs.button}
-                    onClick={handleVolumeClick}
-                    className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors duration-200 min-w-[44px] min-h-[44px] flex items-center justify-center"
-                >
-                    {volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                </button>
+                <IconButton ref={refs.button} size="lg" label={volume === 0 ? 'Unmute' : 'Mute'} icon={volume === 0 ? VolumeX : Volume2} onClick={handleVolumeClick} />
 
                 {/* Volume Slider */}
                 {!isMobile && (
                     <div className="hidden md:flex h-6 items-center">
                         <input
                             type="range"
+                            aria-label="Volume"
                             min="0"
                             max="1"
                             step="0.1"
                             value={volume}
                             onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-                            className="w-16 lg:w-24 h-1 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                            className="w-16 lg:w-24 h-1 py-2.5 box-content bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
                             style={{
                                 background: `linear-gradient(to right, #8b5cf6 0%, #8b5cf6 ${volume * 100}%, ${isDarkMode ? "#374151" : "#e5e7eb"
-                                    } ${volume * 100}%, ${isDarkMode ? "#374151" : "#e5e7eb"} 100%)`,
+                                    } ${volume * 100}%, ${isDarkMode ? "#374151" : "#e5e7eb"} 100%) content-box`,
                             }}
                         />
                     </div>
@@ -83,24 +79,20 @@ export default function VolumeControl({
                         <div className="space-y-3">
                             <input
                                 type="range"
+                            aria-label="Volume"
                                 min="0"
                                 max="1"
                                 step="0.01"
                                 value={volume}
                                 onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-                                className="w-full h-1 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                                className="w-full h-1 py-2.5 box-content bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
                                 style={{
                                     background: `linear-gradient(to right, #8b5cf6 0%, #8b5cf6 ${volume * 100}%, ${isDarkMode ? "#374151" : "#e5e7eb"
-                                        } ${volume * 100}%, ${isDarkMode ? "#374151" : "#e5e7eb"} 100%)`,
+                                        } ${volume * 100}%, ${isDarkMode ? "#374151" : "#e5e7eb"} 100%) content-box`,
                                 }}
                             />
 
-                            <button
-                                onClick={onMute}
-                                className="w-full px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm"
-                            >
-                                {volume === 0 ? 'Unmute' : 'Mute'}
-                            </button>
+                            <Button full kind="secondary" onClick={onMute}>{volume === 0 ? 'Unmute' : 'Mute'}</Button>
                         </div>
                     </div>
                 </div>

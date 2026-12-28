@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Check, Search, Upload } from 'lucide-react';
 import { NO_COVER, onCoverError, smallImage } from '../../utils/smallImage';
+import { Button } from '../common/Button';
 
 const idOf = (track) => (track.id || track._id)?.toString();
 
@@ -18,9 +19,7 @@ export default function AlbumFields({ formData, setFormData, busy, coverPreview,
         <div className="min-w-0">
           <p className="text-sm font-medium">Album Cover</p>
           <p className="mt-0.5 mb-3 text-xs text-gray-600 dark:text-gray-400">Optional. Without one, the cover of the last track is used.</p>
-          <button type="button" onClick={() => coverInput.current?.click()} disabled={busy} className="btn-secondary !px-4 !py-2 inline-flex items-center gap-2">
-            <Upload className="w-4 h-4" /> {coverPreview ? 'Change Cover' : 'Choose Cover'}
-          </button>
+          <Button kind="secondary" size="sm" icon={Upload} onClick={() => coverInput.current?.click()} disabled={busy}>{coverPreview ? 'Change Cover' : 'Choose Cover'}</Button>
           <input type="file" ref={coverInput} onChange={onCoverChange} accept="image/*" className="hidden" />
         </div>
       </div>

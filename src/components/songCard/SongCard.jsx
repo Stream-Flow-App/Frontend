@@ -110,7 +110,7 @@ export default function SongCard({
       <div
         className={`tile group ${
           !isEditMode ? 'cursor-pointer' : ''
-        } ${isCurrentSong ? 'ring-2 ring-purple-500' : ''}`}
+        } ${isCurrentSong ? 'ring-2 ring-purple-500' : ''} ${showMenu ? 'relative z-20' : ''}`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleCardClick}

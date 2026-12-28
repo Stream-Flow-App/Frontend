@@ -15,6 +15,7 @@ import { showToast } from "../../utils/toastUtils"
 import * as albumUtils from "../../utils/albumUtils"
 import { transformApiSong, formatDurationFromMs } from "../../utils/apiUtils"
 import * as playlistUtils from "../../utils/playlistUtils"
+import { Button, IconButton } from "../common/Button"
 
 export default function AlbumPage() {
   const { albumId } = useParams()
@@ -165,7 +166,7 @@ export default function AlbumPage() {
       <Disc className="w-16 h-16 text-gray-400 mb-4" />
       <h2 className="text-2xl font-bold mb-2">Album Not Found</h2>
       <p className="text-gray-500 dark:text-gray-400 mb-6">{error}</p>
-      <button onClick={() => navigate('/')} className="px-6 py-2 bg-purple-600 text-white rounded-full hover:bg-purple-700 transition-colors">Go Home</button>
+      <Button to="/">Go Home</Button>
     </div>
   )
 
@@ -188,10 +189,8 @@ export default function AlbumPage() {
               : <Disc className="w-20 h-20 text-gray-300 dark:text-gray-600 transition-transform duration-500 group-hover:scale-105" />}
             
             {/* Play Overlay */}
-            <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 ${isPlayingAlbum && state.isPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-              <button className="bg-purple-600 text-white rounded-full p-4 shadow-xl transform scale-90 group-hover:scale-100 transition-all hover:bg-purple-500 hover:scale-105">
-                {isPlayingAlbum && state.isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 ml-1" />}
-              </button>
+            <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 ${isPlayingAlbum && state.isPlaying ? 'opacity-100' : '[@media(hover:hover)]:opacity-0 group-hover:!opacity-100 focus-within:!opacity-100'}`}>
+              <IconButton kind="primary" size="xl" label={isPlayingAlbum && state.isPlaying ? 'Pause album' : 'Play album'} icon={isPlayingAlbum && state.isPlaying ? Pause : Play} />
             </div>
           </div>
           
@@ -215,11 +214,9 @@ export default function AlbumPage() {
             )}
             <div className="flex flex-wrap justify-center sm:justify-start gap-3">
               {isAuthenticated && (
-                <button onClick={handleSaveAlbum} disabled={isSaving}
-                  className={`flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow hover:shadow-md transition-all disabled:opacity-50 ${isSaved ? 'text-purple-600 dark:text-purple-400' : 'text-gray-700 dark:text-gray-200'}`}>
-                  <Save className="w-4 h-4" />
-                  <span>{isSaving ? '...' : isSaved ? 'Remove from Library' : 'Save to Library'}</span>
-                </button>
+                <Button kind="secondary" icon={Save} onClick={handleSaveAlbum} disabled={isSaving}>
+                  {isSaving ? 'Saving...' : isSaved ? 'Remove from Library' : 'Save to Library'}
+                </Button>
               )}
             </div>
           </div>

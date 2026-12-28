@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../utils/authUtils';
 import { showErrorToast } from '../../utils/toastUtils';
 import { ShieldCheck, Music, Clock, AlertCircle } from 'lucide-react';
+import { Button } from '../common/Button';
 
 export default function ArtistApplicationForm() {
   const { user, isLoading: authLoading } = useAuth();
@@ -95,12 +96,7 @@ export default function ArtistApplicationForm() {
         <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
           Your application to become a verified artist has been submitted successfully. Our moderation team is currently reviewing your profile and portfolio. This usually takes 24-48 hours.
         </p>
-        <button 
-          onClick={() => navigate('/')}
-          className="px-6 py-3 bg-purple-600 text-white rounded-full hover:bg-purple-700 font-medium transition-colors"
-        >
-          Return to Dashboard
-        </button>
+        <Button to="/">Return to Dashboard</Button>
       </div>
     );
   }
@@ -225,15 +221,7 @@ export default function ArtistApplicationForm() {
         </div>
 
         <div className="pt-6 flex justify-end">
-          <button
-            type="submit"
-            disabled={submitting}
-            className={`px-8 py-3 rounded-full font-medium text-white transition-colors flex items-center ${
-              submitting ? 'bg-purple-400 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-700'
-            }`}
-          >
-            {submitting ? 'Submitting...' : 'Submit Application'}
-          </button>
+          <Button type="submit" size="lg" busy={submitting} className="w-full sm:w-auto">{submitting ? 'Submitting...' : 'Submit Application'}</Button>
         </div>
       </form>
     </div>

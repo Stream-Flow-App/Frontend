@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Loader2 } from 'lucide-react';
 import Modal from '../common/Modal';
 import AlbumFields from './AlbumFields';
 import { fetchMyUploads } from '../../utils/apiUtils';
 import { authApi } from '../../utils/authUtils';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { reasonOf } from '../../utils/libraryUtils';
+import { Button } from '../common/Button';
 
 export default function CreateAlbumModal({ onClose }) {
   const [formData, setFormData] = useState({ name: '', description: '' });
@@ -104,11 +104,10 @@ export default function CreateAlbumModal({ onClose }) {
       busy={isSubmitting}
       footer={
         <>
-          <button type="button" onClick={onClose} disabled={isSubmitting} className="btn-secondary">Cancel</button>
-          <button type="submit" form="album-form" disabled={isSubmitting || !formData.name.trim() || selectedExistingTrackIds.length === 0} className="btn-primary flex items-center gap-2">
-            {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+          <Button kind="secondary" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+          <Button type="submit" form="album-form" disabled={isSubmitting || !formData.name.trim() || selectedExistingTrackIds.length === 0} busy={isSubmitting}>
             {isSubmitting ? statusText || 'Submitting...' : 'Submit Album'}
-          </button>
+          </Button>
         </>
       }
     >
