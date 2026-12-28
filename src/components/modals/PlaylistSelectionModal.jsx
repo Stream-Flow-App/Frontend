@@ -98,13 +98,13 @@ export default function PlaylistSelectionModal() {
               key={playlist._id || playlist.id}
               onClick={() => handleAddToPlaylist(playlist._id || playlist.id)}
               disabled={isAdded || loading}
-              className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-colors text-left disabled:cursor-not-allowed disabled:hover:bg-transparent"
+              className="pick-row disabled:cursor-not-allowed disabled:hover:bg-transparent"
             >
               <img
                 src={playlist.cover && playlist.cover !== 'No Cover' ? smallImage(playlist.cover, 160) : NO_COVER}
                 onError={onCoverError}
                 alt=""
-                className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
               />
               <span className="flex-1 min-w-0">
                 <span className="block text-sm font-semibold truncate">{playlist.name}</span>

@@ -6,6 +6,7 @@ import { PuffLoader } from 'react-spinners'
 import { Disc, Music, Save, Edit2, Play, Pause, Trash2 } from "lucide-react"
 import EditAlbumModal from "../uploads/EditAlbumModal.jsx"
 import ConfirmModal from "../common/ConfirmModal"
+import DataTable, { PlayCover, RowTitle } from "../common/DataTable"
 
 import { useAuth } from "../../context/AuthContext"
 import { useMusic, MUSIC_ACTIONS, createMusicAction } from "../../context/MusicContext"
@@ -14,58 +15,6 @@ import { showToast } from "../../utils/toastUtils"
 import * as albumUtils from "../../utils/albumUtils"
 import { transformApiSong, formatDurationFromMs } from "../../utils/apiUtils"
 import * as playlistUtils from "../../utils/playlistUtils"
-
-// Compact track row — Spotify-style
-function TrackRow({ song, index, isCurrentSong, isPlaying, onPlay }) {
-  const [hovered, setHovered] = useState(false)
-
-  return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onClick={onPlay}
-      className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-colors group ${
-        isCurrentSong
-          ? 'bg-purple-50 dark:bg-purple-900/20'
-          : 'hover:bg-gray-100 dark:hover:bg-gray-800'
-      }`}
-    >
-      {/* Track number / play icon */}
-      <div className="w-8 text-center flex-shrink-0">
-        {hovered || (isCurrentSong && isPlaying) ? (
-          <button className="text-purple-600 dark:text-purple-400">
-            {isCurrentSong && isPlaying
-              ? <Pause className="w-4 h-4 mx-auto" />
-              : <Play className="w-4 h-4 mx-auto ml-0.5" />}
-          </button>
-        ) : (
-          <span className={`text-sm font-medium ${isCurrentSong ? 'text-purple-600 dark:text-purple-400' : 'text-gray-400'}`}>
-            {isCurrentSong && isPlaying ? '▶' : index}
-          </span>
-        )}
-      </div>
-
-      {/* Thumbnail */}
-      <img
-        src={smallImage(song.cover, 120) || NO_COVER}
-        alt={song.title}
-        className="w-10 h-10 rounded object-cover flex-shrink-0"
-        onError={onCoverError}
-      />
-
-      {/* Title + Artist */}
-      <div className="flex-1 min-w-0">
-        <p className={`text-sm font-semibold truncate ${isCurrentSong ? 'text-purple-600 dark:text-purple-400' : 'text-gray-900 dark:text-white'}`}>
-          {song.title || 'Unknown'}
-        </p>
-        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{song.artist || song.singer || 'Unknown Artist'}</p>
-      </div>
-
-      {/* Duration */}
-      <span className="text-xs text-gray-600 dark:text-gray-400 flex-shrink-0 tabular-nums">{formatDurationFromMs(song.durationRaw)}</span>
-    </div>
-  )
-}
 
 export default function AlbumPage() {
   const { albumId } = useParams()
@@ -221,6 +170,7 @@ export default function AlbumPage() {
   )
 
   const currentSongId = state.currentSong?.id || state.currentSong?._id
+  const isCurrent = (song) => currentSongId === (song.id || song._id)
 
   return (
     <div className="space-y-6">
@@ -277,39 +227,35 @@ export default function AlbumPage() {
       </div>
 
       {/* Track List */}
-      <div>
-        {/* Header row */}
-        <div className="flex items-center gap-3 px-3 pb-2 mb-1 border-b border-gray-200 dark:border-gray-700">
-          <span className="w-8 text-center text-xs text-gray-400">#</span>
-          <span className="w-10 flex-shrink-0" />
-          <span className="flex-1 text-xs font-semibold text-gray-500 uppercase tracking-wider">Title</span>
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Duration</span>
+      {songs.length === 0 ? (
+        <div className="panel text-center py-14 px-4 text-gray-600 dark:text-gray-400">
+          <Music className="w-10 h-10 mx-auto mb-3 opacity-40" />
+          <p className="text-sm">No tracks in this album yet.</p>
         </div>
-
-        {songs.length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
-            <Music className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">No tracks in this album yet.</p>
-          </div>
-        ) : (
-          <div className="space-y-0.5 mt-1">
-            {songs.map((song, idx) => {
-              const songId = song.id || song._id
-              const isCurrent = currentSongId === songId
-              return (
-                <TrackRow
-                  key={songId || idx}
-                  song={song}
-                  index={idx + 1}
-                  isCurrentSong={isCurrent}
-                  isPlaying={isCurrent && state.isPlaying}
-                  onPlay={() => handlePlaySong(song, idx)}
+      ) : (
+        <DataTable
+          label={`Songs of ${albumName}`}
+          rows={songs}
+          keyOf={(song) => song.id || song._id}
+          isActive={isCurrent}
+          onRowClick={handlePlaySong}
+          columns={[
+            { head: '#', width: 'w-14', cell: (song, index) => <span className="inline-block w-5 text-center">{index + 1}</span> },
+            {
+              head: 'Song', main: true,
+              cell: (song, index) => (
+                <RowTitle
+                  picture={<PlayCover song={song} isPlaying={isCurrent(song) && state.isPlaying} onPlay={() => handlePlaySong(song, index)} />}
+                  title={song.title || 'Unknown'}
+                  note={song.artist || song.singer || 'Unknown Artist'}
+                  active={isCurrent(song)}
                 />
-              )
-            })}
-          </div>
-        )}
-      </div>
+              ),
+            },
+            { head: 'Duration', right: true, width: 'w-28', cell: (song) => <span className="tabular-nums">{formatDurationFromMs(song.durationRaw)}</span> },
+          ]}
+        />
+      )}
 
       {showEditModal && albumData && (
         <EditAlbumModal 

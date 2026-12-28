@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchAdminAudios, deleteAdminAudio, problemOf } from '../../utils/adminApiUtils';
-import { Trash2, Play, Search } from 'lucide-react';
-import { onCoverError, smallImage } from '../../utils/smallImage';
+import { Trash2, Search } from 'lucide-react';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { useMusic } from '../../context/MusicContext';
 import ConfirmModal from '../common/ConfirmModal';
+import DataTable, { PlayCover, RowTitle } from '../common/DataTable';
 import { Empty, Failed, Loading, Pager } from './AdminParts';
 
 const PER_PAGE = 10;
@@ -66,30 +66,42 @@ export default function AdminAudioList() {
       </div>
 
       {found.length === 0 ? <Empty title="No songs">{text ? 'No song matches your search.' : 'Nobody has uploaded a song yet.'}</Empty> : (
-        <ul className="panel divide-y divide-gray-200 dark:divide-white/10">
-          {found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((song) => (
-            <li key={song._id} className="flex items-center gap-3 sm:gap-4 p-3 sm:px-4">
-              <button onClick={() => playSong(song)} aria-label={`Play ${song.title}`} className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
-                <img src={smallImage(song.cover, 120)} onError={onCoverError} alt="" className="w-full h-full object-cover" />
-                <span className="absolute inset-0 bg-black/40 flex items-center justify-center"><Play className="text-white" size={18} fill="currentColor" /></span>
-              </button>
-              <div className="flex-1 min-w-0 md:grid md:grid-cols-[2fr_1fr] md:items-center md:gap-4">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{song.title}</p>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 truncate">{song.artist}{song.uploadedBy?.username && ` · by ${song.uploadedBy.username}`}</p>
-                </div>
-                <p className="hidden md:block text-sm text-gray-600 dark:text-gray-400 capitalize truncate">{song.genre}</p>
-              </div>
-              <div className="flex flex-col sm:flex-row items-end sm:items-center sm:justify-end gap-1 sm:gap-2 flex-shrink-0 sm:min-w-[9.5rem]">
-                {song.isPrivate && <span className="badge bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300">Private</span>}
-                <span className={`badge capitalize ${STATUS[song.status] || STATUS.pending}`}>{song.status}</span>
-              </div>
-              <button onClick={() => setDeleting(song)} title="Delete Audio" aria-label={`Delete ${song.title}`} className="w-10 h-10 flex items-center justify-center flex-shrink-0 rounded-full text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors">
-                <Trash2 size={18} />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <DataTable
+          label="Audio tracks"
+          rows={found.slice((page - 1) * PER_PAGE, page * PER_PAGE)}
+          keyOf={(song) => song._id}
+          columns={[
+            {
+              head: 'Song', main: true, width: 'w-[36%]',
+              cell: (song) => (
+                <RowTitle
+                  picture={<PlayCover song={song} onPlay={() => playSong(song)} />}
+                  title={song.title}
+                  note={<>{song.artist}{song.uploadedBy?.username && <span className="md:hidden"> · by {song.uploadedBy.username}</span>}</>}
+                />
+              ),
+            },
+            { head: 'Uploaded by', phone: 'hide', cell: (song) => <span className="block truncate">{song.uploadedBy?.username || 'Unknown'}</span> },
+            { head: 'Genre', phone: 'hide', cell: (song) => <span className="block truncate capitalize">{song.genre || '–'}</span> },
+            {
+              head: 'Status', width: 'w-32',
+              cell: (song) => (
+                <span className="flex flex-col items-start gap-1">
+                  <span className={`badge capitalize ${STATUS[song.status] || STATUS.pending}`}>{song.status}</span>
+                  {song.isPrivate && <span className="badge bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300">Private</span>}
+                </span>
+              ),
+            },
+            {
+              head: 'Delete', right: true, width: 'w-20',
+              cell: (song) => (
+                <button onClick={() => setDeleting(song)} title="Delete Audio" aria-label={`Delete ${song.title}`} className="w-10 h-10 inline-flex items-center justify-center rounded-full text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                  <Trash2 size={18} />
+                </button>
+              ),
+            },
+          ]}
+        />
       )}
 
       <Pager page={page} pages={pages} onPage={setPage} />

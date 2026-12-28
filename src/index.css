@@ -210,6 +210,11 @@
         @apply bg-white dark:bg-[#1c1c1c] border border-gray-200 dark:border-white/10 rounded-2xl shadow-sm;
     }
 
+    /* A row to choose from in a narrow list: search results, the queue, playlists */
+    .pick-row {
+        @apply w-full flex items-center gap-3 p-2 rounded-xl text-left text-sm transition-colors hover:bg-gray-100 dark:hover:bg-white/10;
+    }
+
     /* A small label for a state, with a colour next to it */
     .badge {
         @apply inline-block px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap;

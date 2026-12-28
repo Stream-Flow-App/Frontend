@@ -30,24 +30,24 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
   };
 
   return (
-    <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 max-h-[70vh] overflow-y-auto z-50 p-4 custom-scrollbar">
+    <div className="absolute top-full left-0 right-0 mt-2 panel !shadow-2xl max-h-[70vh] overflow-y-auto z-50 p-4 custom-scrollbar">
       {/* Albums */}
       {results.albums.length > 0 && (
         <div className="mb-4">
-          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Albums</h3>
+          <h3 className="px-2 mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">Albums</h3>
           {results.albums.map(album => {
             const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
             const displayCover = album.cover && album.cover !== "No Cover"
                 ? album.cover.startsWith('http') ? album.cover : `${API_BASE}${album.cover.startsWith('/') ? '' : '/'}${album.cover}`
                 : NO_COVER;
             return (
-            <button key={album._id} onClick={() => { navigate(`/album/${album._id}`); onClose(); }} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 transition-colors">
+            <button key={album._id} onClick={() => { navigate(`/album/${album._id}`); onClose(); }} className="pick-row">
               {album.cover && album.cover !== "No Cover" ? (
-                <img src={smallImage(displayCover, 120)} className="w-8 h-8 rounded-md object-cover" alt="album cover" onError={onCoverError} />
+                <img src={smallImage(displayCover, 120)} className="w-10 h-10 rounded-lg object-cover flex-shrink-0" alt="album cover" onError={onCoverError} />
               ) : (
-                <Disc className="w-8 h-8 text-purple-600" />
+                <span className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-white/10 flex items-center justify-center flex-shrink-0"><Disc className="w-5 h-5 text-purple-600" /></span>
               )}
-              <span className="font-medium text-gray-900 dark:text-white">{album.name}</span>
+              <span className="min-w-0 truncate font-semibold text-gray-900 dark:text-white">{album.name}</span>
             </button>
             )
           })}
@@ -57,15 +57,15 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
       {/* Profiles */}
       {results.users.length > 0 && (
         <div className="mb-4">
-          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Profiles</h3>
+          <h3 className="px-2 mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">Profiles</h3>
           {results.users.map(user => (
-            <button key={user._id || user.id} onClick={() => { navigate(`/profile/${user.username || user._id}`); onClose(); }} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 transition-colors">
-              <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center overflow-hidden">
+            <button key={user._id || user.id} onClick={() => { navigate(`/profile/${user.username || user._id}`); onClose(); }} className="pick-row">
+              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center overflow-hidden flex-shrink-0">
                 {getMediaUrl(user.profileImg) ? <img src={smallImage(getMediaUrl(user.profileImg), 160)} alt="" className="w-full h-full object-cover"/> : <User className="w-4 h-4 text-purple-600"/>}
               </div>
-              <div>
-                <div className="font-medium text-gray-900 dark:text-white truncate">{user.name}</div>
-                <div className="text-xs text-gray-500 truncate">@{user.username}</div>
+              <div className="min-w-0">
+                <div className="font-semibold text-gray-900 dark:text-white truncate">{user.name}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-400 truncate">@{user.username}</div>
               </div>
             </button>
           ))}
@@ -75,7 +75,7 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
       {/* Songs */}
       {results.songs.length > 0 && (
         <div className="mb-4">
-          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Songs</h3>
+          <h3 className="px-2 mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">Songs</h3>
           {results.songs.map(song => {
             const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
             const rawCover = song.cover || song.coverImageUrl;
@@ -84,13 +84,13 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
                 : NO_COVER;
             
             return (
-            <button key={song._id || song.id} onClick={() => handlePlaySong(song)} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 group transition-colors">
-              <img src={smallImage(displayCover, 120)} alt="" className="w-8 h-8 rounded-md object-cover" onError={onCoverError} />
+            <button key={song._id || song.id} onClick={() => handlePlaySong(song)} className="pick-row group">
+              <img src={smallImage(displayCover, 120)} alt="" className="w-10 h-10 rounded-lg object-cover flex-shrink-0" onError={onCoverError} />
               <div className="flex-1 min-w-0">
-                <div className="font-medium text-gray-900 dark:text-white truncate">{song.title}</div>
-                <div className="text-xs text-gray-500 truncate">{song.artist || song.singer}</div>
+                <div className="font-semibold text-gray-900 dark:text-white truncate">{song.title}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-400 truncate">{song.artist || song.singer}</div>
               </div>
-              {song.duration && <span className="text-xs font-medium text-gray-400 group-hover:text-gray-500 mr-2">{song.duration}</span>}
+              {song.duration && <span className="text-xs tabular-nums text-gray-600 dark:text-gray-400">{song.duration}</span>}
               <Play className="w-4 h-4 text-purple-600 opacity-0 group-hover:opacity-100 transition-opacity" />
             </button>
             )
@@ -101,13 +101,13 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
       {/* Playlists */}
       {results.playlists.length > 0 && (
         <div className="mb-4">
-          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Playlists</h3>
+          <h3 className="px-2 mb-1 text-xs font-semibold text-gray-600 dark:text-gray-400">Playlists</h3>
           {results.playlists.map(playlist => (
-            <button key={playlist._id || playlist.id} onClick={() => { navigate(`/playlist/${playlist._id || playlist.id}`); onClose(); }} className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl flex items-center space-x-3 transition-colors">
-              <div className="w-8 h-8 rounded-md bg-gray-200 dark:bg-gray-600 flex items-center justify-center">
+            <button key={playlist._id || playlist.id} onClick={() => { navigate(`/playlist/${playlist._id || playlist.id}`); onClose(); }} className="pick-row">
+              <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-white/10 flex items-center justify-center flex-shrink-0">
                 <Menu className="w-4 h-4 text-gray-500" />
               </div>
-              <div className="font-medium text-gray-900 dark:text-white truncate">{playlist.name}</div>
+              <div className="min-w-0 font-semibold text-gray-900 dark:text-white truncate">{playlist.name}</div>
             </button>
           ))}
         </div>

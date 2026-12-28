@@ -100,12 +100,12 @@ export default function QueueList() {
             </button>
             <button
               onClick={() => dispatch({ type: "PLAY_AT", payload: queueIndex + 1 + index })}
-              className="flex items-center gap-3 flex-1 min-w-0 text-left rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="pick-row flex-1 min-w-0"
               aria-label={`Play ${song.title} by ${song.artist}`}
             >
-              <img src={smallImage(song.cover, 120) || PLACEHOLDER} alt="" loading="lazy" onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER }} className="w-10 h-10 rounded-md object-cover flex-shrink-0" />
+              <img src={smallImage(song.cover, 120) || PLACEHOLDER} alt="" loading="lazy" onError={(e) => { e.target.onerror = null; e.target.src = PLACEHOLDER }} className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
               <span className="min-w-0">
-                <span className="block text-sm font-medium truncate">{song.title}</span>
+                <span className="block text-sm font-semibold truncate">{song.title}</span>
                 <span className="block text-xs text-gray-600 dark:text-gray-400 truncate">{song.artist}</span>
               </span>
             </button>

@@ -1,7 +1,7 @@
-import { smallImage, onCoverError } from "../../utils/smallImage"
 import { useState, useEffect, useCallback } from "react"
 import { Link } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
+import { useMusic } from "../../context/MusicContext"
 import { Play, Music, Disc, Clock } from "lucide-react"
 import { fetchMyUploads } from "../../utils/apiUtils.js"
 import { fetchUserAlbums } from "../../utils/albumUtils.js"
@@ -9,6 +9,7 @@ import { countByStatus, formatListenTime } from "../../utils/artistStats"
 import SongCard from "../songCard/SongCard.jsx"
 import SongCardSkeleton from "../common/SongCardSkeleton.jsx"
 import UploadModal from "../uploads/UploadModal"
+import DataTable, { PlayCover, RowTitle } from "../common/DataTable"
 
 const LATEST = 10
 
@@ -28,6 +29,7 @@ const Stat = ({ title, value, note, icon, color }) => {
 
 export default function ArtistHomePage() {
   const { user } = useAuth()
+  const { playSong } = useMusic()
   const [songs, setSongs] = useState(null)
   const [albums, setAlbums] = useState(null)
   const [error, setError] = useState(null)
@@ -83,38 +85,17 @@ export default function ArtistHomePage() {
               Most Popular Songs
             </h2>
           </div>
-          <div className="panel overflow-hidden">
-            <div className="divide-y divide-gray-200 dark:divide-white/10">
-              {topSongs.map((song, index) => (
-                <div key={song.id || song._id} className="p-4 flex items-center">
-                  <div className="flex-shrink-0 text-gray-600 dark:text-gray-400 font-bold w-6 text-center mr-2">
-                    {index + 1}
-                  </div>
-                  <div className="h-12 w-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 dark:bg-gray-700 shadow-sm mr-4">
-                    <img src={smallImage(song.cover, 160)} alt={song.title} className="h-full w-full object-cover" onError={onCoverError} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                      {song.title}
-                    </p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 truncate">
-                      {song.album || song.artist}
-                    </p>
-                  </div>
-                  <div className="flex items-center space-x-3 sm:space-x-6 flex-shrink-0">
-                    <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
-                      <Play className="w-4 h-4 mr-1 text-purple-500" />
-                      {song.plays?.toLocaleString() || 0}
-                    </div>
-                    <div className="flex items-center text-sm text-gray-600 dark:text-gray-400 min-w-[4rem] justify-end">
-                      <Clock className="w-4 h-4 mr-1 text-orange-500" />
-                      {formatListenTime(song.totalListenSeconds || 0)}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <DataTable
+            label="Most popular songs"
+            rows={topSongs}
+            keyOf={(song) => song.id}
+            columns={[
+              { head: '#', width: 'w-14', cell: (song, index) => <span className="inline-block w-5 text-center">{index + 1}</span> },
+              { head: 'Song', main: true, cell: (song) => <RowTitle picture={<PlayCover song={song} onPlay={() => playSong(song)} />} title={song.title} note={song.album || song.artist} /> },
+              { head: 'Plays', right: true, width: 'w-28', cell: (song) => <span className="inline-flex items-center gap-1"><Play className="md:hidden w-4 h-4 text-purple-500" aria-label="Plays" />{song.plays.toLocaleString()}</span> },
+              { head: 'Listen time', right: true, width: 'w-32', cell: (song) => <span className="inline-flex items-center gap-1"><Clock className="md:hidden w-4 h-4 text-orange-500" aria-label="Listen time" />{formatListenTime(song.totalListenSeconds || 0)}</span> },
+            ]}
+          />
         </div>
       )}
 

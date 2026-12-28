@@ -5,6 +5,7 @@ import { Shield, ShieldAlert, Search } from 'lucide-react';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { useAuth } from '../../context/AuthContext';
 import ConfirmModal from '../common/ConfirmModal';
+import DataTable, { RowTitle } from '../common/DataTable';
 import { Empty, Failed, Loading, Pager } from './AdminParts';
 
 const isBanned = (user) => !!user.bannedUntil && new Date(user.bannedUntil) > new Date();
@@ -111,45 +112,51 @@ export default function AdminUsersList() {
         : !data ? <Loading />
         : data.users.length === 0 ? <Empty title="Nobody here">{asked.search ? 'Nobody matches your search.' : 'There is nobody in this group yet.'}</Empty>
         : (
-          <ul className="panel divide-y divide-gray-200 dark:divide-white/10">
-            {data.users.map((user) => (
-              <li key={user._id} className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 p-3 sm:px-4">
-                <Avatar user={user} />
-                <div className="flex-1 min-w-0">
-                  <p className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-                    <span className="truncate">{user.name || user.username}</span>
-                    {isSuspended(user) && <span className="badge bg-red-500/10 text-red-700 dark:text-red-400">{isBanned(user) ? 'Banned' : 'Deactivated'}</span>}
-                  </p>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 truncate">@{user.username} · {user.email}</p>
-                </div>
-                {/* On a phone these two get a row of their own */}
-                <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pl-[52px] sm:pl-0">
-                  {me?.role === 'admin' && user.role !== 'admin' ? (
-                    <select
-                      aria-label={`Role of ${user.username}`}
-                      value={user.role}
-                      onChange={(e) => setRoleChange({ user, role: e.target.value })}
-                      className="field !w-36 !py-2 capitalize dark:[&>option]:bg-[#1c1c1c]"
-                    >
-                      {ROLES.map((role) => <option key={role} value={role}>{role[0].toUpperCase() + role.slice(1)}</option>)}
-                    </select>
-                  ) : (
-                    <span className="badge bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 capitalize">{user.role}</span>
-                  )}
-                  {mayBan(user) ? (
-                    <button
-                      onClick={() => { setBanningUser(user); setBanDuration(isSuspended(user) ? '0' : '24'); }}
-                      title={isSuspended(user) ? 'Manage Ban' : 'Suspend User'}
-                      aria-label={`${isSuspended(user) ? 'Manage the ban of' : 'Suspend'} ${user.username}`}
-                      className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isSuspended(user) ? 'text-yellow-800 dark:text-yellow-400 bg-yellow-500/10 hover:bg-yellow-500/20' : 'text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10'}`}
-                    >
-                      {isSuspended(user) ? <ShieldAlert size={18} /> : <Shield size={18} />}
-                    </button>
-                  ) : <span className="w-10" />}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <DataTable
+            label="Users"
+            rows={data.users}
+            keyOf={(user) => user._id}
+            columns={[
+              {
+                head: 'User', main: true, width: 'w-[38%]',
+                cell: (user) => (
+                  <RowTitle
+                    picture={<Avatar user={user} />}
+                    title={user.name || user.username}
+                    note={<>@{user.username}<span className="md:hidden"> · {user.email}</span></>}
+                    badge={isSuspended(user) && <span className="badge bg-red-500/10 text-red-700 dark:text-red-400">{isBanned(user) ? 'Banned' : 'Deactivated'}</span>}
+                  />
+                ),
+              },
+              { head: 'Email', phone: 'hide', cell: (user) => <span className="block truncate" title={user.email}>{user.email}</span> },
+              {
+                head: 'Role', phone: 'below', width: 'w-44',
+                cell: (user) => (me?.role === 'admin' && user.role !== 'admin' ? (
+                  <select
+                    aria-label={`Role of ${user.username}`}
+                    value={user.role}
+                    onChange={(e) => setRoleChange({ user, role: e.target.value })}
+                    className="field !w-36 !px-3 !py-2 dark:[&>option]:bg-[#1c1c1c]"
+                  >
+                    {ROLES.map((role) => <option key={role} value={role}>{role[0].toUpperCase() + role.slice(1)}</option>)}
+                  </select>
+                ) : <span className="badge bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 capitalize">{user.role}</span>),
+              },
+              {
+                head: 'Ban', right: true, width: 'w-20',
+                cell: (user) => mayBan(user) && (
+                  <button
+                    onClick={() => { setBanningUser(user); setBanDuration(isSuspended(user) ? '0' : '24'); }}
+                    title={isSuspended(user) ? 'Manage Ban' : 'Suspend User'}
+                    aria-label={`${isSuspended(user) ? 'Manage the ban of' : 'Suspend'} ${user.username}`}
+                    className={`w-10 h-10 inline-flex items-center justify-center rounded-full transition-colors ${isSuspended(user) ? 'text-yellow-800 dark:text-yellow-400 bg-yellow-500/10 hover:bg-yellow-500/20' : 'text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10'}`}
+                  >
+                    {isSuspended(user) ? <ShieldAlert size={18} /> : <Shield size={18} />}
+                  </button>
+                ),
+              },
+            ]}
+          />
         )}
 
       {data && !failed && <Pager page={asked.page} pages={data.totalPages} onPage={(page) => setAsked({ ...asked, page })} />}
