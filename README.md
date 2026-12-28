@@ -27,6 +27,8 @@ Stream Flow is a sleek and highly dynamic music streaming platform featuring a m
 1. `npm install`
 2. `npm run dev`
 
+Before you push: `npm run lint`, `npm test` and `npm run build`. GitHub Actions runs the three on every push to `main` and on every pull request.
+
 ## File Structure
 - `/src/api/` - Every call to the backend, one file per subject
 - `/src/context/` - Global state (account, theme, music)
