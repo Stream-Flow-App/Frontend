@@ -69,11 +69,11 @@ export default function AudioPlayer({ isQueueOpen, onToggleQueue }) {
   const act = (type) => () => dispatch({ type })
 
   return (
-    <div className="glass-panel relative px-2 py-1.5 sm:px-4 lg:px-6 short:py-1 w-full rounded-2xl sm:rounded-3xl flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
+    <div className="glass-panel relative px-2 py-1.5 bar-sm:px-4 bar-lg:px-6 short:py-1 w-full rounded-2xl sm:rounded-3xl flex flex-col bar-sm:grid bar-sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] bar-lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] bar-sm:items-center bar-sm:gap-4">
       <NowPlaying song={currentSong} onOpenQueue={onToggleQueue} />
 
       <div className="flex flex-col min-w-0">
-        <div className="flex items-center justify-center gap-2 sm:gap-1 lg:gap-3">
+        <div className="flex items-center justify-center gap-2 bar-sm:gap-1 bar-lg:gap-3">
           <IconButton size="lg" label="Shuffle" icon={Shuffle} active={isShuffled} aria-pressed={isShuffled} onClick={act('TOGGLE_SHUFFLE')} />
           <IconButton size="lg" label="Previous song" icon={SkipBack} onClick={act('PLAY_PREVIOUS')} disabled={!hasPreviousSong(state)} />
           <IconButton size="lg" kind="primary" label={isPlaying ? 'Pause' : 'Play'} icon={isPlaying ? Pause : Play} onClick={act('TOGGLE_PLAY')} />
@@ -83,7 +83,7 @@ export default function AudioPlayer({ isQueueOpen, onToggleQueue }) {
         <SeekBar currentTime={state.currentTime} duration={state.duration} onSeek={seek} />
       </div>
 
-      <div className="hidden sm:flex items-center gap-1 lg:gap-2 justify-end">
+      <div className="hidden bar-sm:flex items-center gap-1 bar-lg:gap-2 justify-end">
         <IconButton size="lg" label="Queue" icon={ListMusic} active={isQueueOpen} aria-expanded={isQueueOpen} onClick={onToggleQueue} />
         <Volume value={state.volume} onChange={(payload) => dispatch({ type: 'SET_VOLUME', payload })} />
       </div>

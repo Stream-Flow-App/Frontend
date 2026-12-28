@@ -105,6 +105,11 @@
 }
 
 @layer components {
+    /* The bar-sm, bar-md and bar-lg classes measure this box */
+    .player-room {
+        container: player / inline-size;
+    }
+
     /* The bar of the player and the messages in the corner */
     .glass-panel {
         @apply bg-white/90 dark:bg-[#1c1c1c]/90 border border-gray-200 dark:border-white/10 backdrop-blur-xl shadow-lg;

@@ -1,3 +1,8 @@
+import plugin from 'tailwindcss/plugin'
+
+/** The player is as wide as the room between the side panels, so it asks how wide it is itself, not the window. */
+const BAR = { 'bar-sm': '600px', 'bar-md': '720px', 'bar-lg': '1000px' }
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
@@ -45,5 +50,7 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addVariant }) => Object.entries(BAR).forEach(([name, width]) => addVariant(name, `@container player (min-width: ${width})`))),
+  ],
 }

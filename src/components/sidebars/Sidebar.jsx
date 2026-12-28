@@ -52,7 +52,7 @@ export default function Sidebar({ isOpen, onClose }) {
       <aside
         aria-label="Your library"
         style={{ '--width': `${width}px` }}
-        className={`fixed lg:relative inset-y-0 left-0 z-[60] lg:z-0 w-80 sm:w-72 lg:w-[var(--width)] flex-shrink-0 flex flex-col px-3 py-3 sm:py-4 bg-gray-50 dark:bg-gray-900 border-r border-gray-200 dark:border-white/10 shadow-2xl lg:shadow-none transition-[transform,visibility] duration-200 lg:transition-none ${isOpen ? '' : '-translate-x-full invisible lg:translate-x-0 lg:visible'} ${state.currentSong ? 'pb-36 sm:pb-28 lg:pb-28' : ''}`}
+        className={`fixed lg:relative inset-y-0 left-0 z-[60] lg:z-0 w-80 sm:w-72 lg:w-[var(--width)] flex-shrink-0 flex flex-col px-3 py-3 sm:py-4 bg-gray-50 dark:bg-gray-900 border-r border-gray-200 dark:border-white/10 shadow-2xl lg:shadow-none transition-[transform,visibility] duration-200 lg:transition-none ${isOpen ? '' : '-translate-x-full invisible lg:translate-x-0 lg:visible'} ${state.currentSong ? 'pb-36 sm:pb-28 lg:pb-4' : ''}`}
       >
         <div onMouseDown={startResizing} className="group hidden lg:flex absolute inset-y-0 right-0 w-2 cursor-col-resize z-10 justify-center">
           <span className={`w-px h-full bg-black/30 dark:bg-white/40 transition-opacity ${isResizing ? '' : 'opacity-0 group-hover:opacity-100'}`} />

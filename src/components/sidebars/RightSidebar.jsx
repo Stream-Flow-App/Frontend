@@ -19,8 +19,8 @@ export default function RightSidebar({ song, isOpen, onClose }) {
           <IconButton size="lg" label="Close now playing" icon={X} onClick={onClose} className="inline-flex lg:hidden" />
         </div>
 
-        {/* The room at the end is for the player, which floats above it */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 lg:px-6 pb-44 lg:pb-28 space-y-5">
+        {/* The room at the end is for the player, which floats above it on small screens */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 lg:px-6 pb-44 lg:pb-6 space-y-5">
           <Cover of={song} width={800} alt={`${song.title} cover`} className="w-full max-w-[12rem] lg:max-w-none mx-auto aspect-square rounded-2xl shadow-lg" />
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">

@@ -32,12 +32,24 @@ export default function Layout() {
           <Sidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
         </ErrorBoundary>
 
-        <main className={`flex-1 min-w-0 overflow-y-auto flex flex-col ${currentSong ? 'pb-40 sm:pb-28 short:pb-20' : ''}`}>
-          <div className="p-3 sm:p-4 lg:p-6 min-h-full shrink-0">
-            <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
-          </div>
-          <Footer />
-        </main>
+        <div className="relative flex-1 min-w-0 flex">
+          <main className={`flex-1 min-w-0 overflow-y-auto flex flex-col ${currentSong ? `pb-40 sm:pb-28 short:pb-20 ${isQueueOpen ? 'lg:pb-40 2xl:pb-28' : ''}` : ''}`}>
+            <div className="p-3 sm:p-4 lg:p-6 min-h-full shrink-0">
+              <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
+            </div>
+            <Footer />
+          </main>
+
+          {/* Under the page only, never over the panels beside it */}
+          {currentSong && (
+            <div className="player-room absolute inset-x-2 bottom-2 sm:inset-x-4 sm:bottom-4 lg:inset-x-6 short:bottom-1 z-[55]">
+              <ErrorBoundary message="There was an issue with the audio player">
+                {other && <OtherDevicePrompt song={other} onContinue={continueHere} onKeep={keepThis} />}
+                <AudioPlayer isQueueOpen={isQueueOpen} onToggleQueue={() => setIsQueueOpen(!isQueueOpen)} />
+              </ErrorBoundary>
+            </div>
+          )}
+        </div>
 
         {currentSong && (
           <ErrorBoundary message="There was an issue with the queue">
@@ -45,15 +57,6 @@ export default function Layout() {
           </ErrorBoundary>
         )}
       </div>
-
-      {currentSong && (
-        <div className="fixed inset-x-2 bottom-2 sm:inset-x-4 sm:bottom-4 short:bottom-1 z-50">
-          <ErrorBoundary message="There was an issue with the audio player">
-            {other && <OtherDevicePrompt song={other} onContinue={continueHere} onKeep={keepThis} />}
-            <AudioPlayer isQueueOpen={isQueueOpen} onToggleQueue={() => setIsQueueOpen(!isQueueOpen)} />
-          </ErrorBoundary>
-        </div>
-      )}
 
       {songToAdd && <PlaylistSelectionModal song={songToAdd} />}
       <SignInDialog />
