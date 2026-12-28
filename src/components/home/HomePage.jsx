@@ -1,383 +1,95 @@
-import { smallImage } from "../../utils/smallImage"
-import { useEffect, useState, useRef, useCallback } from "react"
-import { useDebounce } from "../../hooks/useDebounce"
-import { useDragScroll } from "../../hooks/useDragScroll"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { PuffLoader } from 'react-spinners'
-import SongCard from "../songCard/SongCard.jsx"
-import PlaylistCard from "../playlist/PlaylistCard.jsx"
-import SongCardSkeleton from "../common/SongCardSkeleton.jsx"
-import { ToastContainer, useToast } from "../common/Toast"
-import {
-  fetchSongsWithRetry,
-  getUniqueGenres,
-  getUniqueArtists,
-  fetchPublicPlaylistsAPI,
-  fetchPublicAlbumsAPI
-} from "../../utils/apiUtils.js"
-import HeroSection from "./HeroSection.jsx"
-import AuthenticationModals from "../authentication/AuthenticationModals.jsx"
-import { Button, Chip, IconButton } from "../common/Button"
+import { useMemo, useRef, useState } from 'react'
+import { SearchX } from 'lucide-react'
+import { fetchPublicAlbums } from '../../api/albums'
+import { fetchPublicPlaylists } from '../../api/playlists'
+import { useLoad } from '../../hooks/useLoad'
+import { useSongFeed } from '../../hooks/useSongFeed'
+import { useWhenSeen } from '../../hooks/useWhenSeen'
+import { artistsOf, genresOf } from '../../utils/browse'
+import { idOf } from '../../utils/idOf'
+import { capitalize } from '../../utils/text'
+import { Banner } from '../common/Banner'
+import { Button } from '../common/Button'
+import { Spinner, TilesLoader } from '../common/Loading'
+import ScrollRow from '../common/ScrollRow'
+import { EmptyState, ErrorState } from '../common/States'
+import { Note, SectionTitle } from '../common/Text'
+import ListCard from '../playlist/ListCard'
+import SongGrid from '../songCard/SongGrid'
+import { ChipFilter, PictureFilter } from './Filters'
 
+const CATEGORIES = ['all', 'song', 'podcast', 'audiobook']
+const FIRST_ALBUMS = 5
 
-
-// A row that scrolls sideways. The arrows only show when there is something to scroll to.
-const ScrollRow = ({ step = 300, className = '', children }) => {
-  const { ref: scrollRef } = useDragScroll()
-  const [ends, setEnds] = useState({ left: false, right: false })
-
-  const look = useCallback(() => {
-    const el = scrollRef.current
-    if (el) setEnds({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
-  }, [scrollRef])
-
-  useEffect(() => {
-    look()
-    window.addEventListener('resize', look)
-    return () => window.removeEventListener('resize', look)
-  }, [look, children])
-
+function FeaturedAlbums() {
+  const { data: albums } = useLoad(fetchPublicAlbums)
+  const [showsAll, setShowsAll] = useState(false)
+  if (!albums?.length) return null
   return (
-    <div className="relative flex items-center w-full">
-      {ends.left && (
-        <IconButton kind="floating" label="Scroll left" icon={ChevronLeft} onClick={() => scrollRef.current?.scrollBy({ left: -step, behavior: 'smooth' })} className="hidden sm:inline-flex absolute z-10 left-1" />
-      )}
-      <div ref={scrollRef} onScroll={look} className={`flex overflow-x-auto scrollbar-hide -mx-1 px-1 py-1 w-full cursor-grab active:cursor-grabbing ${className}`}>
-        {children}
-      </div>
-      {ends.right && (
-        <IconButton kind="floating" label="Scroll right" icon={ChevronRight} onClick={() => scrollRef.current?.scrollBy({ left: step, behavior: 'smooth' })} className="hidden sm:inline-flex absolute z-10 right-1" />
-      )}
+    <section>
+      <SectionTitle action={albums.length > FIRST_ALBUMS && <Button kind="text" size="sm" onClick={() => setShowsAll(!showsAll)}>{showsAll ? 'Show Less' : 'See All'}</Button>}>Featured Albums</SectionTitle>
+      <div className="tiles">{albums.slice(0, showsAll ? undefined : FIRST_ALBUMS).map((album) => <ListCard key={idOf(album)} list={album} kind="album" />)}</div>
+    </section>
+  )
+}
+
+function FeaturedPlaylists() {
+  const { data: playlists } = useLoad(fetchPublicPlaylists)
+  if (!playlists?.length) return null
+  return (
+    <section>
+      <SectionTitle>Featured Playlists</SectionTitle>
+      <ScrollRow className="gap-4 lg:gap-5">
+        {playlists.map((playlist) => <div key={idOf(playlist)} className="w-44 sm:w-48 flex-shrink-0"><ListCard list={playlist} kind="playlist" /></div>)}
+      </ScrollRow>
+    </section>
+  )
+}
+
+/** The end of the list. Coming near it loads the next songs. */
+function FeedEnd({ feed }) {
+  const ref = useWhenSeen(feed.loadMore)
+  return (
+    <div ref={ref} className="min-h-[5rem] flex items-center justify-center">
+      {feed.isLoadingMore && <Spinner size="lg" />}
+      {feed.hasFailed && <Button kind="secondary" onClick={feed.retry}>Load more songs</Button>}
+      {!feed.hasMore && <Note>You&apos;ve reached the end!</Note>}
     </div>
   )
 }
 
-const ScrollableTabs = ({ items, selected, onSelect }) => (
-  <ScrollRow step={200} className="gap-2">
-    {items.map(item => (
-      <Chip key={item} active={selected === item} onClick={() => onSelect(item)}>
-        {item === 'all' ? 'All' : item.charAt(0).toUpperCase() + item.slice(1)}
-      </Chip>
-    ))}
-  </ScrollRow>
-)
-
-const ImageCardsScroll = ({ items, selected, onSelect, type }) => (
-  <ScrollRow className="gap-4">
-    {items.map(item => {
-      const isSelected = selected === item.name;
-      const isCircle = type === 'artist';
-      return (
-        <button
-          key={item.name}
-          onClick={() => onSelect(item.name)}
-          className={`relative flex-shrink-0 group overflow-hidden ${
-            isCircle ? 'w-24 h-24 sm:w-28 sm:h-28 rounded-full' : 'w-32 h-20 sm:w-44 sm:h-24 rounded-2xl'
-          } ${isSelected ? 'ring-2 ring-purple-600 ring-offset-2 ring-offset-gray-50 dark:ring-offset-gray-900' : ''}`}
-        >
-          <img src={smallImage(item.image, 480)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-          <div className={`absolute inset-0 transition-colors duration-300 ${isSelected ? 'bg-black/30' : 'bg-black/50 group-hover:bg-black/30'}`}></div>
-          <div className="absolute inset-0 flex items-center justify-center p-2">
-            <span className={`text-white font-bold text-center drop-shadow-lg ${isCircle ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'}`}>
-              {item.name === 'all' ? 'All' : item.name}
-            </span>
-          </div>
-        </button>
-      )
-    })}
-  </ScrollRow>
-)
-
 export default function HomePage() {
-  const [songs, setSongs] = useState([])
-  const [publicPlaylists, setPublicPlaylists] = useState([])
-  const [publicAlbums, setPublicAlbums] = useState([])
-  const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(true)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  
-  const [selectedGenre, setSelectedGenre] = useState('all')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [availableGenres, setAvailableGenres] = useState([{name: 'all', image: ''}])
-  
-  const [selectedArtist, setSelectedArtist] = useState('all')
-  const [availableArtists, setAvailableArtists] = useState([{name: 'all', image: ''}])
-  
-  // Authentication modal state
-  const [showAuthModal, setShowAuthModal] = useState(false)
-  const [authMode, setAuthMode] = useState("signin")
+  const [filters, setFilters] = useState({ category: 'all', genre: 'all', artist: 'all' })
+  const feed = useSongFeed(filters)
+  const genres = useMemo(() => genresOf(feed.songs), [feed.songs])
+  const artists = useMemo(() => artistsOf(feed.songs), [feed.songs])
+  const music = useRef(null)
+  const choose = (name) => (value) => setFilters({ ...filters, [name]: value })
 
-  const {
-    toasts,
-    removeToast,
-    showErrorToast,
-    showWelcomeToast,
-    showRegistrationToast,
-    showAuthToast
-  } = useToast(4)
-
-  const CATEGORIES = ['all', 'song', 'podcast', 'audiobook']
-
-  const handleAuthRequired = (mode = 'signin') => {
-    setAuthMode(mode)
-    setShowAuthModal(true)
-  }
-
-  const handleAuthSuccess = (userData, isRegistration = false) => {
-    if (isRegistration) showRegistrationToast(userData?.username || userData?.name || 'User')
-    else showWelcomeToast(userData?.username || userData?.name || 'User')
-  }
-
-  const initialLoad = useCallback(async (category, genre, artist) => {
-    try {
-      setLoading(true);
-      setError(null);
-      setPage(1);
-      
-      const results = await fetchSongsWithRetry(3, 1000, { page: 1, limit: 50, genre, category, artist });
-      setSongs(results.songs || []);
-      setHasMore(1 < results.totalPages);
-      
-      // Update available filters dynamically
-      const newGenres = getUniqueGenres(results.songs || []);
-      setAvailableGenres(newGenres);
-      
-      const newArtists = getUniqueArtists(results.songs || []);
-      setAvailableArtists(newArtists);
-      
-      const pPlaylists = await fetchPublicPlaylistsAPI();
-      setPublicPlaylists(pPlaylists);
-      
-      const pAlbums = await fetchPublicAlbumsAPI();
-      setPublicAlbums(pAlbums);
-      
-    } catch (err) {
-      console.error(err);
-      setError('Failed to load songs');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const loadMore = useCallback(async () => {
-    if (loadingRef.current || !hasMoreRef.current) return;
-
-    try {
-      setLoading(true);
-      const nextPage = page + 1;
-      setPage(nextPage);
-
-      const results = await fetchSongsWithRetry(3, 1000, { page: nextPage, limit: 50, genre: selectedGenre, category: selectedCategory, artist: selectedArtist });
-      setSongs(prev => {
-        const newSongs = results.songs.filter(s => !prev.some(p => (p.id || p._id) === (s.id || s._id)));
-        return [...prev, ...newSongs];
-      });
-      setHasMore(nextPage < results.totalPages);
-      
-      // Dynamically append new genres and artists
-      const newGenres = getUniqueGenres(results.songs);
-      setAvailableGenres(prev => {
-        const unique = new Map(prev.map(item => [item.name, item]));
-        newGenres.forEach(item => unique.set(item.name, item));
-        return Array.from(unique.values());
-      });
-      
-      const newArtists = getUniqueArtists(results.songs);
-      setAvailableArtists(prev => {
-        const unique = new Map(prev.map(item => [item.name, item]));
-        newArtists.forEach(item => unique.set(item.name, item));
-        return Array.from(unique.values());
-      });
-    } catch (err) {
-      console.error(err);
-      showErrorToast('Failed to load more');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, selectedGenre, selectedCategory, selectedArtist, showErrorToast]);
-
-  // Use refs to prevent recreating IntersectionObserver unnecessarily
-  const loadingRef = useRef(loading);
-  const hasMoreRef = useRef(hasMore);
-
-  useEffect(() => {
-    loadingRef.current = loading;
-  }, [loading]);
-
-  useEffect(() => {
-    hasMoreRef.current = hasMore;
-  }, [hasMore]);
-
-  const observer = useRef()
-  const lastElementRef = useCallback(node => {
-    if (observer.current) observer.current.disconnect()
-    observer.current = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && hasMoreRef.current && !loadingRef.current) {
-        loadMore()
-      }
-    })
-    if (node) observer.current.observe(node)
-  }, [loadMore])
-
-  useEffect(() => {
-    initialLoad(selectedCategory, selectedGenre, selectedArtist)
-  }, [selectedGenre, selectedCategory, selectedArtist, initialLoad]);
-
-  const handleRetry = () => {
-    initialLoad(selectedCategory, selectedGenre, selectedArtist);
-  }
-
-  const handleStartListening = () => {
-    const contentElement = document.getElementById('music-content')
-    if (contentElement) contentElement.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  // Loading state (initial)
-  if (loading && page === 1) {
-    return (
-      <>
-        <div className="space-y-4 sm:space-y-6 md:space-y-8">
-          <HeroSection onStartListening={handleStartListening} />
-          <div className="py-4">
-            <div className="flex justify-between mb-6">
-              <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-48 animate-pulse"></div>
-            </div>
-            <div className="tiles">
-              {Array.from({ length: 10 }).map((_, i) => <SongCardSkeleton key={i} />)}
-            </div>
-          </div>
-        </div>
-      </>
-    )
-  }
-
-  // Error state
-  if (error && songs.length === 0) {
-    return (
-      <>
-        <div className="space-y-4 sm:space-y-6 md:space-y-8">
-          <HeroSection />
-          <div className="flex flex-col items-center justify-center py-16 px-4">
-                        <h2 className="text-2xl font-bold mb-2">Oops! Something went wrong</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">{error}</p>
-            <div className="flex gap-4">
-              <Button onClick={handleRetry}>Try Again</Button>
-            </div>
-          </div>
-        </div>
-      </>
-    )
+  const discover = () => {
+    if (feed.isStarting) return <TilesLoader count={10} />
+    if (feed.songs.length > 0) return <><SongGrid songs={feed.songs} /><FeedEnd feed={feed} /></>
+    if (feed.hasFailed) return <ErrorState onRetry={feed.restart}>The songs could not be loaded.</ErrorState>
+    return <EmptyState icon={SearchX} title="Nothing found">No items match the selected filters.</EmptyState>
   }
 
   return (
-    <>
-      <div className="space-y-4 sm:space-y-6 md:space-y-8">
-        <HeroSection onStartListening={handleStartListening} />
+    <div className="space-y-8">
+      <Banner big title="Welcome to StreamFlow" note="Discover, upload, and stream your favorite music with our hyper-modern platform.">
+        <Button size="lg" onClick={() => music.current.scrollIntoView({ behavior: 'smooth' })} className="mt-6">Start Listening</Button>
+      </Banner>
 
-        <div id="music-content" className="space-y-8">
-          <div>
-            <h2 className="text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Categories</h2>
-            <ScrollableTabs 
-              items={CATEGORIES} 
-              selected={selectedCategory} 
-              onSelect={setSelectedCategory} 
-            />
-          </div>
-
-          {availableGenres.length > 1 && (
-            <div>
-              <h2 className="text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Genres</h2>
-              <ImageCardsScroll 
-                items={availableGenres} 
-                selected={selectedGenre} 
-                onSelect={setSelectedGenre}
-                type="genre"
-              />
-            </div>
-          )}
-
-          {availableArtists.length > 1 && (
-            <div>
-              <h2 className="text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">Artists</h2>
-              <ImageCardsScroll 
-                items={availableArtists} 
-                selected={selectedArtist} 
-                onSelect={setSelectedArtist}
-                type="artist"
-              />
-            </div>
-          )}
-
-          {/* Public Albums Section */}
-          {publicAlbums && publicAlbums.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl sm:text-2xl font-bold">Featured Albums</h2>
-                <Button kind="text" size="sm" to="/browse?tab=albums" className="-my-1.5">See All</Button>
-              </div>
-              <div className="tiles">
-                {publicAlbums.slice(0, 5).map(album => (
-                  <PlaylistCard key={album._id || album.id} playlist={album} isAlbum={true} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Public Playlists Section */}
-          {publicPlaylists.length > 0 && (
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold mb-4">Featured Playlists</h2>
-              <ScrollRow className="gap-4 lg:gap-5">
-                  {publicPlaylists.map(playlist => (
-                    <div key={playlist._id} className="w-44 sm:w-48 flex-shrink-0">
-                      <PlaylistCard playlist={playlist} />
-                    </div>
-                  ))}
-              </ScrollRow>
-            </div>
-          )}
-
-          {/* Feed Section */}
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold mb-4">Discover {selectedCategory !== 'all' ? selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1) + 's' : 'Audios'}</h2>
-            {songs.length > 0 ? (
-              <div className="tiles">
-                {songs.map((song, index) => (
-                  <SongCard
-                    key={song.id || song._id}
-                    song={song}
-                    playlist={songs}
-                    index={index}
-                    onAuthRequired={handleAuthRequired}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="py-12 text-center text-gray-500">
-                No items found for the selected filters.
-              </div>
-            )}
-          </div>
-
-          {/* Infinite Scroll Loader */}
-          <div ref={lastElementRef} className="py-8 flex justify-center h-20">
-            {loading && page > 1 && <PuffLoader color="#9333ea" size={40} />}
-            {!hasMore && songs.length > 0 && (
-              <p className="text-sm text-gray-500 font-medium text-center w-full">You've reached the end!</p>
-            )}
-          </div>
-        </div>
+      <div ref={music} className="space-y-8">
+        <ChipFilter name="Categories" items={CATEGORIES} value={filters.category} onChange={choose('category')} />
+        <PictureFilter name="Genres" shape="wide" items={genres} value={filters.genre} onChange={choose('genre')} />
+        <PictureFilter name="Artists" shape="round" items={artists} value={filters.artist} onChange={choose('artist')} />
+        <FeaturedAlbums />
+        <FeaturedPlaylists />
+        <section>
+          <SectionTitle>Discover {filters.category === 'all' ? 'Audios' : `${capitalize(filters.category)}s`}</SectionTitle>
+          {discover()}
+        </section>
       </div>
-
-      <AuthenticationModals
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        initialMode={authMode}
-        onAuthSuccess={handleAuthSuccess}
-        showAuthToast={showAuthToast}
-      />
-      <ToastContainer toasts={toasts} onRemoveToast={removeToast} />
-    </>
+    </div>
   )
 }

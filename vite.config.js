@@ -9,7 +9,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'ui-vendor': ['lucide-react', 'react-spinners'],
+          'ui-vendor': ['lucide-react'],
           'form-vendor': ['formik', 'yup'],
           'utils-vendor': ['axios']
         }

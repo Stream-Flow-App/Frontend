@@ -1,49 +1,24 @@
-import { Heart } from "lucide-react"
-import SongCard from "../songCard/SongCard.jsx"
-import { useMusic } from "../../context/MusicContext"
+import { Heart } from 'lucide-react'
+import { useMusic } from '../../context/useMusic'
+import { count } from '../../utils/text'
+import { Button } from '../common/Button'
+import { EmptyState } from '../common/States'
+import { Note, PageTitle } from '../common/Text'
+import SongGrid from '../songCard/SongGrid'
 
 export default function FavoritesPage() {
-  const { state } = useMusic()
-
+  const { state: { favorites } } = useMusic()
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">
-            Liked Songs
-          </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            {state.favorites.length} {state.favorites.length === 1 ? 'song' : 'songs'} in your favorites
-          </p>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="mt-6">
-        {state.favorites.length > 0 ? (
-          <div className="tiles">
-            {state.favorites.map((song, index) => (
-              <SongCard
-                key={song._id}
-                song={song}
-                index={index}
-                contextAudios={state.favorites}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-12 sm:py-20 text-center px-4 bg-white/50 dark:bg-gray-800/50 rounded-2xl border border-gray-100 dark:border-gray-700/50">
-            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center mb-4 sm:mb-6">
-              <Heart className="w-8 h-8 sm:w-12 sm:h-12 text-red-500 dark:text-red-400" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-semibold mb-2">No liked songs yet</h3>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-sm">
-              Songs you like will appear here. Start exploring and click the heart icon on songs you love.
-            </p>
-          </div>
-        )}
-      </div>
+    <div className="space-y-6">
+      <header>
+        <PageTitle>Liked Songs</PageTitle>
+        <Note className="mt-1">{count(favorites.length, 'song')} in your favorites</Note>
+      </header>
+      {favorites.length > 0 ? <SongGrid songs={favorites} /> : (
+        <EmptyState icon={Heart} tone="red" title="No liked songs yet" action={<Button to="/browse">Browse songs</Button>}>
+          Songs you like will appear here. Click the heart icon on songs you love.
+        </EmptyState>
+      )}
     </div>
   )
 }

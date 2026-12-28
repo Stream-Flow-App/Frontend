@@ -1,136 +1,92 @@
-import { useState, useEffect, useCallback } from "react"
-import { useAuth } from "../../context/AuthContext"
-import { useMusic } from "../../context/MusicContext"
-import { Play, Music, Disc, Clock } from "lucide-react"
-import { fetchMyUploads } from "../../utils/apiUtils.js"
-import { fetchUserAlbums } from "../../utils/albumUtils.js"
-import { countByStatus, formatListenTime } from "../../utils/artistStats"
-import SongCard from "../songCard/SongCard.jsx"
-import SongCardSkeleton from "../common/SongCardSkeleton.jsx"
-import UploadModal from "../uploads/UploadModal"
-import DataTable, { PlayCover, RowTitle } from "../common/DataTable"
-import { Button } from "../common/Button"
+import { useState } from 'react'
+import { Clock, Disc3, Music, Play } from 'lucide-react'
+import { fetchMyAlbums } from '../../api/albums'
+import { fetchMyUploads } from '../../api/songs'
+import { useAuth } from '../../context/useAuth'
+import { useLoad } from '../../hooks/useLoad'
+import { usePlaySong } from '../../hooks/usePlaySong'
+import { useWindowEvent } from '../../hooks/useWindowEvent'
+import { countByStatus, formatListenTime } from '../../utils/artistStats'
+import { LIBRARY_CHANGED } from '../../utils/events'
+import { idOf } from '../../utils/idOf'
+import { Banner } from '../common/Banner'
+import { Button } from '../common/Button'
+import { StatCard } from '../common/Card'
+import DataTable, { PlayCover, RowTitle } from '../common/DataTable'
+import { TilesLoader } from '../common/Loading'
+import { EmptyState, ErrorState } from '../common/States'
+import { SectionTitle } from '../common/Text'
+import SongGrid from '../songCard/SongGrid'
+import SongModal from '../uploads/SongModal'
 
 const LATEST = 10
+const TOP = 5
 
-const Stat = ({ title, value, note, icon, color }) => {
+const mostPlayed = (songs) => songs.filter((song) => song.status === 'approved' && song.plays > 0).sort((a, b) => b.plays - a.plays).slice(0, TOP)
+
+/** A number that says what it is on a phone, where the table has no titles. */
+const Amount = ({ icon, label, children }) => {
   const Icon = icon
+  return <span className="inline-flex items-center gap-1 tabular-nums"><Icon className="md:hidden w-4 h-4 text-purple-500" aria-label={label} />{children}</span>
+}
+
+function PopularSongs({ songs }) {
+  const playSong = usePlaySong()
+  if (songs.length === 0) return null
   return (
-  <div className="panel p-4 sm:p-6">
-    <div className="flex items-center justify-between gap-2 mb-4">
-      <h3 className="font-sans text-sm text-gray-600 dark:text-gray-400 font-medium">{title}</h3>
-      <div className={`p-2 rounded-lg ${color}`}><Icon className="w-5 h-5" /></div>
-    </div>
-    <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{value}</p>
-    {note && <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">{note}</p>}
-  </div>
+    <section>
+      <SectionTitle>Most Popular Songs</SectionTitle>
+      <DataTable
+        label="Most popular songs"
+        rows={songs}
+        keyOf={idOf}
+        columns={[
+          { head: '#', width: 'w-14', cell: (song, index) => <span className="inline-block w-5 text-center">{index + 1}</span> },
+          { head: 'Song', main: true, cell: (song) => <RowTitle picture={<PlayCover song={song} onPlay={() => playSong(song, songs)} />} title={song.title} note={song.album || song.artist} /> },
+          { head: 'Plays', right: true, width: 'w-28', cell: (song) => <Amount icon={Play} label="Plays">{song.plays.toLocaleString()}</Amount> },
+          { head: 'Listen time', right: true, width: 'w-32', cell: (song) => <Amount icon={Clock} label="Listen time">{formatListenTime(song.totalListenSeconds)}</Amount> },
+        ]}
+      />
+    </section>
   )
 }
 
 export default function ArtistHomePage() {
   const { user } = useAuth()
-  const { playSong } = useMusic()
-  const [songs, setSongs] = useState(null)
-  const [albums, setAlbums] = useState(null)
-  const [error, setError] = useState(null)
-  const [editingSong, setEditingSong] = useState(null)
+  const { data: songs, error, reload } = useLoad(fetchMyUploads, 'Failed to load your uploads')
+  const { data: albums, reload: reloadAlbums } = useLoad(fetchMyAlbums) // without them the rest of the page still works
+  const [editing, setEditing] = useState(null)
+  useWindowEvent(LIBRARY_CHANGED, () => {
+    reload()
+    reloadAlbums()
+  })
 
-  const load = useCallback(async () => {
-    setError(null)
-    // Without the albums the rest of the page still works
-    fetchUserAlbums().then((d) => setAlbums(d.albums || []), () => setAlbums(null))
-    try {
-      setSongs((await fetchMyUploads()).songs.map((song) => ({ ...song, isUploaded: true })))
-    } catch {
-      setError('Failed to load your uploads')
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-    window.addEventListener('songUploaded', load)
-    return () => window.removeEventListener('songUploaded', load)
-  }, [load])
-
-  const sum = (field) => songs.reduce((total, song) => total + (song[field] || 0), 0)
   // Nothing is known yet, or it could not be loaded: that is not the same as zero
   const show = (list, value) => (list ? value() : '–')
-  const topSongs = (songs || []).filter((s) => s.status === 'approved' && s.plays > 0).sort((a, b) => b.plays - a.plays).slice(0, 5)
+  const sum = (field) => songs.reduce((total, song) => total + song[field], 0)
+
+  const latest = () => {
+    if (error && !songs) return <ErrorState onRetry={reload}>{error}</ErrorState>
+    if (!songs) return <TilesLoader count={5} />
+    if (songs.length === 0) return <EmptyState icon={Music} title="No Uploads Yet">Use &quot;Upload Song&quot; in the menu to share your first track.</EmptyState>
+    return <SongGrid songs={songs.slice(0, LATEST)} playlist={songs} onEdit={setEditing} />
+  }
 
   return (
-    <div className="space-y-6 md:space-y-8 animate-fade-in">
-      {/* Welcome Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 p-6 sm:p-10 text-white">
-        <h1 className="text-3xl sm:text-4xl font-bold mb-3">
-          Welcome back, {user?.name || user?.username || 'Artist'}!
-        </h1>
-        <p className="text-purple-100 max-w-2xl text-base sm:text-lg">
-          See how your songs are doing and manage your uploads.
-        </p>
-      </div>
-
-      {/* Stats Overview */}
+    <div className="space-y-8">
+      <Banner title={`Welcome back, ${user.name || user.username}!`} note="See how your songs are doing and manage your uploads." />
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5">
-        <Stat title="Total Plays" value={show(songs, () => sum('plays').toLocaleString())} icon={Play} color="bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400" />
-        <Stat title="Listen Time" value={show(songs, () => formatListenTime(sum('totalListenSeconds')))} icon={Clock} color="bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400" />
-        <Stat title="Songs" value={show(songs, () => songs.length)} note={songs && countByStatus(songs)} icon={Music} color="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400" />
-        <Stat title="Albums" value={show(albums, () => albums.length)} note={albums && countByStatus(albums)} icon={Disc} color="bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400" />
+        <StatCard icon={Play} label="Total Plays" value={show(songs, () => sum('plays').toLocaleString())} />
+        <StatCard icon={Clock} tone="yellow" label="Listen Time" value={show(songs, () => formatListenTime(sum('totalListenSeconds')))} />
+        <StatCard icon={Music} tone="blue" label="Songs" value={show(songs, () => songs.length)} note={songs && countByStatus(songs)} />
+        <StatCard icon={Disc3} tone="green" label="Albums" value={show(albums, () => albums.length)} note={albums && countByStatus(albums)} />
       </div>
-
-      {/* Most Popular Songs Section */}
-      {topSongs.length > 0 && (
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-              Most Popular Songs
-            </h2>
-          </div>
-          <DataTable
-            label="Most popular songs"
-            rows={topSongs}
-            keyOf={(song) => song.id}
-            columns={[
-              { head: '#', width: 'w-14', cell: (song, index) => <span className="inline-block w-5 text-center">{index + 1}</span> },
-              { head: 'Song', main: true, cell: (song) => <RowTitle picture={<PlayCover song={song} onPlay={() => playSong(song)} />} title={song.title} note={song.album || song.artist} /> },
-              { head: 'Plays', right: true, width: 'w-28', cell: (song) => <span className="inline-flex items-center gap-1"><Play className="md:hidden w-4 h-4 text-purple-500" aria-label="Plays" />{song.plays.toLocaleString()}</span> },
-              { head: 'Listen time', right: true, width: 'w-32', cell: (song) => <span className="inline-flex items-center gap-1"><Clock className="md:hidden w-4 h-4 text-orange-500" aria-label="Listen time" />{formatListenTime(song.totalListenSeconds || 0)}</span> },
-            ]}
-          />
-        </div>
-      )}
-
-      {/* Latest Uploads */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Latest Uploads</h2>
-          {songs?.length > 0 && <Button kind="text" size="sm" to="/uploads" className="-my-1.5">See All</Button>}
-        </div>
-
-        {error && !songs ? (
-          <div role="alert" className="panel text-center py-10">
-            <p className="text-sm text-red-700 dark:text-red-400 mb-4">{error}</p>
-            <Button onClick={load}>Try Again</Button>
-          </div>
-        ) : !songs ? (
-          <div className="tiles">
-            {[...Array(5)].map((_, i) => <SongCardSkeleton key={i} />)}
-          </div>
-        ) : songs.length > 0 ? (
-          <div className="tiles">
-            {songs.slice(0, LATEST).map((song) => (
-              <SongCard key={song.id} song={song} playlist={songs} onEditClick={setEditingSong} />
-            ))}
-          </div>
-        ) : (
-          <div className="panel text-center py-14 px-4">
-            <Music className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No Uploads Yet</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400">Use "Upload Song" in the menu to share your first track.</p>
-          </div>
-        )}
-      </div>
-
-      {editingSong && <UploadModal editSong={editingSong} onClose={() => setEditingSong(null)} />}
+      <PopularSongs songs={mostPlayed(songs || [])} />
+      <section>
+        <SectionTitle action={songs?.length > 0 && <Button kind="text" size="sm" to="/uploads">See All</Button>}>Latest Uploads</SectionTitle>
+        {latest()}
+      </section>
+      {editing && <SongModal song={editing} onClose={() => setEditing(null)} />}
     </div>
   )
 }

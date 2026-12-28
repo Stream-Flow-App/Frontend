@@ -10,7 +10,7 @@ Stream Flow is a sleek and highly dynamic music streaming platform featuring a m
 ## Tech Stack
 - **Framework:** React + Vite
 - **Styling:** Tailwind CSS
-- **Routing:** React Router v6
+- **Routing:** React Router v7
 - **State Management:** React Context API (`MusicContext`, `AuthContext`, `ThemeContext`)
 - **Icons:** Lucide React
 - **Forms:** Formik + Yup
@@ -28,8 +28,24 @@ Stream Flow is a sleek and highly dynamic music streaming platform featuring a m
 2. `npm run dev`
 
 ## File Structure
-- `/src/components/` - React UI components grouped by feature (e.g., `audioPlayer`, `navbar`, `playlist`)
-- `/src/context/` - Global state providers
-- `/src/hooks/` - Custom React hooks for audio state and playback
-- `/src/utils/` - API utility functions interacting with the backend
+- `/src/api/` - Every call to the backend, one file per subject
+- `/src/context/` - Global state (account, theme, music)
+- `/src/hooks/` - Reusable behaviour (loading, playing, liking, closing menus)
+- `/src/utils/` - Small functions without React
+- `/src/components/common/` - The design system. Pages are built from these parts
+- `/src/components/<feature>/` - Pages and the parts only they use
+
+### Design system
+Use these before writing new markup, so every screen stays the same:
+
+| Need | Part in `common/` |
+| --- | --- |
+| Buttons, tabs, chips, menu lines, switches | `Button.jsx` |
+| Drop-down menus | `Dropdown.jsx` |
+| Pop-ups and questions | `Modal.jsx`, `ConfirmModal.jsx` |
+| Titles and notes | `Text.jsx` |
+| Form fields and file pickers | `Field.jsx`, `FormField.jsx`, `FilePicker.jsx` |
+| Cards, banners, badges, tables | `Card.jsx`, `Banner.jsx`, `Badge.jsx`, `DataTable.jsx` |
+| Loading, empty and error screens | `Loading.jsx`, `States.jsx` |
+| Colours of signs and badges | `tones.js` |
 

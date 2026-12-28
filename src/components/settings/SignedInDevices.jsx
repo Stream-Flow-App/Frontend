@@ -1,84 +1,63 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Laptop, Smartphone, Tablet } from 'lucide-react';
-import { endSession, fetchSessions } from '../../utils/authUtils';
-import { showToast, TOAST_TYPES } from '../../utils/toastUtils';
-import DataTable, { RowTitle } from '../common/DataTable';
-import { Button } from '../common/Button';
+import { useState } from 'react'
+import { Laptop, Smartphone, Tablet } from 'lucide-react'
+import { endSession, fetchSessions } from '../../api/account'
+import { useLoad } from '../../hooks/useLoad'
+import { idOf } from '../../utils/idOf'
+import { formatDate } from '../../utils/time'
+import { showErrorToast, showSuccessToast } from '../../utils/toast'
+import { Button } from '../common/Button'
+import DataTable, { RowTitle } from '../common/DataTable'
+import { PageLoader } from '../common/Loading'
+import { RowIcon } from '../common/Picture'
+import { ErrorState } from '../common/States'
+import { SectionTitle } from '../common/Text'
 
-const ICONS = { Mobile: Smartphone, Tablet };
-const when = (date) => new Date(date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-const nameOf = ({ browser, os, device }) => (browser === 'Unknown' && os === 'Unknown' ? device : `${browser} on ${os}`);
-const activeAt = (session) => (session.isCurrent ? 'This device' : when(session.usedAt));
+const ICONS = { Mobile: Smartphone, Tablet }
+const nameOf = ({ browser, os, device }) => (browser === 'Unknown' && os === 'Unknown' ? device : `${browser} on ${os}`)
+const activeAt = ({ isCurrent, usedAt }) => (isCurrent ? 'This device' : formatDate(usedAt))
 
 export default function SignedInDevices() {
-  const [sessions, setSessions] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(() => fetchSessions()
-    .then((found) => { setSessions(found); setFailed(false); })
-    .catch(() => setFailed(true)), []);
-  useEffect(() => { load(); }, [load]);
+  const { data: sessions, error, reload } = useLoad(fetchSessions, 'The list could not be loaded.')
+  const [isBusy, setIsBusy] = useState(false)
 
   const signOut = async (id) => {
-    setBusy(true);
+    setIsBusy(true)
     try {
-      const { data } = await endSession(id);
-      showToast(data.message, TOAST_TYPES.SUCCESS);
-    } catch (error) {
+      showSuccessToast(await endSession(id))
+    } catch (reason) {
       // Already gone is what was wanted
-      if (error.response?.status !== 404) showToast('The device could not be signed out. Please try again.', TOAST_TYPES.ERROR);
+      if (reason.response?.status !== 404) showErrorToast('The device could not be signed out. Please try again.')
     }
-    await load();
-    setBusy(false);
-  };
+    await reload()
+    setIsBusy(false)
+  }
 
-  const others = sessions?.filter((s) => !s.isCurrent) || [];
   return (
     <section className="mt-10 pt-8 border-t border-gray-200 dark:border-white/10 max-w-3xl">
-      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">Signed-in devices</h2>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Sign out a device you do not recognise, then change your password.</p>
-
-      {failed && (
-        <p className="text-sm text-red-600 dark:text-red-400">
-          The list could not be loaded. <Button kind="textDanger" size="inline" onClick={load}>Try again</Button>
-        </p>
-      )}
-      {!sessions && !failed && <p className="text-sm text-gray-600 dark:text-gray-400">Loading...</p>}
-
+      <SectionTitle note="Sign out a device you do not recognise, then change your password.">Signed-in devices</SectionTitle>
+      {error && <ErrorState onRetry={reload}>{error}</ErrorState>}
+      {!sessions && !error && <PageLoader />}
       {sessions?.length > 0 && (
         <DataTable
           label="Signed-in devices"
           rows={sessions}
-          keyOf={(session) => session.id}
+          keyOf={idOf}
           columns={[
             {
               head: 'Device', main: true,
-              cell: (session) => {
-                const Icon = ICONS[session.device] || Laptop;
-                return (
-                  <RowTitle
-                    picture={<span className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-white/10 flex items-center justify-center flex-shrink-0"><Icon className="w-5 h-5 text-gray-600 dark:text-gray-400" /></span>}
-                    title={nameOf(session)}
-                    note={<>{session.ip}<span className="md:hidden"> · {activeAt(session)}</span></>}
-                  />
-                );
-              },
+              cell: (session) => <RowTitle picture={<RowIcon icon={ICONS[session.device] || Laptop} />} title={nameOf(session)} note={<>{session.ip}<span className="md:hidden"> · {activeAt(session)}</span></>} />,
             },
             { head: 'Last active', phone: 'hide', width: 'w-48', cell: activeAt },
             {
               head: 'Sign out', right: true, width: 'w-28',
-              cell: (session) => !session.isCurrent && (
-                <Button kind="textDanger" size="sm" disabled={busy} onClick={() => signOut(session.id)}>Sign out</Button>
-              ),
+              cell: (session) => !session.isCurrent && <Button kind="textDanger" size="sm" disabled={isBusy} onClick={() => signOut(session.id)}>Sign out</Button>,
             },
           ]}
         />
       )}
-
-      {others.length > 1 && (
-        <Button kind="dangerSoft" disabled={busy} onClick={() => signOut()} className="mt-4">Sign out all other devices</Button>
+      {sessions?.filter((session) => !session.isCurrent).length > 1 && (
+        <Button kind="dangerSoft" disabled={isBusy} onClick={() => signOut()} className="mt-4">Sign out all other devices</Button>
       )}
     </section>
-  );
+  )
 }

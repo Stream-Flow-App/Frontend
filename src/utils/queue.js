@@ -1,23 +1,16 @@
 // The player's queue. Every function takes the music state and returns the next one.
 // A song is in the queue at most once, and queueIndex always points at the current song.
-
-export const createSongId = (song) => song.id || song._id
+import { idOf } from './idOf.js'
 
 export const normalizeSong = (song) => ({
-  ...song, // Include any additional properties first
+  ...song,
+  id: idOf(song),
   title: song.title || 'Unknown Title',
-  artist: song.artist || song.singer || 'Unknown Artist',
-  album: song.album,
+  artist: song.artist || 'Unknown Artist',
   duration: song.duration || '0:00',
-  cover: song.cover || song.coverImageUrl,
-  url: song.url || song.audioUrl,
-  isUploaded: song.isUploaded || false,
-  genre: song.genre,
-  category: song.category,
-  id: createSongId(song),
 })
 
-export const findSongIndex = (queue, songId) => queue.findIndex((song) => createSongId(song) === songId)
+export const findSongIndex = (queue, songId) => queue.findIndex((song) => idOf(song) === songId)
 
 const shuffleArray = (array) => {
   const copy = [...array]
@@ -28,9 +21,9 @@ const shuffleArray = (array) => {
   return copy
 }
 
-const once = (songs) => [...new Map(songs.map((song) => [createSongId(song), song])).values()]
-const without = (songs, id) => songs.filter((song) => createSongId(song) !== id)
-const currentId = (state) => (state.currentSong ? createSongId(state.currentSong) : null)
+const once = (songs) => [...new Map(songs.map((song) => [idOf(song), song])).values()]
+const without = (songs, id) => songs.filter((song) => idOf(song) !== id)
+const currentId = (state) => (state.currentSong ? idOf(state.currentSong) : null)
 const insertAfter = (songs, id, song) => {
   const at = findSongIndex(songs, id) + 1
   return [...songs.slice(0, at), song, ...songs.slice(at)]
@@ -38,7 +31,7 @@ const insertAfter = (songs, id, song) => {
 
 /** Puts a queue in place and points at the current song in it. */
 const withQueue = (state, queue, originalPlaylist, changes) => {
-  const next = { ...state, ...changes, queue, originalPlaylist, error: null }
+  const next = { ...state, ...changes, queue, originalPlaylist }
   return { ...next, queueIndex: next.currentSong ? findSongIndex(queue, currentId(next)) : -1 }
 }
 
@@ -50,50 +43,41 @@ const startAt = (state, queueIndex) => ({
   currentTime: 0,
   duration: 0,
   isPlaying: true,
-  isSkipping: false,
-  error: null,
-  history: state.currentSong ? [state.currentSong, ...state.history.slice(0, 49)] : state.history,
 })
 
 /** Plays a song and makes its list the queue. */
-export const playFromList = (state, { song, playlist = [], shouldShuffle = false }) => {
-  if (!song) return { ...state, error: 'No song provided' }
-
+export const playFromList = (state, { song, playlist = [] }) => {
   const currentSong = normalizeSong(song)
-  const id = createSongId(currentSong)
+  const id = idOf(currentSong)
   const isSameSong = currentId(state) === id
-  const isShuffled = shouldShuffle || state.isShuffled
+  const { isShuffled } = state
   let list = once(playlist.map(normalizeSong))
   if (findSongIndex(list, id) === -1) list = [currentSong, ...list]
 
   return withQueue(state, isShuffled ? [currentSong, ...shuffleArray(without(list, id))] : list, list, {
     currentSong,
-    isShuffled,
     isPlaying: true,
-    isSkipping: false,
     currentTime: isSameSong ? state.currentTime : 0,
     duration: isSameSong ? state.duration : 0,
-    history: state.currentSong && !isSameSong ? [state.currentSong, ...state.history.slice(0, 49)] : state.history,
   })
 }
 
 /** Plays one song without losing the queue: it goes in right after the current song. */
 export const playNow = (state, song) => {
-  if (!song) return { ...state, error: 'No song provided' }
-  const id = createSongId(song)
-  if (id === currentId(state)) return { ...state, isPlaying: true, error: null }
+  const id = idOf(song)
+  if (id === currentId(state)) return { ...state, isPlaying: true }
   const next = findSongIndex(state.queue, id) > -1 ? state : addNext(state, song)
   return startAt(next, findSongIndex(next.queue, id))
 }
 
-export const playAt = (state, index) => (state.queue[index] ? startAt(state, index) : { ...state, error: 'Invalid queue index' })
+export const playAt = (state, index) => (state.queue[index] ? startAt(state, index) : state)
 
 /** Shuffle never runs out: at the end the queue is shuffled again. */
 export const hasNextSong = ({ queue, queueIndex, repeatMode, isShuffled }) =>
   queueIndex > -1 && (queueIndex < queue.length - 1 || repeatMode === 'all' || (isShuffled && queue.length > 1))
 
 export const playNext = (state) => {
-  if (!hasNextSong(state)) return { ...state, isSkipping: false, error: 'No next song available' }
+  if (!hasNextSong(state)) return state
   if (state.queueIndex < state.queue.length - 1) return startAt(state, state.queueIndex + 1)
   if (!state.isShuffled) return startAt(state, 0)
   // Another round, in which the song that just ended does not come first
@@ -102,12 +86,12 @@ export const playNext = (state) => {
 }
 
 export const playPrevious = (state) => {
-  if (state.queueIndex === -1) return { ...state, isSkipping: false, error: 'No songs in queue' }
+  if (state.queueIndex === -1) return state
   // More than 3 seconds into a song, it starts again
-  if (state.currentTime > 3) return { ...state, currentSong: { ...state.currentSong }, currentTime: 0, isSkipping: false, error: null }
+  if (state.currentTime > 3) return { ...state, currentSong: { ...state.currentSong }, currentTime: 0 }
   if (state.queueIndex > 0) return startAt(state, state.queueIndex - 1)
   if (state.repeatMode === 'all') return startAt(state, state.queue.length - 1)
-  return { ...state, isSkipping: false, error: 'No previous song available' }
+  return state
 }
 
 const unshuffle = (state, changes) => withQueue(state, [...state.originalPlaylist], state.originalPlaylist, { ...changes, isShuffled: false })
@@ -122,19 +106,17 @@ export const toggleShuffle = (state) => {
 
 export const toggleRepeat = (state) => {
   const repeatMode = { off: 'all', all: 'one' }[state.repeatMode] || 'off'
-  return repeatMode !== 'off' && state.isShuffled ? unshuffle(state, { repeatMode }) : { ...state, repeatMode, error: null }
+  return repeatMode !== 'off' && state.isShuffled ? unshuffle(state, { repeatMode }) : { ...state, repeatMode }
 }
 
 export const addLast = (state, song) => {
-  if (!song) return { ...state, error: 'No song provided' }
   const added = normalizeSong(song)
-  if (findSongIndex(state.queue, added.id) > -1) return { ...state, error: 'Song already in queue' }
+  if (findSongIndex(state.queue, added.id) > -1) return state
   return withQueue(state, [...state.queue, added], [...state.originalPlaylist, added], state.currentSong ? {} : { currentSong: added, currentTime: 0, duration: 0 })
 }
 
 /** Makes a song the next one. If it is in the queue already, it moves. */
 export const addNext = (state, song) => {
-  if (!song) return { ...state, error: 'No song provided' }
   if (!state.currentSong) return addLast(state, song)
   const added = normalizeSong(song)
   const id = currentId(state)
@@ -145,8 +127,8 @@ export const addNext = (state, song) => {
 /** Removes a song. If it is the current one, the player moves on to the song after it, or stops at the end. */
 export const removeAt = (state, index) => {
   const removed = state.queue[index]
-  if (!removed) return { ...state, error: 'Invalid queue index' }
-  const id = createSongId(removed)
+  if (!removed) return state
+  const id = idOf(removed)
   const queue = without(state.queue, id)
   const originalPlaylist = without(state.originalPlaylist, id)
   if (id !== currentId(state)) return withQueue(state, queue, originalPlaylist)
@@ -161,7 +143,7 @@ export const removeAt = (state, index) => {
 }
 
 export const move = (state, { from, to }) => {
-  if (!state.queue[from] || !state.queue[to]) return { ...state, error: 'Invalid queue index' }
+  if (!state.queue[from] || !state.queue[to]) return state
   const queue = [...state.queue]
   queue.splice(to, 0, ...queue.splice(from, 1))
   // Moving a shuffled song says nothing about the order from before
@@ -181,5 +163,9 @@ export const resume = (state, { song = null, queue = [], originalIds = [], isShu
   if (currentSong && findSongIndex(songs, currentSong.id) === -1) songs = [currentSong, ...songs]
   const before = originalIds.map((id) => songs[findSongIndex(songs, id)]).filter(Boolean)
   const original = isShuffled ? once([...before, ...songs]) : songs
-  return withQueue(state, songs, original, { currentSong, isShuffled, currentTime, isPlaying: isPlaying && !!currentSong, duration: 0, isSkipping: false })
+  return withQueue(state, songs, original, { currentSong, isShuffled, currentTime, isPlaying: isPlaying && !!currentSong, duration: 0 })
 }
+
+/** Early in the first song there is nothing to go back to. */
+export const hasPreviousSong = ({ queueIndex, repeatMode, currentTime }) =>
+  queueIndex > 0 || (queueIndex === 0 && (repeatMode === 'all' || currentTime > 3))

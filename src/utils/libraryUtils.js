@@ -1,5 +1,6 @@
 // Rules about playlists and saved copies, kept apart from the pages so they can be tested.
-const idOf = (x) => String(x?._id ?? x?.id ?? (typeof x === 'string' ? x : ''))
+import { idOf } from './idOf.js'
+import { capitalize } from './text.js'
 
 /** True when this person made the playlist or album. Never true when either side is unknown. */
 export const isOwnedBy = (list, user) => {
@@ -22,8 +23,7 @@ export const songsIn = (list) => {
 /** What the artist should know about an album of theirs. An album that is public with an edit in review says so. */
 export const reviewLabel = (album) => {
   if (!album?.status) return ''
-  const status = album.status.charAt(0).toUpperCase() + album.status.slice(1)
-  return album.isLive ? `Edit ${album.status}` : status
+  return album.isLive ? `Edit ${album.status}` : capitalize(album.status)
 }
 
 /** The server writes "No Description" where there is none. */

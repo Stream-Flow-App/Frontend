@@ -4,7 +4,7 @@ import * as q from '../src/utils/queue.js'
 
 const song = (n) => ({ id: `s${n}`, title: `Song ${n}` })
 const list = [1, 2, 3, 4, 5].map(song)
-const empty = { currentSong: null, isPlaying: false, currentTime: 0, duration: 0, isSkipping: false, queue: [], queueIndex: -1, originalPlaylist: [], history: [], isShuffled: false, repeatMode: 'off', error: null }
+const empty = { currentSong: null, isPlaying: false, currentTime: 0, duration: 0, queue: [], queueIndex: -1, originalPlaylist: [], isShuffled: false, repeatMode: 'off' }
 const ids = (songs) => songs.map((s) => s.id).join(' ')
 const playing = (n, extra) => ({ ...q.playFromList(empty, { song: song(n), playlist: list }), ...extra })
 /** The two rules every step has to keep. */

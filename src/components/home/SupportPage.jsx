@@ -1,172 +1,75 @@
-import React, { useState } from 'react';
-import { HelpCircle, Mail, MessageSquare, Send, Linkedin, Github } from 'lucide-react';
+import { useState } from 'react'
+import { CheckCircle2, Github, HelpCircle, Linkedin, Mail, Send } from 'lucide-react'
+import { sendSupportMessage } from '../../api/applications'
+import { PageIntro } from '../common/Banner'
+import { Button } from '../common/Button'
+import { Card, Sign } from '../common/Card'
+import { TextArea, TextField } from '../common/Field'
+import Notice from '../common/Notice'
+import { EmptyState } from '../common/States'
 
-import { api } from '../../utils/apiUtils';
-import { Button } from '../common/Button';
+const CONTACTS = [
+  { icon: Mail, tone: 'purple', name: 'Email Support', detail: 'zackriver.dev@gmail.com' },
+  { icon: Github, name: 'StreamFlow', detail: 'Org GitHub', href: 'https://github.com/Stream-Flow-App' },
+  { icon: Github, name: 'Zack River', detail: 'GitHub', href: 'https://github.com/Zack-River' },
+  { icon: Linkedin, tone: 'blue', name: 'Abdallah Wageeh', detail: 'LinkedIn', href: 'https://www.linkedin.com/in/labdallah-wageehl/' },
+  { icon: Linkedin, tone: 'blue', name: 'Ziad Seleem', detail: 'LinkedIn', href: 'https://www.linkedin.com/in/ziadseleem' },
+  { icon: Github, name: 'Ziad Seleem', detail: 'GitHub', href: 'https://github.com/ziad328' },
+]
 
-export default function SupportPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError('');
-
-    const formData = new FormData(e.target);
-    const data = {
-      name: formData.get('name'),
-      email: formData.get('email'),
-      subject: formData.get('subject'),
-      message: formData.get('message'),
-    };
-
-    try {
-      await api.post('/api/contact', data);
-      setSubmitted(true);
-      setTimeout(() => setSubmitted(false), 5000);
-      e.target.reset();
-    } catch (err) {
-      console.error('Failed to send message:', err);
-      setError('Failed to send message. Please try again later.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+const Contact = ({ icon, tone = 'gray', name, detail, href }) => {
+  const Frame = href ? 'a' : 'div'
   return (
-    <div className="py-6 sm:py-10">
-      <div className="max-w-3xl mx-auto space-y-8">
-        
-        {/* Header */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 mb-4">
-            <HelpCircle className="w-8 h-8" />
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">
-            How can we help?
-          </h1>
-          <p className="text-lg text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
-            Whether you have a question about features, pricing, or anything else, our team is ready to answer all your questions.
-          </p>
-        </div>
-
-        {/* Contact Form */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 sm:p-8">
-          {submitted ? (
-            <div className="text-center py-12">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 mb-4">
-                <CheckCircle className="w-8 h-8" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Message Sent!</h3>
-              <p className="text-gray-500 dark:text-gray-400">We'll get back to you as soon as possible.</p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
-                  <input required type="text" id="name" name="name" className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all" placeholder="John Doe" />
-                </div>
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email Address</label>
-                  <input required type="email" id="email" name="email" className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all" placeholder="john@example.com" />
-                </div>
-              </div>
-              
-              <div>
-                <label htmlFor="subject" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Subject</label>
-                <input required type="text" id="subject" name="subject" className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all" placeholder="How do I become an artist?" />
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message</label>
-                <textarea required id="message" name="message" rows="5" className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all" placeholder="Please describe your issue in detail..."></textarea>
-              </div>
-
-              {error && (
-                <div className="p-3 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-sm">
-                  {error}
-                </div>
-              )}
-
-              <Button type="submit" size="lg" full icon={Send} busy={isLoading}>{isLoading ? 'Sending...' : 'Send Message'}</Button>
-            </form>
-          )}
-        </div>
-
-        {/* Contact Info Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 flex items-center space-x-4">
-            <div className="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-lg text-purple-600 dark:text-purple-400 flex-shrink-0">
-              <Mail className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Email Support</h4>
-              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">zackriver.dev@gmail.com</p>
-            </div>
-          </div>
-          
-          <a href="https://github.com/Stream-Flow-App" target="_blank" rel="noreferrer" className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 flex items-center space-x-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-            <div className="bg-gray-100 dark:bg-gray-900 p-3 rounded-lg text-gray-800 dark:text-gray-200 flex-shrink-0">
-              <Github className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">StreamFlow</h4>
-              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">Org GitHub</p>
-            </div>
-          </a>
-
-          <a href="https://github.com/Zack-River" target="_blank" rel="noreferrer" className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 flex items-center space-x-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-            <div className="bg-gray-100 dark:bg-gray-900 p-3 rounded-lg text-gray-800 dark:text-gray-200 flex-shrink-0">
-              <Github className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Zack River</h4>
-              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">GitHub</p>
-            </div>
-          </a>
-
-          <a href="https://www.linkedin.com/in/labdallah-wageehl/" target="_blank" rel="noreferrer" className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 flex items-center space-x-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-            <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-lg text-blue-600 dark:text-blue-400 flex-shrink-0">
-              <Linkedin className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Abdallah Wageeh</h4>
-              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">LinkedIn</p>
-            </div>
-          </a>
-
-          <a href="https://www.linkedin.com/in/ziadseleem" target="_blank" rel="noreferrer" className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 flex items-center space-x-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-            <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-lg text-blue-600 dark:text-blue-400 flex-shrink-0">
-              <Linkedin className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Ziad Seleem</h4>
-              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">LinkedIn</p>
-            </div>
-          </a>
-
-          <a href="https://github.com/ziad328" target="_blank" rel="noreferrer" className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 flex items-center space-x-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-            <div className="bg-gray-100 dark:bg-gray-900 p-3 rounded-lg text-gray-800 dark:text-gray-200 flex-shrink-0">
-              <Github className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Ziad Seleem</h4>
-              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">GitHub</p>
-            </div>
-          </a>
-        </div>
-
-      </div>
-    </div>
-  );
+    <Frame {...(href && { href, target: '_blank', rel: 'noreferrer' })} className={`panel p-4 sm:p-5 flex items-center gap-4 ${href ? 'transition-colors hover:border-purple-500 dark:hover:border-purple-500' : ''}`}>
+      <Sign icon={icon} tone={tone} />
+      <span className="min-w-0">
+        <span className="block truncate text-sm text-gray-600 dark:text-gray-400">{name}</span>
+        <span className="block truncate text-sm font-semibold">{detail}</span>
+      </span>
+    </Frame>
+  )
 }
 
-const CheckCircle = ({ className }) => (
-  <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-  </svg>
-);
+function ContactForm({ onSent }) {
+  const [isSending, setIsSending] = useState(false)
+  const [hasFailed, setHasFailed] = useState(false)
+
+  const submit = async (event) => {
+    event.preventDefault()
+    const message = Object.fromEntries(new FormData(event.target))
+    setIsSending(true)
+    setHasFailed(false)
+    try {
+      await sendSupportMessage(message)
+      onSent()
+    } catch {
+      setHasFailed(true)
+      setIsSending(false)
+    }
+  }
+  return (
+    <Card as="form" onSubmit={submit} className="space-y-5">
+      <div className="grid sm:grid-cols-2 gap-5">
+        <TextField label="Full Name" name="name" autoComplete="name" required />
+        <TextField label="Email Address" name="email" type="email" autoComplete="email" required />
+      </div>
+      <TextField label="Subject" name="subject" placeholder="How do I become an artist?" required />
+      <TextArea label="Message" name="message" rows={5} placeholder="Please describe your issue in detail..." required />
+      {hasFailed && <Notice kind="error">Failed to send message. Please try again later.</Notice>}
+      <Button type="submit" size="lg" full icon={Send} busy={isSending}>{isSending ? 'Sending...' : 'Send Message'}</Button>
+    </Card>
+  )
+}
+
+export default function SupportPage() {
+  const [isSent, setIsSent] = useState(false)
+  return (
+    <div className="max-w-3xl mx-auto py-6">
+      <PageIntro icon={HelpCircle} title="How can we help?">Whether you have a question about features, pricing, or anything else, our team is ready to answer all your questions.</PageIntro>
+      {isSent
+        ? <EmptyState icon={CheckCircle2} tone="green" title="Message Sent!" action={<Button kind="secondary" onClick={() => setIsSent(false)}>Send another message</Button>}>We&apos;ll get back to you as soon as possible.</EmptyState>
+        : <ContactForm onSent={() => setIsSent(true)} />}
+      <div className="grid sm:grid-cols-2 gap-4 mt-8">{CONTACTS.map((contact) => <Contact key={contact.name + contact.detail} {...contact} />)}</div>
+    </div>
+  )
+}

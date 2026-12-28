@@ -1,47 +1,31 @@
-import { useState } from "react"
-import Modal from "../common/Modal"
-import { descriptionOf } from "../../utils/libraryUtils"
-import { Button } from "../common/Button"
+import { useState } from 'react'
+import { descriptionOf } from '../../utils/libraryUtils'
+import { Checkbox, TextArea, TextField } from '../common/Field'
+import FormFooter from '../common/FormFooter'
+import Modal from '../common/Modal'
 
-/** Creates a playlist, or edits the one it is given. */
-export default function PlaylistFormModal({ playlist = null, onClose, onSave }) {
-  const [name, setName] = useState(playlist?.name || "")
-  const [description, setDescription] = useState(playlist ? descriptionOf(playlist) : "")
+/** Creates a playlist, or edits the one it is given. onSave gets { name, description, isPublic }. */
+export default function PlaylistFormModal({ playlist, onClose, onSave }) {
+  const [name, setName] = useState(playlist?.name || '')
+  const [description, setDescription] = useState(descriptionOf(playlist))
   const [isPublic, setIsPublic] = useState(playlist?.isPublic || false)
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (!name.trim()) return
-    onSave(name.trim(), description.trim(), isPublic)
+  const submit = (event) => {
+    event.preventDefault()
+    onSave({ name: name.trim(), description: description.trim(), isPublic })
     onClose()
   }
 
   return (
     <Modal
-      title={playlist ? "Edit Playlist" : "Create Playlist"}
+      title={playlist ? 'Edit Playlist' : 'Create Playlist'}
       onClose={onClose}
-      footer={
-        <>
-          <Button kind="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="playlist-form" disabled={!name.trim()}>
-            {playlist ? "Save Changes" : "Create Playlist"}
-          </Button>
-        </>
-      }
+      footer={<FormFooter form="playlist-form" submit={playlist ? 'Save Changes' : 'Create Playlist'} canSubmit={Boolean(name.trim())} onClose={onClose} />}
     >
-      <form id="playlist-form" onSubmit={handleSubmit} className="space-y-5">
-        <label className="block">
-          <span className="field-label">Playlist Name *</span>
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} placeholder="Enter playlist name" className="field" autoFocus required />
-        </label>
-        <label className="block">
-          <span className="field-label">Description</span>
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={70} rows={3} placeholder="Add a description for your playlist" className="field resize-none" />
-        </label>
-        <label className="flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
-          <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} className="w-4 h-4 accent-purple-600" />
-          Make playlist public
-        </label>
+      <form id="playlist-form" onSubmit={submit} className="space-y-5">
+        <TextField label="Playlist Name *" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} placeholder="Enter playlist name" autoFocus required />
+        <TextArea label="Description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={70} placeholder="Add a description for your playlist" />
+        <Checkbox checked={isPublic} onChange={setIsPublic}>Make playlist public</Checkbox>
       </form>
     </Modal>
   )

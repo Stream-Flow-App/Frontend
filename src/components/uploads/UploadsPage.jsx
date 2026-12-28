@@ -1,173 +1,89 @@
-import { useState, useEffect } from "react"
-import { Edit2, X, Upload } from "lucide-react"
-import { useMusic } from "../../context/MusicContext"
-import SongCard from "../songCard/SongCard.jsx"
-import UploadModal from "./UploadModal"
-import { fetchMyAudiosAPI } from "../../utils/apiUtils"
-import { fetchUserAlbums } from "../../utils/albumUtils"
-import PlaylistCard from "../playlist/PlaylistCard.jsx"
-import { Button, Tabs } from "../common/Button"
+import { useCallback, useState } from 'react'
+import { Disc3, Edit2, Music, X } from 'lucide-react'
+import { fetchAlbum, fetchMyAlbums } from '../../api/albums'
+import { fetchMyUploads } from '../../api/songs'
+import { useMusic } from '../../context/useMusic'
+import { useLoad } from '../../hooks/useLoad'
+import { useWindowEvent } from '../../hooks/useWindowEvent'
+import { LIBRARY_CHANGED } from '../../utils/events'
+import { idOf } from '../../utils/idOf'
+import { capitalize } from '../../utils/text'
+import { showErrorToast } from '../../utils/toast'
+import { Button, Tabs } from '../common/Button'
+import { TilesLoader } from '../common/Loading'
+import Notice from '../common/Notice'
+import { EmptyState, ErrorState } from '../common/States'
+import { PageTitle } from '../common/Text'
+import ListCard from '../playlist/ListCard'
+import SongGrid from '../songCard/SongGrid'
+import AlbumModal from './AlbumModal'
+import DeleteAlbumModal from './DeleteAlbumModal'
+import SongModal from './SongModal'
 
 export default function UploadsPage() {
-  const { state, dispatch } = useMusic()
+  const { state: { uploads }, dispatch } = useMusic()
+  const [view, setView] = useState('songs') // or 'albums'
   const [isEditMode, setIsEditMode] = useState(false)
-  const [showUploadModal, setShowUploadModal] = useState(false)
-  const [editingSong, setEditingSong] = useState(null)
-  const [activeTab, setActiveTab] = useState("songs")
-  const [albums, setAlbums] = useState([])
+  const [open, setOpen] = useState(null) // { song }, { album } or { deleting: album }
 
-  const songs = state.uploads || []
-
-  // Load user uploads on mount and on upload success
-  useEffect(() => {
-    const loadUploads = async () => {
-      try {
-        const myAudios = await fetchMyAudiosAPI()
-        dispatch({ type: "SET_UPLOADS", payload: myAudios })
-        
-        
-        const myAlbumsResponse = await fetchUserAlbums()
-        if (myAlbumsResponse.success) {
-          setAlbums(myAlbumsResponse.albums)
-        }
-      } catch (error) {
-        console.error("Failed to load user uploads:", error)
-      }
-    }
-    loadUploads()
-
-    window.addEventListener('songUploaded', loadUploads)
-    return () => window.removeEventListener('songUploaded', loadUploads)
+  // The songs live in the shared state, because the profile and the cards use them too
+  const load = useCallback(async () => {
+    const [songs, albums] = await Promise.all([fetchMyUploads(), fetchMyAlbums()])
+    dispatch({ type: 'SET_UPLOADS', payload: songs })
+    return albums
   }, [dispatch])
+  const { data: albums, error, reload } = useLoad(load, 'Your uploads could not be loaded.')
+  useWindowEvent(LIBRARY_CHANGED, reload)
 
-  const handleEditClick = (song) => {
-    setEditingSong(song)
-    setShowUploadModal(true)
+  const close = () => setOpen(null)
+  const editAlbum = async (album) => {
+    try {
+      setOpen({ album: await fetchAlbum(idOf(album)) }) // the list may not have all of its songs
+    } catch {
+      showErrorToast('The album could not be opened. Please try again.')
+    }
   }
 
-  const handleCancelEdit = () => {
-    setIsEditMode(false)
-  }
-
-  const handleUploadModalClose = () => {
-    setShowUploadModal(false)
-    setEditingSong(null)
+  const content = () => {
+    if (error && !albums) return <ErrorState onRetry={reload}>{error}</ErrorState>
+    if (!albums) return <TilesLoader />
+    if (view === 'songs') {
+      if (uploads.length === 0) return <EmptyState icon={Music} title="No songs uploaded yet">Use &quot;Upload Song&quot; in the menu to share your first track.</EmptyState>
+      return <SongGrid songs={uploads} isEditMode={isEditMode} onEdit={(song) => setOpen({ song })} />
+    }
+    if (albums.length === 0) return <EmptyState icon={Disc3} title="No albums created yet">Use &quot;Create Album&quot; in the menu to group your songs.</EmptyState>
+    return (
+      <div className="tiles">
+        {albums.map((album) => (
+          <ListCard key={idOf(album)} list={album} kind="album" showStatus editing={isEditMode ? { onEdit: () => editAlbum(album), onDelete: () => setOpen({ deleting: album }) } : null} />
+        ))}
+      </div>
+    )
   }
 
   return (
-    <>
-      <div className="space-y-4 sm:space-y-6">
-        {/* Header with Edit Toggle */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              Your Uploads
-            </h1>
-            <Tabs
-              label="Your uploads"
-              items={[{ id: "songs", label: `Songs (${songs.length})` }, { id: "albums", label: `Albums (${albums.length})` }]}
-              value={activeTab}
-              onChange={setActiveTab}
-            />
-          </div>
-
-          <div className="flex items-center space-x-2 self-start sm:self-center">
-            {isEditMode ? (
-              <Button kind="secondary" icon={X} onClick={handleCancelEdit}>Cancel</Button>
-            ) : (
-              <Button kind="secondary" icon={Edit2} onClick={() => setIsEditMode(true)} disabled={activeTab === "songs" ? songs.length === 0 : albums.length === 0}>
-                Edit {activeTab === "songs" ? "Songs" : "Albums"}
-              </Button>
-            )}
-          </div>
+    <div className="space-y-6">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="space-y-3">
+          <PageTitle>Your Uploads</PageTitle>
+          <Tabs
+            label="Your uploads"
+            items={[{ id: 'songs', label: `Songs (${uploads.length})` }, { id: 'albums', label: `Albums (${albums?.length ?? 0})` }]}
+            value={view}
+            onChange={setView}
+          />
         </div>
+        {isEditMode
+          ? <Button kind="secondary" icon={X} onClick={() => setIsEditMode(false)} className="self-start sm:self-auto">Cancel</Button>
+          : <Button kind="secondary" icon={Edit2} onClick={() => setIsEditMode(true)} disabled={!(view === 'songs' ? uploads : albums)?.length} className="self-start sm:self-auto">Edit {capitalize(view)}</Button>}
+      </header>
 
-        {/* Edit Mode Instructions */}
-        {isEditMode && (
-          <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg sm:rounded-xl p-3 sm:p-4">
-            <div className="flex items-start space-x-3">
-              <Edit2 className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400 mt-0.5 flex-shrink-0" />
-              <p className="text-purple-800 dark:text-purple-300 font-medium text-sm sm:text-base leading-relaxed">
-                Edit mode enabled. Tap on {activeTab === "songs" ? "songs" : "albums"} and click the edit or delete button to modify them.
-              </p>
-            </div>
-          </div>
-        )}
+      {isEditMode && <Notice>Edit mode is on. Use the buttons on the {view} to edit or delete them.</Notice>}
+      {content()}
 
-        {/* Content */}
-        {activeTab === "songs" ? (
-          songs.length === 0 ? (
-            // No uploads at all
-            <div className="text-center py-8 sm:py-10 px-4">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-900/30 dark:to-purple-800/30 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-                <Upload className="w-10 h-10 sm:w-12 sm:h-12 text-purple-500" />
-              </div>
-              <h3 className="text-lg sm:text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                No songs uploaded yet
-              </h3>
-              <p className="text-gray-400 dark:text-gray-500 text-sm mb-6 sm:mb-8 max-w-sm mx-auto leading-relaxed">
-                Start building your music library by uploading your favorite songs.
-              </p>
-            </div>
-          ) : (
-            // Show songs grid
-            <div className="tiles">
-              {songs.map((song) => (
-                <div key={song.id || song._id} className="group relative">
-                  <SongCard
-                    song={song}
-                    playlist={songs}
-                    isEditMode={isEditMode}
-                    onEditClick={handleEditClick}
-                  />
-                </div>
-              ))}
-            </div>
-          )
-        ) : (
-          // Show albums
-          albums.length === 0 ? (
-            <div className="text-center py-8 sm:py-10 px-4">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-900/30 dark:to-purple-800/30 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-                <Upload className="w-10 h-10 sm:w-12 sm:h-12 text-purple-500" />
-              </div>
-              <h3 className="text-lg sm:text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                No albums created yet
-              </h3>
-              <p className="text-gray-400 dark:text-gray-500 text-sm max-w-sm mx-auto leading-relaxed">
-                Group your songs into albums from the left sidebar.
-              </p>
-            </div>
-          ) : (
-            <div className="tiles">
-              {albums.map(album => (
-                <PlaylistCard 
-                  key={album._id} 
-                  playlist={album} 
-                  showStatus={true} 
-                  isAlbum={true} 
-                  isEditMode={isEditMode}
-                  onEditClick={() => {
-                    // Navigate to album page or open edit modal
-                    window.location.href = `/album/${album._id || album.id}?edit=true`
-                  }}
-                  onDeleteClick={() => {
-                    // Handled inside PlaylistCard with ConfirmModal
-                  }}
-                />
-              ))}
-            </div>
-          )
-        )}
-      </div>
-
-      {/* Upload/Edit Modal */}
-      {showUploadModal && (
-        <UploadModal
-          onClose={handleUploadModalClose}
-          editSong={editingSong}
-        />
-      )}
-    </>
+      {open?.song && <SongModal song={open.song} onClose={close} />}
+      {open?.album && <AlbumModal album={open.album} onClose={close} />}
+      {open?.deleting && <DeleteAlbumModal album={open.deleting} onDeleted={close} onClose={close} />}
+    </div>
   )
 }

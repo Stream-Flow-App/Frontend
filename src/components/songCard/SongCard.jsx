@@ -1,167 +1,74 @@
-import React from 'react'
-import { useSongCard } from '../../hooks/useSongCard'
-import { formatArtists, formatTime } from '../../utils/songDisplayUtils'
-import SongCover from './SongCover'
-import SongInfo from './SongInfo'
-import SongMenu from './SongMenu'
+import { useState } from 'react'
+import { useAuth } from '../../context/useAuth'
+import { useMusic } from '../../context/useMusic'
+import { useDeleteSong } from '../../hooks/useDeleteSong'
+import { useFavorite } from '../../hooks/useFavorite'
+import { usePlaySong } from '../../hooks/usePlaySong'
+import { isSame } from '../../utils/idOf'
+import { shortArtists } from '../../utils/text'
 import ConfirmModal from '../common/ConfirmModal'
+import SongCover from './SongCover'
+import SongMenu from './SongMenu'
 
-export default function SongCard({
-  song,
-  isEditMode = false,
-  onEditClick = null,
-  onAuthRequired = null,
-  playlist = [],
-  playlistName = null,
-  onRemoveFromPlaylist = null
-}) {
-  const songCardHook = useSongCard(song, onAuthRequired, playlist)
-  
-  const {
-    isHovered,
-    setIsHovered,
-    showMenu,
-    setShowMenu,
-    showDeleteConfirm,
-    setShowDeleteConfirm,
-    menuRef,
-    songId,
-    isCurrentSong,
-    isPlaying,
-    isFavorite,
-    isUploaded,
-    isInQueue,
-    guardedPlaySong,
-    guardedToggleFavorite,
-    handleMenuOption,
-    confirmDelete,
-    isAuthenticated
-  } = songCardHook
+/**
+ * A song in a grid. `playlist` is the list around it, which becomes the queue.
+ * In edit mode the cover shows edit and delete in place of play.
+ */
+export default function SongCard({ song, playlist = [], isEditMode = false, onEdit, onRemoveFromPlaylist }) {
+  const { state } = useMusic()
+  const { isAuthenticated } = useAuth()
+  const { isFavorite, toggleFavorite } = useFavorite(song)
+  const playSong = usePlaySong()
+  const deleteSong = useDeleteSong()
+  const [isDeleting, setIsDeleting] = useState(false)
 
-  // Event handlers - FIXED: Ensure proper event handling
-  const handleCardClick = (e) => {
-    // Prevent if clicking on interactive elements
-    if (e.target.closest('button') || e.target.closest('[role="button"]')) {
-      return
-    }
-    
-    if (!isEditMode) {
-      console.log('SongCard clicked:', song.title) // Debug log
-      guardedPlaySong()
-    }
+  const isCurrent = isSame(state.currentSong, song)
+  const isPlaying = isCurrent && state.isPlaying
+  const isInQueue = state.queue.some((queued) => isSame(queued, song))
+  const play = () => playSong(song, playlist)
+  const editing = { onEdit: () => onEdit(song), onDelete: () => setIsDeleting(true) }
+
+  const confirmDelete = async () => {
+    if (await deleteSong(song)) setIsDeleting(false)
   }
-
-  const handlePlayPause = (e) => {
-    e.stopPropagation()
-    console.log('Play/Pause clicked:', song.title) // Debug log
-    guardedPlaySong()
-  }
-
-  const handleFavorite = (e) => {
-    e.stopPropagation()
-    guardedToggleFavorite()
-  }
-
-  const handleMenuToggle = (e) => {
-    e.stopPropagation()
-    setShowMenu(!showMenu)
-  }
-
-  const handleEditClick = (e) => {
-    e.stopPropagation()
-    if (onEditClick) {
-      onEditClick(song)
-    }
-  }
-
-  const handleDeleteClick = (e) => {
-    e.stopPropagation()
-    setShowDeleteConfirm(true)
-  }
-
-  const handleMenuOptionIntercept = (option, e) => {
-    if (option === 'edit') {
-      e.stopPropagation()
-      setShowMenu(false)
-      if (onEditClick) onEditClick(song)
-    } else if (option === 'remove-from-playlist') {
-      e.stopPropagation()
-      setShowMenu(false)
-      onRemoveFromPlaylist(song)
-    } else {
-      handleMenuOption(option, e)
-    }
-  }
-
-  // Display properties
-  const displayTitle = song.title || "Unknown Title"
-  const rawArtist = song.artist || song.singer || "Unknown Artist"
-  const displayArtist = formatArtists(rawArtist)
-  const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
-  const rawCover = song.cover || song.coverImageUrl;
-  const displayCover = rawCover
-      ? rawCover.startsWith('/uploads/') ? `${API_BASE}${rawCover}` : rawCover
-      : "/cover.svg"
-  const displayDuration = typeof song.duration === 'number' ? formatTime(song.duration) : (song.duration || "0:00")
-  const displayGenre = song.genre
 
   return (
     <>
       <div
-        className={`tile group ${
-          !isEditMode ? 'cursor-pointer' : ''
-        } ${isCurrentSong ? 'ring-2 ring-purple-500' : ''} ${showMenu ? 'relative z-20' : ''}`}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onClick={handleCardClick}
-        title={!isEditMode ? (isAuthenticated ? (isPlaying ? "Pause" : "Play") : "Sign in to play music") : undefined}
+        className={`tile group relative has-[[aria-expanded=true]]:z-20 ${isEditMode ? '' : 'cursor-pointer'} ${isCurrent ? 'ring-2 ring-purple-500' : ''}`}
+        onClick={(event) => { if (!isEditMode && !event.target.closest('button')) play() }}
       >
         <SongCover
-          displayCover={displayCover}
-          displayTitle={displayTitle}
-          isUploaded={isUploaded}
-          displayGenre={displayGenre}
-          status={song.status}
-          isInQueue={isInQueue}
-          isCurrentSong={isCurrentSong}
-          isEditMode={isEditMode}
-          isHovered={isHovered}
-          isPlaying={isPlaying}
+          song={song}
           isAuthenticated={isAuthenticated}
-          isFavorite={isFavorite}
-          onEditClick={handleEditClick}
-          onDeleteClick={handleDeleteClick}
-          onPlayPause={handlePlayPause}
-          onFavorite={handleFavorite}
+          isPlaying={isPlaying}
+          isFavorite={isAuthenticated && isFavorite}
+          isWaiting={isInQueue && !isCurrent}
+          editing={isEditMode ? editing : null}
+          onPlay={play}
+          onFavorite={toggleFavorite}
         />
 
-        <SongInfo
-          displayTitle={displayTitle}
-          displayArtist={displayArtist}
-          rawArtist={rawArtist}
-          displayDuration={displayDuration}
-          isCurrentSong={isCurrentSong}
-          isEditMode={isEditMode}
-          isAuthenticated={isAuthenticated}
-          showMenu={showMenu}
-          menuRef={menuRef}
-          onMenuToggle={handleMenuToggle}
-          onMenuOption={handleMenuOptionIntercept}
-          canRemoveFromPlaylist={Boolean(onRemoveFromPlaylist)}
-          onAuthRequired={onAuthRequired}
-          isInQueue={isInQueue}
-          isUploaded={isUploaded}
-        />
+        <h3 className={`font-sans font-semibold tracking-normal text-sm truncate ${isCurrent ? 'text-purple-700 dark:text-purple-400' : ''}`} title={song.title}>{song.title}</h3>
+        <p className="text-xs truncate text-gray-600 dark:text-gray-400" title={song.artist}>{shortArtists(song.artist)}</p>
+        <div className="flex items-center justify-between pt-1">
+          <span className="text-xs tabular-nums text-gray-600 dark:text-gray-400">{song.duration}</span>
+          {!isEditMode && (
+            <SongMenu
+              song={song}
+              isInQueue={isInQueue}
+              editing={song.isUploaded ? editing : null}
+              onRemoveFromPlaylist={onRemoveFromPlaylist && (() => onRemoveFromPlaylist(song))}
+            />
+          )}
+        </div>
       </div>
 
-      <ConfirmModal
-        isOpen={showDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
-        onConfirm={confirmDelete}
-        title="Delete Song"
-        confirmText="Delete"
-        message={<>Delete <b className="text-gray-900 dark:text-white">{displayTitle}</b>? This cannot be undone. The song also leaves every playlist and the queue.</>}
-      />
+      {isDeleting && (
+        <ConfirmModal title="Delete Song" confirmText="Delete" onConfirm={confirmDelete} onClose={() => setIsDeleting(false)}>
+          Delete <b>{song.title}</b>? This cannot be undone. The song also leaves every playlist and the queue.
+        </ConfirmModal>
+      )}
     </>
   )
 }

@@ -1,49 +1,28 @@
-import { useRef, useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react'
 
-export function useDragScroll() {
-  const ref = useRef(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeft, setScrollLeft] = useState(0);
+/** Lets a mouse drag a sideways list, like a finger does. */
+export const useDragScroll = () => {
+  const ref = useRef(null)
 
   useEffect(() => {
-    const ele = ref.current;
-    if (!ele) return;
-
-    const handleMouseDown = (e) => {
-      setIsDragging(true);
-      setStartX(e.pageX - ele.offsetLeft);
-      setScrollLeft(ele.scrollLeft);
-    };
-
-    const handleMouseLeave = () => {
-      setIsDragging(false);
-    };
-
-    const handleMouseUp = () => {
-      setIsDragging(false);
-    };
-
-    const handleMouseMove = (e) => {
-      if (!isDragging) return;
-      e.preventDefault();
-      const x = e.pageX - ele.offsetLeft;
-      const walk = (x - startX) * 2; // Scroll-fast
-      ele.scrollLeft = scrollLeft - walk;
-    };
-
-    ele.addEventListener('mousedown', handleMouseDown);
-    ele.addEventListener('mouseleave', handleMouseLeave);
-    ele.addEventListener('mouseup', handleMouseUp);
-    ele.addEventListener('mousemove', handleMouseMove);
-
+    const list = ref.current
+    let from = null // { x, scrollLeft } while the button is down
+    const down = (event) => { from = { x: event.pageX, scrollLeft: list.scrollLeft } }
+    const up = () => { from = null }
+    const move = (event) => {
+      if (!from) return
+      event.preventDefault()
+      list.scrollLeft = from.scrollLeft - (event.pageX - from.x) * 2
+    }
+    list.addEventListener('mousedown', down)
+    list.addEventListener('mousemove', move)
+    window.addEventListener('mouseup', up)
     return () => {
-      ele.removeEventListener('mousedown', handleMouseDown);
-      ele.removeEventListener('mouseleave', handleMouseLeave);
-      ele.removeEventListener('mouseup', handleMouseUp);
-      ele.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, [isDragging, startX, scrollLeft]);
+      list.removeEventListener('mousedown', down)
+      list.removeEventListener('mousemove', move)
+      window.removeEventListener('mouseup', up)
+    }
+  }, [])
 
-  return { ref, isDragging };
+  return ref
 }

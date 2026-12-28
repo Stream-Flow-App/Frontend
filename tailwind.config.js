@@ -12,12 +12,6 @@ export default {
         short: { raw: '(max-height: 500px) and (min-width: 640px)' },
       },
       colors: {
-        'oled': '#05050A',
-        'aurora-violet': '#8B5CF6',
-        'aurora-cyan': '#06B6D4',
-        'aurora-pink': '#EC4899',
-        'surface-panel': 'rgba(255, 255, 255, 0.03)',
-        'surface-border': 'rgba(255, 255, 255, 0.08)',
         gray: {
           50: '#F9FAFB',
           100: '#F3F4F6',
@@ -36,40 +30,19 @@ export default {
         display: ['Syne', 'sans-serif'],
       },
       animation: {
-        'star-movement-bottom': 'star-movement-bottom linear infinite alternate',
-        'star-movement-top': 'star-movement-top linear infinite alternate',
         'blob': 'blob 7s infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'shimmer': 'shimmer 2s linear infinite',
+        'fade-in': 'fade-in 150ms ease-out',
+        'slide-in': 'slide-in 200ms ease-out',
       },
       keyframes: {
-        'star-movement-bottom': {
-          '0%': { transform: 'translate(0%, 0%)', opacity: '1' },
-          '100%': { transform: 'translate(-100%, 0%)', opacity: '0' },
-        },
-        'star-movement-top': {
-          '0%': { transform: 'translate(0%, 0%)', opacity: '1' },
-          '100%': { transform: 'translate(100%, 0%)', opacity: '0' },
-        },
         blob: {
-          '0%': { transform: 'translate(0px, 0px) scale(1)' },
+          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
           '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
           '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-          '100%': { transform: 'translate(0px, 0px) scale(1)' },
         },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        shimmer: {
-          '0%': { backgroundPosition: '-1000px 0' },
-          '100%': { backgroundPosition: '1000px 0' },
-        }
+        'fade-in': { from: { opacity: '0' } },
+        'slide-in': { from: { opacity: '0', transform: 'translateX(1rem)' } },
       },
-      boxShadow: {
-        'ambient': '0 0 40px -10px var(--tw-shadow-color)',
-        'island': '0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255,255,255,0.05)',
-      }
     },
   },
   plugins: [],

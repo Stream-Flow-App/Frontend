@@ -1,298 +1,92 @@
-import React, { useCallback, useEffect, useState, useRef } from 'react'
-import { useMusic } from '../../context/MusicContext'
-import { useAudioPlayer } from '../../hooks/audioHooks'
-// Removed unused formatTime import
-import { incrementListenTimes, reportListenProgress } from '../../utils/apiUtils'
-import PlayerControls from './PlayerControls'
+import { useEffect, useRef } from 'react'
+import { ListMusic, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react'
+import { useMusic } from '../../context/useMusic'
+import { useAudioElement } from '../../hooks/useAudioElement'
+import { useListenReport } from '../../hooks/useListenReport'
+import { hasNextSong, hasPreviousSong } from '../../utils/queue'
+import { IconButton } from '../common/Button'
+import NowPlaying from './NowPlaying'
 import SeekBar from './SeekBar'
-import SongInfo from './SongInfo'
-import VolumeControl from './VolumeControl'
-import RightSidebarToggle from './RightSidebarToggle'
+import Volume from './Volume'
 
-export default function AudioPlayer({ onToggleRightSidebar, isRightSidebarOpen }) {
-  const { state, dispatch, playNext, playPrevious, toggleShuffle, toggleRepeat, hasNext, hasPrevious, handleToggleFavorite } = useMusic()
-  const { currentSong, isPlaying, volume, currentTime, duration, isShuffled, repeatMode, isSkipping } = state
+/** Connects the sound to the state: the state says what should happen, the element does it. */
+const usePlayer = () => {
+  const { state, dispatch } = useMusic()
+  const { currentSong, isPlaying, repeatMode } = state
+  const { countPlay, countTime } = useListenReport(currentSong)
+  const elementRef = useRef(null)
+  const setPlaying = (payload) => dispatch({ type: 'SET_PLAYING', payload })
 
-  const audioPlayerRef = React.useRef(null)
-  const countedSongIdRef = useRef(null)
-  const lastTimeRef = useRef(0)
-  const accumulatedSecondsRef = useRef(0)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => { setMounted(true) }, [])
-
-  // Handle audio events
-  const handleTimeUpdate = useCallback((time, dur) => {
-    // Track duration listening progress
-    const delta = time - lastTimeRef.current
-    if (delta > 0 && delta < 2) {
-      accumulatedSecondsRef.current += delta
-      if (accumulatedSecondsRef.current >= 10) {
-        if (currentSong) {
-          const songId = currentSong._id || currentSong.id
-          reportListenProgress(songId, Math.floor(accumulatedSecondsRef.current))
-        }
-        accumulatedSecondsRef.current = 0
-      }
-    }
-    lastTimeRef.current = time
-
+  const seek = (time) => {
+    elementRef.current.seek(time)
     dispatch({ type: 'SET_TIME', payload: time })
-    if (dur && dur !== Infinity && !isNaN(dur)) {
-      dispatch({ type: 'SET_DURATION', payload: dur })
-    }
-  }, [dispatch, currentSong])
-
-  const handleEnded = useCallback(() => {
-    console.log('🎵 Audio ended in player')
-    dispatch({ type: 'SET_SKIPPING', payload: false })
-    
-    if (repeatMode === 'one') {
-      console.log('🔁 Repeating current song')
-      if (audioPlayerRef.current) {
-        audioPlayerRef.current.seek(0)
-        audioPlayerRef.current.play()
-      }
-      dispatch({ type: 'SET_TIME', payload: 0 })
-      dispatch({ type: 'SET_PLAYING', payload: true })
-    } else if (hasNext()) {
-      console.log('⏭️ Playing next song')
-      setTimeout(() => playNext(), 100)
-    } else {
-      console.log('⏹️ No next song, stopping')
-      dispatch({ type: 'SET_PLAYING', payload: false })
-      dispatch({ type: 'SET_TIME', payload: 0 })
-    }
-  }, [dispatch, repeatMode, hasNext, playNext])
-
-  const handleError = useCallback((error) => {
-    console.error('🚫 Audio player error:', error)
-    dispatch({ type: 'SET_PLAYING', payload: false })
-  }, [dispatch])
-
-  // Initialize audio player hook
-  const audioPlayer = useAudioPlayer(currentSong, currentTime, volume, handleTimeUpdate, handleEnded, handleError)
-  
-  React.useEffect(() => {
-    audioPlayerRef.current = audioPlayer
-  }, [audioPlayer])
-
-  // ENHANCED: Sync playing state with audio element
-  useEffect(() => {
-    const syncAudioState = async () => {
-      if (!currentSong) {
-        console.log('🎵 No current song, pausing audio')
-        audioPlayer.pause()
-        return
-      }
-
-      if (isPlaying) {
-        console.log('🎵 State says playing, starting audio for:', currentSong.title)
-        const success = await audioPlayer.play()
-        
-        // Increment play count if playing a new song
-        if (success && currentSong) {
-          const songId = currentSong._id || currentSong.id
-          if (songId && songId !== countedSongIdRef.current) {
-            countedSongIdRef.current = songId
-            incrementListenTimes(songId).catch(err => console.error("Failed to increment play count:", err))
-          }
-        }
-        
-        if (!success) {
-          console.error('🚫 Failed to start audio playback')
-          dispatch({ type: 'SET_PLAYING', payload: false })
-        }
-      } else {
-        console.log('🎵 State says paused, pausing audio')
-        audioPlayer.pause()
-      }
-    }
-
-    syncAudioState()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPlaying, currentSong, dispatch])
-
-  // Audio controls
-  const handlePlayPause = useCallback(async () => {
-    if (!currentSong) {
-      console.log('🚫 No current song to play')
-      return
-    }
-
-    console.log('🎵 AudioPlayer play/pause clicked', { isPlaying, currentSong: currentSong.title })
-
-    if (isPlaying) {
-      audioPlayer.pause()
-      dispatch({ type: 'SET_PLAYING', payload: false })
-    } else {
-      const success = await audioPlayer.play()
-      if (success) {
-        dispatch({ type: 'SET_PLAYING', payload: true })
-      } else {
-        console.error('🚫 Failed to play audio')
-      }
-    }
-  }, [currentSong, isPlaying, audioPlayer, dispatch])
-
-  const handleSeek = useCallback((time) => {
-    console.log('⏭️ Seeking to:', time)
-    audioPlayer.seek(time)
-    dispatch({ type: 'SET_TIME', payload: time })
-  }, [audioPlayer, dispatch])
-
-  const handleVolumeChange = useCallback((newVolume) => {
-    console.log('🔊 Volume change:', newVolume)
-    audioPlayer.setVolume(newVolume)
-    dispatch({ type: 'SET_VOLUME', payload: newVolume })
-  }, [audioPlayer, dispatch])
-
-  // Skip handlers
-  const handleSkipNext = useCallback(() => {
-    if (isSkipping || !hasNext()) return
-    console.log('⏭️ Skipping to next song')
-    audioPlayer.pause()
-    playNext()
-  }, [isSkipping, hasNext, audioPlayer, playNext])
-
-  const handleSkipPrevious = useCallback(() => {
-    if (isSkipping || !hasPrevious()) return
-    console.log('⏮️ Skipping to previous song')
-    audioPlayer.pause()
-    playPrevious()
-  }, [isSkipping, hasPrevious, audioPlayer, playPrevious])
-
-  // Favorite handler
-  const handleFavorite = useCallback(() => {
-    if (!currentSong) return
-    handleToggleFavorite(currentSong)
-  }, [currentSong, handleToggleFavorite])
-
-  // Volume handlers
-  const handleMute = useCallback(() => {
-    const newVolume = volume > 0 ? 0 : 0.7
-    handleVolumeChange(newVolume)
-  }, [volume, handleVolumeChange])
-
-  // Volume control state
-  const [showVolumeSlider, setShowVolumeSlider] = React.useState(false)
-  const [isMobile, setIsMobile] = React.useState(false)
-  const volumeButtonRef = React.useRef(null)
-  const volumeModalRef = React.useRef(null)
-
-  // Detect mobile
-  React.useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640)
-    }
-    
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
-
-  // Handle volume dropdown clicks
-  React.useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        volumeModalRef.current && !volumeModalRef.current.contains(event.target) &&
-        volumeButtonRef.current && !volumeButtonRef.current.contains(event.target)
-      ) {
-        setShowVolumeSlider(false)
-      }
-    }
-
-    if (showVolumeSlider) {
-      document.addEventListener('mousedown', handleClickOutside)
-      document.addEventListener('touchstart', handleClickOutside)
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('touchstart', handleClickOutside)
-    }
-  }, [showVolumeSlider])
-
-  useEffect(() => {
-    if (currentSong) {
-      accumulatedSecondsRef.current = 0
-      lastTimeRef.current = 0
-    }
-  }, [currentSong])
-
-  if (!mounted || !currentSong) {
-    return null
   }
 
-    return (
-      <>
-        <div className="glass-panel relative px-2 py-1.5 sm:px-4 lg:px-6 short:py-1 w-full rounded-2xl sm:rounded-3xl">
-        <div className="flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
-          
-          {/* Song Info + Favorite */}
-          <SongInfo 
-            currentSong={currentSong}
-            isFavorite={state.favorites.some(fav => (fav.id || fav._id) === (currentSong.id || currentSong._id))}
-            onFavorite={handleFavorite}
-            onOpenQueue={onToggleRightSidebar}
-          />
+  const element = useAudioElement({
+    song: currentSong,
+    startTime: state.currentTime,
+    volume: state.volume,
+    onTime: (time, duration) => {
+      countTime(time)
+      dispatch({ type: 'SET_TIME', payload: time })
+      dispatch({ type: 'SET_DURATION', payload: duration })
+    },
+    onEnded: () => {
+      if (repeatMode === 'one') {
+        seek(0)
+        elementRef.current.play()
+      } else if (hasNextSong(state)) {
+        dispatch({ type: 'PLAY_NEXT' })
+      } else {
+        setPlaying(false)
+        dispatch({ type: 'SET_TIME', payload: 0 })
+      }
+    },
+    onError: (error) => {
+      console.error('The song cannot be played:', error)
+      setPlaying(false)
+    },
+  })
+  useEffect(() => { elementRef.current = element })
 
-          {/* Controls Section */}
-          <div className="flex flex-col min-w-0">
-            <PlayerControls
-              isPlaying={isPlaying}
-              isShuffled={isShuffled}
-              repeatMode={repeatMode}
-              isSkipping={isSkipping}
-              hasNext={hasNext}
-              hasPrevious={hasPrevious}
-              onPlayPause={handlePlayPause}
-              onSkipNext={handleSkipNext}
-              onSkipPrevious={handleSkipPrevious}
-              onShuffle={toggleShuffle}
-              onRepeat={toggleRepeat}
-            />
+  const { play, pause } = element
+  useEffect(() => {
+    if (!isPlaying) return pause()
+    play().then((plays) => {
+      if (plays) countPlay()
+      else dispatch({ type: 'SET_PLAYING', payload: false })
+    })
+  }, [isPlaying, currentSong, play, pause, countPlay, dispatch])
 
-            <SeekBar
-              currentTime={currentTime}
-              duration={duration}
-              onSeek={handleSeek}
-              isSkipping={isSkipping}
-            />
-          </div>
+  return { state, dispatch, seek }
+}
 
-          {/* Right Controls */}
-          <div className="hidden sm:flex items-center gap-1 lg:gap-2 justify-end">
-            <RightSidebarToggle
-              isOpen={isRightSidebarOpen}
-              onToggle={onToggleRightSidebar}
-            />
+const REPEAT = { off: 'Off', all: 'All', one: 'One' }
 
-            <VolumeControl
-              volume={volume}
-              isMobile={isMobile}
-              showSlider={showVolumeSlider}
-              onVolumeChange={handleVolumeChange}
-              onMute={handleMute}
-              onToggleSlider={() => setShowVolumeSlider(!showVolumeSlider)}
-              refs={{
-                button: volumeButtonRef,
-                modal: volumeModalRef
-              }}
-            />
-          </div>
+export default function AudioPlayer({ isQueueOpen, onToggleQueue }) {
+  const { state, dispatch, seek } = usePlayer()
+  const { currentSong, isPlaying, isShuffled, repeatMode } = state
+  const act = (type) => () => dispatch({ type })
+
+  return (
+    <div className="glass-panel relative px-2 py-1.5 sm:px-4 lg:px-6 short:py-1 w-full rounded-2xl sm:rounded-3xl flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
+      <NowPlaying song={currentSong} onOpenQueue={onToggleQueue} />
+
+      <div className="flex flex-col min-w-0">
+        <div className="flex items-center justify-center gap-2 sm:gap-1 lg:gap-3">
+          <IconButton size="lg" label="Shuffle" icon={Shuffle} active={isShuffled} aria-pressed={isShuffled} onClick={act('TOGGLE_SHUFFLE')} />
+          <IconButton size="lg" label="Previous song" icon={SkipBack} onClick={act('PLAY_PREVIOUS')} disabled={!hasPreviousSong(state)} />
+          <IconButton size="lg" kind="primary" label={isPlaying ? 'Pause' : 'Play'} icon={isPlaying ? Pause : Play} onClick={act('TOGGLE_PLAY')} />
+          <IconButton size="lg" label="Next song" icon={SkipForward} onClick={act('PLAY_NEXT')} disabled={!hasNextSong(state)} />
+          <IconButton size="lg" label={`Repeat: ${REPEAT[repeatMode]}`} icon={repeatMode === 'one' ? Repeat1 : Repeat} active={repeatMode !== 'off'} onClick={act('TOGGLE_REPEAT')} />
         </div>
+        <SeekBar currentTime={state.currentTime} duration={state.duration} onSeek={seek} />
       </div>
 
-      {/* Loading/Skipping Indicator */}
-      {isSkipping && (
-        <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 bg-black/50 text-white px-4 py-2 rounded-lg">
-          <div className="flex items-center space-x-2">
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-            <span className="text-sm">Loading...</span>
-          </div>
-        </div>
-      )}
-    </>
+      <div className="hidden sm:flex items-center gap-1 lg:gap-2 justify-end">
+        <IconButton size="lg" label="Queue" icon={ListMusic} active={isQueueOpen} aria-expanded={isQueueOpen} onClick={onToggleQueue} />
+        <Volume value={state.volume} onChange={(payload) => dispatch({ type: 'SET_VOLUME', payload })} />
+      </div>
+    </div>
   )
 }

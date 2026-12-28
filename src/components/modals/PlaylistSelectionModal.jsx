@@ -1,123 +1,88 @@
-import { smallImage, NO_COVER, onCoverError } from "../../utils/smallImage"
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
-import Modal from '../common/Modal'
-import { useMusic } from '../../context/MusicContext'
-import { showErrorToast, showSuccessToast } from '../../utils/toastUtils'
-import { reasonOf } from '../../utils/libraryUtils'
+import { useMusic } from '../../context/useMusic'
+import { idOf, isSame } from '../../utils/idOf'
+import { reasonOf, songsIn } from '../../utils/libraryUtils'
+import { count } from '../../utils/text'
+import { showErrorToast, showSuccessToast } from '../../utils/toast'
+import { Badge } from '../common/Badge'
 import { Button } from '../common/Button'
+import { Checkbox, TextField } from '../common/Field'
+import Modal from '../common/Modal'
+import PickRow from '../common/PickRow'
+import { RowCover, RowIcon } from '../common/Picture'
+import { Note } from '../common/Text'
 
-export default function PlaylistSelectionModal() {
-  const { state, closePlaylistModal, createPlaylist, addSongToPlaylist, fetchPlaylists } = useMusic()
-  const [newPlaylistName, setNewPlaylistName] = useState('')
+const has = (playlist, song) => (playlist.audio || playlist.songs || []).some((entry) => isSame(entry, song))
+
+function NewPlaylistForm({ isBusy, onCreate, onCancel }) {
+  const [name, setName] = useState('')
   const [isPublic, setIsPublic] = useState(false)
-  const [isCreating, setIsCreating] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const submit = (event) => {
+    event.preventDefault()
+    onCreate({ name: name.trim(), description: '', isPublic })
+  }
+  return (
+    <form onSubmit={submit} className="pb-5 mb-3 space-y-3 border-b border-gray-200 dark:border-white/10">
+      <TextField hiddenLabel label="Playlist name" placeholder="Playlist name" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} disabled={isBusy} autoFocus />
+      <Checkbox checked={isPublic} onChange={setIsPublic}>Make playlist public</Checkbox>
+      <div className="flex justify-end gap-3">
+        <Button kind="secondary" onClick={onCancel} disabled={isBusy}>Cancel</Button>
+        <Button type="submit" disabled={!name.trim()} busy={isBusy}>Create</Button>
+      </div>
+    </form>
+  )
+}
 
-  const isOpen = state.playlistModal?.isOpen
-  const song = state.playlistModal?.song
+/** Puts a song in one of my playlists, or in a new one. */
+export default function PlaylistSelectionModal({ song }) {
+  const { state, dispatch, createPlaylist, addSongToPlaylist, fetchPlaylists } = useMusic()
+  const [isCreating, setIsCreating] = useState(false)
+  const [isBusy, setIsBusy] = useState(false)
 
   useEffect(() => {
-    if (isOpen) {
-      fetchPlaylists().catch(() => showErrorToast('Could not load your playlists'))
-      setIsCreating(false)
-      setNewPlaylistName('')
-      setIsPublic(false)
-    }
-  }, [isOpen, fetchPlaylists])
+    fetchPlaylists().catch(() => showErrorToast('Could not load your playlists'))
+  }, [fetchPlaylists])
 
-  if (!isOpen || !song) return null
+  const close = () => dispatch({ type: 'CHOOSE_PLAYLIST_FOR', payload: null })
+  const attempt = async (action, done, failed) => {
+    setIsBusy(true)
+    try {
+      await action()
+      showSuccessToast(done)
+      close()
+    } catch (error) {
+      showErrorToast(reasonOf(error, failed))
+      setIsBusy(false)
+    }
+  }
+  const create = (details) => attempt(() => createPlaylist({ ...details, audio: [idOf(song)] }), `Added to "${details.name}"`, 'Failed to create the playlist')
+  const addTo = (playlist) => attempt(() => addSongToPlaylist(idOf(playlist), idOf(song)), 'Added to the playlist', 'Failed to add the song')
 
   // A saved album follows the artist's album, so songs cannot be added to it
-  const playlists = state.playlists.filter((p) => !p.isSavedAlbum)
-
-  const handleClose = () => {
-    closePlaylistModal()
-  }
-
-  const handleCreatePlaylist = async (e) => {
-    e.preventDefault()
-    if (!newPlaylistName.trim()) return
-
-    try {
-      setLoading(true)
-      await createPlaylist(newPlaylistName.trim(), "", isPublic, [song.id || song._id])
-      showSuccessToast(`Added to "${newPlaylistName.trim()}"`)
-      handleClose()
-    } catch (error) {
-      showErrorToast(reasonOf(error, 'Failed to create the playlist'))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleAddToPlaylist = async (playlistId) => {
-    try {
-      setLoading(true)
-      await addSongToPlaylist(playlistId, song.id || song._id)
-      showSuccessToast('Added to the playlist')
-      handleClose()
-    } catch (error) {
-      showErrorToast(reasonOf(error, 'Failed to add the song'))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const playlists = state.playlists.filter((playlist) => !playlist.isSavedAlbum)
 
   return (
-    <Modal title="Add to Playlist" size="sm" onClose={handleClose} busy={loading} closeOnBackdrop={!isCreating}>
-      {!isCreating ? (
-        <button
-          onClick={() => setIsCreating(true)}
-          className="w-full flex items-center gap-3 p-2 mb-3 rounded-xl border border-dashed border-gray-300 dark:border-white/20 hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors text-left text-sm font-medium"
-        >
-          <span className="w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-            <Plus className="w-5 h-5" />
-          </span>
-          New Playlist
-        </button>
-      ) : (
-        <form onSubmit={handleCreatePlaylist} className="pb-5 mb-3 space-y-4 border-b border-gray-200 dark:border-white/10">
-          <input type="text" autoFocus aria-label="Playlist name" placeholder="Playlist name" value={newPlaylistName} onChange={(e) => setNewPlaylistName(e.target.value)} maxLength={30} className="field" disabled={loading} />
-          <label className="flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
-            <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} className="w-4 h-4 accent-purple-600" />
-            Make playlist public
-          </label>
-          <div className="flex justify-end gap-3">
-            <Button kind="secondary" onClick={() => setIsCreating(false)} disabled={loading}>Cancel</Button>
-            <Button type="submit" disabled={!newPlaylistName.trim() || loading}>Create</Button>
-          </div>
-        </form>
-      )}
-
+    <Modal title="Add to Playlist" size="sm" onClose={close} busy={isBusy} closeOnBackdrop={!isCreating}>
+      {isCreating
+        ? <NewPlaylistForm isBusy={isBusy} onCreate={create} onCancel={() => setIsCreating(false)} />
+        : <PickRow picture={<RowIcon icon={Plus} />} title="New Playlist" onClick={() => setIsCreating(true)} className="mb-3 border border-dashed border-gray-300 dark:border-white/20" />}
       <div className="space-y-1">
         {playlists.map((playlist) => {
-          const tracks = playlist.audio || playlist.songs || []
-          const isAdded = tracks.some((t) => (t._id || t.id || t) === (song._id || song.id))
+          const isAdded = has(playlist, song)
           return (
-            <button
-              key={playlist._id || playlist.id}
-              onClick={() => handleAddToPlaylist(playlist._id || playlist.id)}
-              disabled={isAdded || loading}
-              className="pick-row disabled:cursor-not-allowed disabled:hover:bg-transparent"
-            >
-              <img
-                src={playlist.cover && playlist.cover !== 'No Cover' ? smallImage(playlist.cover, 160) : NO_COVER}
-                onError={onCoverError}
-                alt=""
-                className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
-              />
-              <span className="flex-1 min-w-0">
-                <span className="block text-sm font-semibold truncate">{playlist.name}</span>
-                <span className="block text-xs text-gray-600 dark:text-gray-400">{tracks.length} {tracks.length === 1 ? 'song' : 'songs'}</span>
-              </span>
-              {isAdded && <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Added</span>}
-            </button>
+            <PickRow
+              key={idOf(playlist)}
+              picture={<RowCover of={playlist} />}
+              title={playlist.name}
+              note={count(songsIn(playlist).count, 'song')}
+              end={isAdded && <Badge tone="green">Added</Badge>}
+              onClick={() => addTo(playlist)}
+              disabled={isAdded || isBusy}
+            />
           )
         })}
-        {playlists.length === 0 && !isCreating && (
-          <p className="py-4 text-center text-sm text-gray-600 dark:text-gray-400">You don't have any playlists yet.</p>
-        )}
+        {playlists.length === 0 && !isCreating && <Note className="py-4 text-center">You don&apos;t have any playlists yet.</Note>}
       </div>
     </Modal>
   )

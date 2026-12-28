@@ -1,279 +1,97 @@
-import { smallImage, NO_COVER, onCoverError } from "../../utils/smallImage"
-import { isOwnedBy, savedCopyOf, reasonOf } from "../../utils/libraryUtils"
-import { useEffect, useState, useCallback } from "react"
-import { useParams, useNavigate } from "react-router-dom"
-import { PuffLoader } from 'react-spinners'
-import { Disc, Music, Save, Edit2, Play, Pause, Trash2 } from "lucide-react"
-import EditAlbumModal from "../uploads/EditAlbumModal.jsx"
-import ConfirmModal from "../common/ConfirmModal"
-import DataTable, { PlayCover, RowTitle } from "../common/DataTable"
+import { useCallback, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { Music, Pause, Play, Save, Trash2 } from 'lucide-react'
+import { fetchAlbum } from '../../api/albums'
+import { useAuth } from '../../context/useAuth'
+import { useMusic } from '../../context/useMusic'
+import { useLoad } from '../../hooks/useLoad'
+import { usePlaySong } from '../../hooks/usePlaySong'
+import { idOf, isSame } from '../../utils/idOf'
+import { descriptionOf, reasonOf, savedCopyOf, songsIn } from '../../utils/libraryUtils'
+import { count } from '../../utils/text'
+import { showErrorToast, showSuccessToast } from '../../utils/toast'
+import { PictureHeader } from '../common/Banner'
+import { Button, IconButton } from '../common/Button'
+import { PageLoader } from '../common/Loading'
+import Notice from '../common/Notice'
+import { Cover } from '../common/Picture'
+import { EmptyState, ErrorState } from '../common/States'
+import { Note } from '../common/Text'
+import AlbumSongs from './AlbumSongs'
 
-import { useAuth } from "../../context/AuthContext"
-import { useMusic, MUSIC_ACTIONS, createMusicAction } from "../../context/MusicContext"
-import { showToast } from "../../utils/toastUtils"
+/** Puts the album in my library or takes it out. */
+const useSavedAlbum = (album) => {
+  const { state, createPlaylist, deletePlaylist, fetchPlaylists } = useMusic()
+  const [isBusy, setIsBusy] = useState(false)
+  const copy = savedCopyOf(idOf(album), state.playlists)
 
-import * as albumUtils from "../../utils/albumUtils"
-import { transformApiSong, formatDurationFromMs } from "../../utils/apiUtils"
-import * as playlistUtils from "../../utils/playlistUtils"
-import { Button, IconButton } from "../common/Button"
-
-export default function AlbumPage() {
-  const { albumId } = useParams()
-  const navigate = useNavigate()
-  
-  const [albumData, setAlbumData] = useState(null)
-  const [songs, setSongs] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
-
-  const [artistName, setArtistName] = useState('Various Artists')
-  const [albumName, setAlbumName] = useState('Unknown Album')
-  const [albumDescription, setAlbumDescription] = useState('')
-  const [albumCover, setAlbumCover] = useState(null)
-  const [isSaving, setIsSaving] = useState(false)
-  const [showEditModal, setShowEditModal] = useState(false)
-  
-  const { isAuthenticated, user } = useAuth()
-  const { createPlaylist, deletePlaylist, fetchPlaylists, state, dispatch } = useMusic()
-
-  const savedAlbumPlaylist = savedCopyOf(albumId, state.playlists)
-  const isSaved = !!savedAlbumPlaylist
-
-  // Check if owner
-  const isOwner = isOwnedBy(albumData, user)
-
-  const loadAlbum = useCallback(async () => {
+  const toggle = async () => {
+    setIsBusy(true)
     try {
-      setLoading(true)
-      setError(null)
-      const data = await albumUtils.fetchAlbumById(albumId)
-      if (data && data.success && data.album) {
-        const album = data.album
-        setAlbumData(album)
-        const rawTracks = album.audio || album.songs || []
-        const transformedTracks = rawTracks.map(song => {
-          if (!song || typeof song !== 'object') return null
-          if (song.url) return song
-          if (song._id) return transformApiSong(song)
-          return null
-        }).filter(Boolean)
-        setSongs(transformedTracks)
-        setAlbumName(album.name || 'Unknown Album')
-        setAlbumDescription(album.description || '')
-        if (album.cover && album.cover !== 'No Cover') {
-          setAlbumCover(album.cover)
-        } else if (transformedTracks.length > 0) {
-          setAlbumCover(transformedTracks[0].cover || null)
-        }
-        const artists = Array.from(new Set(transformedTracks.map(s => s.artist || s.singer).filter(Boolean)))
-        setArtistName(artists.length > 0 ? artists.join(', ') : 'Unknown Artist')
-      } else {
-        setError('Album not found.')
-      }
-    } catch (err) {
-      console.error(err)
-      setError('Failed to load album.')
-    } finally {
-      setLoading(false)
-    }
-  }, [albumId])
-
-  useEffect(() => { if (albumId) loadAlbum() }, [albumId, loadAlbum])
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('edit') === 'true') {
-      setShowEditModal(true);
-    }
-  }, []);
-  const handlePlaySong = (song) => {
-    if (!isAuthenticated) {
-      window.dispatchEvent(new CustomEvent('auth:required'))
-      return
-    }
-    const currentId = (state.currentSong?.id || state.currentSong?._id)
-    const songId = song.id || song._id
-    if (currentId === songId) {
-      dispatch(createMusicAction(MUSIC_ACTIONS.TOGGLE_PLAY))
-    } else {
-      dispatch(createMusicAction(MUSIC_ACTIONS.PLAY_SONG, { song, playlist: songs }))
-    }
-  }
-
-  const handleSaveAlbum = async () => {
-    if (!isAuthenticated) { window.dispatchEvent(new CustomEvent('auth:required')); return }
-    try {
-      setIsSaving(true)
-      if (isSaved) {
-        await deletePlaylist(savedAlbumPlaylist._id || savedAlbumPlaylist.id)
-        showToast('Album removed from your library', 'success')
-      } else {
-        // The server copies the name, cover and songs from the album itself
-        await playlistUtils.createPlaylist({ name: albumName, originalId: albumId })
-        showToast('Album saved to your library', 'success')
-      }
+      if (copy) await deletePlaylist(idOf(copy))
+      else await createPlaylist({ name: album.name, originalId: idOf(album) }) // the server copies the cover and songs from the album itself
+      showSuccessToast(copy ? 'Album removed from your library' : 'Album saved to your library')
       fetchPlaylists().catch(() => {}) // the album itself is saved by now
-    } catch (err) {
-      console.error(err)
-      showToast(reasonOf(err, isSaved ? 'Failed to remove album' : 'Failed to save album'), 'error')
-    } finally {
-      setIsSaving(false)
+    } catch (error) {
+      showErrorToast(reasonOf(error, copy ? 'Failed to remove album' : 'Failed to save album'))
     }
+    setIsBusy(false)
   }
+  return { isSaved: Boolean(copy), isBusy, toggle }
+}
 
-  const handleDeleteAlbum = async () => {
-    setIsDeleting(true)
-    try {
-      await albumUtils.deleteAlbumAPI(albumId)
-      showToast('Album deleted successfully', 'success')
-      navigate('/uploads')
-    } catch (err) {
-      console.error(err)
-      showToast('Failed to delete album', 'error')
-      setIsDeleting(false)
-      setShowDeleteConfirm(false)
-    }
+const EDIT_NOTES = {
+  rejected: 'This edit was rejected. Listeners still see the album as it was. You can edit it again.',
+  pending: 'This edit waits for review. Until then, listeners see the album as it was.',
+}
+
+function Album({ album }) {
+  const { state, dispatch } = useMusic()
+  const { isAuthenticated } = useAuth()
+  const playSong = usePlaySong()
+  const { isSaved, isBusy, toggle } = useSavedAlbum(album)
+
+  const { songs } = songsIn(album)
+  const artists = [...new Set(songs.map((song) => song.artist))].join(', ') || 'Unknown Artist'
+  const isInPlayer = songs.length > 0 && state.originalPlaylist.length === songs.length && songs.every((song, i) => isSame(song, state.originalPlaylist[i]))
+  const isPlaying = isInPlayer && state.isPlaying
+  const playAlbum = () => {
+    if (isInPlayer) dispatch({ type: 'TOGGLE_PLAY' })
+    else if (songs.length > 0) playSong(songs[0], songs)
   }
-
-  const isPlayingAlbum = songs.length > 0 && state.originalPlaylist.length === songs.length && state.originalPlaylist.every((s, i) => (s.id || s._id) === (songs[i].id || songs[i]._id))
-
-  const handlePlayAlbum = () => {
-    if (!isAuthenticated) {
-      window.dispatchEvent(new CustomEvent('auth:required'))
-      return
-    }
-    if (songs.length === 0) return
-    
-    if (isPlayingAlbum) {
-      dispatch(createMusicAction(MUSIC_ACTIONS.TOGGLE_PLAY))
-    } else {
-      dispatch(createMusicAction(MUSIC_ACTIONS.PLAY_SONG, { song: songs[0], playlist: songs }))
-    }
-  }
-
-  if (loading) return (
-    <div className="flex-1 p-6 flex flex-col items-center justify-center min-h-[50vh]">
-      <PuffLoader color="#7C3AED" size={60} />
-      <p className="mt-4 text-gray-500 dark:text-gray-400">Loading album...</p>
-    </div>
-  )
-
-  if (error) return (
-    <div className="flex-1 p-6 flex flex-col items-center justify-center min-h-[50vh]">
-      <Disc className="w-16 h-16 text-gray-400 mb-4" />
-      <h2 className="text-2xl font-bold mb-2">Album Not Found</h2>
-      <p className="text-gray-500 dark:text-gray-400 mb-6">{error}</p>
-      <Button to="/">Go Home</Button>
-    </div>
-  )
-
-  const currentSongId = state.currentSong?.id || state.currentSong?._id
-  const isCurrent = (song) => currentSongId === (song.id || song._id)
 
   return (
     <div className="space-y-6">
-      {/* Hero Header */}
-      <div className="relative p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-purple-100 to-purple-50 dark:from-purple-900/40 dark:to-purple-900/10">
-        <div className="flex flex-col sm:flex-row items-center sm:items-end space-y-6 sm:space-y-0 sm:space-x-8">
-          
-          {/* Cover Art */}
-          <div 
-            onClick={handlePlayAlbum}
-            className="group relative w-44 h-44 sm:w-52 sm:h-52 shadow-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden flex-shrink-0 rounded-2xl cursor-pointer"
-          >
-            {albumCover
-              ? <img src={smallImage(albumCover, 640)} alt={albumName} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onError={onCoverError} />
-              : <Disc className="w-20 h-20 text-gray-300 dark:text-gray-600 transition-transform duration-500 group-hover:scale-105" />}
-            
-            {/* Play Overlay */}
-            <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 ${isPlayingAlbum && state.isPlaying ? 'opacity-100' : '[@media(hover:hover)]:opacity-0 group-hover:!opacity-100 focus-within:!opacity-100'}`}>
-              <IconButton kind="primary" size="xl" label={isPlayingAlbum && state.isPlaying ? 'Pause album' : 'Play album'} icon={isPlayingAlbum && state.isPlaying ? Pause : Play} />
+      <PictureHeader
+        kind="Album"
+        title={album.name}
+        picture={(
+          <div className="group relative w-44 h-44 sm:w-52 sm:h-52 flex-shrink-0 rounded-2xl overflow-hidden shadow-2xl">
+            <Cover of={album.cover ? album : songs[0]} width={640} alt={`${album.name} cover`} className="w-full h-full transition-transform duration-500 group-hover:scale-105" />
+            <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${isPlaying ? '' : '[@media(hover:hover)]:opacity-0 group-hover:!opacity-100 focus-within:!opacity-100'}`}>
+              <IconButton kind="primary" size="xl" label={isPlaying ? 'Pause album' : 'Play album'} icon={isPlaying ? Pause : Play} onClick={playAlbum} disabled={songs.length === 0} />
             </div>
           </div>
-          
-          {/* Info */}
-          <div className="text-center sm:text-left flex-1">
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Album</p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-2 tracking-tight">{albumName}</h1>
-            {albumDescription && albumDescription !== 'No Description' && (
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 max-w-md">{albumDescription}</p>
-            )}
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-              By <span className="font-semibold text-gray-900 dark:text-gray-200">{artistName}</span>
-              {' · '}<span>{songs.length} {songs.length === 1 ? 'track' : 'tracks'}</span>
-            </p>
-            {albumData?.isLive && (
-              <p className="text-sm text-purple-700 dark:text-purple-300 mb-3 max-w-md">
-                {albumData.status === 'rejected'
-                  ? 'This edit was rejected. Listeners still see the album as it was. You can edit it again.'
-                  : 'This edit waits for review. Until then, listeners see the album as it was.'}
-              </p>
-            )}
-            <div className="flex flex-wrap justify-center sm:justify-start gap-3">
-              {isAuthenticated && (
-                <Button kind="secondary" icon={Save} onClick={handleSaveAlbum} disabled={isSaving}>
-                  {isSaving ? 'Saving...' : isSaved ? 'Remove from Library' : 'Save to Library'}
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+        )}
+      >
+        {descriptionOf(album) && <Note className="max-w-md">{descriptionOf(album)}</Note>}
+        <Note>By <b className="font-semibold text-gray-900 dark:text-white">{artists}</b> · {count(songs.length, 'track')}</Note>
+        {isAuthenticated && (
+          <div className="pt-2"><Button kind="secondary" icon={isSaved ? Trash2 : Save} onClick={toggle} busy={isBusy}>{isSaved ? 'Remove from Library' : 'Save to Library'}</Button></div>
+        )}
+      </PictureHeader>
 
-      {/* Track List */}
-      {songs.length === 0 ? (
-        <div className="panel text-center py-14 px-4 text-gray-600 dark:text-gray-400">
-          <Music className="w-10 h-10 mx-auto mb-3 opacity-40" />
-          <p className="text-sm">No tracks in this album yet.</p>
-        </div>
-      ) : (
-        <DataTable
-          label={`Songs of ${albumName}`}
-          rows={songs}
-          keyOf={(song) => song.id || song._id}
-          isActive={isCurrent}
-          onRowClick={handlePlaySong}
-          columns={[
-            { head: '#', width: 'w-14', cell: (song, index) => <span className="inline-block w-5 text-center">{index + 1}</span> },
-            {
-              head: 'Song', main: true,
-              cell: (song, index) => (
-                <RowTitle
-                  picture={<PlayCover song={song} isPlaying={isCurrent(song) && state.isPlaying} onPlay={() => handlePlaySong(song, index)} />}
-                  title={song.title || 'Unknown'}
-                  note={song.artist || song.singer || 'Unknown Artist'}
-                  active={isCurrent(song)}
-                />
-              ),
-            },
-            { head: 'Duration', right: true, width: 'w-28', cell: (song) => <span className="tabular-nums">{formatDurationFromMs(song.durationRaw)}</span> },
-          ]}
-        />
-      )}
-
-      {showEditModal && albumData && (
-        <EditAlbumModal 
-          editAlbum={albumData} 
-          onClose={() => {
-            setShowEditModal(false)
-            loadAlbum()
-          }} 
-        />
-      )}
-
-      <ConfirmModal
-        isOpen={showDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
-        onConfirm={handleDeleteAlbum}
-        title="Delete Album"
-        message={`Are you sure you want to delete "${albumName}"? This action cannot be undone.`}
-        confirmText="Delete"
-        isDangerous={true}
-        isLoading={isDeleting}
-      />
+      {album.isLive && EDIT_NOTES[album.status] && <Notice>{EDIT_NOTES[album.status]}</Notice>}
+      {songs.length > 0
+        ? <AlbumSongs name={album.name} songs={songs} />
+        : <EmptyState icon={Music} title="No tracks in this album yet" />}
     </div>
   )
+}
+
+export default function AlbumPage() {
+  const { albumId } = useParams()
+  const { data: album, error } = useLoad(useCallback(() => fetchAlbum(albumId), [albumId]), 'The album you are looking for does not exist.')
+  if (error) return <ErrorState title="Album Not Found" action={<Button to="/">Go Home</Button>}>{error}</ErrorState>
+  return album ? <Album album={album} /> : <PageLoader>Loading album...</PageLoader>
 }

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
-import { useMusic } from '../context/MusicContext'
-import { transformApiSong } from '../utils/apiUtils'
-import { fetchPlayback, savePlayback } from '../utils/authUtils'
-import { createSongId } from '../utils/queue'
+import { useAuth } from '../context/useAuth'
+import { useMusic } from '../context/useMusic'
+import { toSong, toSongs } from '../api/shapes'
+import { fetchPlayback, savePlayback } from '../api/playback'
+import { idOf } from '../utils/idOf'
 
 const SAVE_DELAY = 1000
 const SAVE_EVERY = 30000
@@ -18,8 +18,8 @@ const TAB = (() => {
 })()
 
 const toState = (saved) => ({
-  song: transformApiSong(saved.songId),
-  queue: (saved.queue || []).map(transformApiSong).filter(Boolean),
+  song: toSong(saved.songId),
+  queue: toSongs(saved.queue),
   originalIds: saved.originalQueue || [],
   isShuffled: !!saved.isShuffled,
   currentTime: saved.currentTime || 0,
@@ -73,11 +73,11 @@ export const usePlaybackSync = () => {
     const now = stateRef.current
     if (!now.currentSong) return null
     return {
-      songId: createSongId(now.currentSong),
+      songId: idOf(now.currentSong),
       currentTime: Math.floor(now.currentTime),
-      queue: now.queue.map(createSongId),
+      queue: now.queue.map(idOf),
       isShuffled: now.isShuffled,
-      originalQueue: now.isShuffled ? now.originalPlaylist.map(createSongId) : [],
+      originalQueue: now.isShuffled ? now.originalPlaylist.map(idOf) : [],
     }
   }, [])
 
@@ -183,5 +183,5 @@ export const usePlaybackSync = () => {
     save({ force: true })
   }, [offer, save])
 
-  return { other: other && transformApiSong(other.lastPlayback.songId), continueHere, keepThis }
+  return { other: other && toSong(other.lastPlayback.songId), continueHere, keepThis }
 }

@@ -1,5 +1,5 @@
 import { Pause, Play } from 'lucide-react'
-import { onCoverError, smallImage } from '../../utils/smallImage'
+import { Cover } from './Picture'
 
 const ON_PHONE = {
   hide: 'hidden md:table-cell',
@@ -72,7 +72,7 @@ export const PlayCover = ({ song, onPlay, isPlaying = false }) => {
       aria-label={`${isPlaying ? 'Pause' : 'Play'} ${song.title}`}
       className="group/play relative w-10 h-10 rounded-lg overflow-hidden flex-shrink-0"
     >
-      <img src={smallImage(song.cover, 120)} onError={onCoverError} alt="" className="w-full h-full object-cover" />
+      <Cover of={song} width={120} className="w-full h-full" />
       <span className={`absolute inset-0 flex items-center justify-center bg-black/40 transition-opacity ${isPlaying ? '' : '[@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-visible/play:!opacity-100'}`}>
         <Sign className="text-white" size={16} fill="currentColor" />
       </span>

@@ -21,105 +21,15 @@
 
 @layer base {
     :root {
-        /* Light Mode - Frost / Alabaster */
-        --primary: 262 83% 58%; /* Purple-500 */
-        --primary-hover: 262 83% 48%; /* Purple-600 */
-        --primary-light: 262 83% 88%; /* Purple-100 */
-        --primary-dark: 262 83% 38%; /* Purple-700 */
-        
-        --secondary: 220 14% 96%; /* Gray-100 */
-        --secondary-hover: 220 14% 86%; /* Gray-200 */
-        --secondary-dark: 220 14% 14%; /* Gray-800 */
-        --secondary-darker: 220 14% 9%; /* Gray-900 */
-        
-        --accent: 217 91% 60%; /* Blue-500 */
-        --accent-hover: 217 91% 50%; /* Blue-600 */
-        --accent-light: 217 91% 90%; /* Blue-100 */
-        
-        --success: 142 76% 36%;
-        --warning: 38 92% 50%;
-        --destructive: 0 84% 60%;
-        
-        /* Background Colors - Light */
-        --background: 249 100% 98%; /* Gray-50 */
-        --background-secondary: 0 0% 100%; /* White */
-        --background-tertiary: 220 14% 96%; /* Gray-100 */
-        
-        /* Text Colors - Light */
-        --foreground: 220 14% 9%; /* Gray-900 */
-        --foreground-secondary: 220 14% 45%; /* Gray-600 */
-        --foreground-muted: 220 14% 63%; /* Gray-500 */
-        --foreground-disabled: 220 14% 75%; /* Gray-400 */
-        
-        /* Border Colors - Light */
-        --border: 220 14% 90%; /* Gray-200 */
-        --border-secondary: 220 14% 85%; /* Gray-300 */
-        --border-muted: 220 14% 95%; /* Gray-100 */
-        
-        /* Card Colors - Light */
-        --card: 0 0% 100%; /* White */
-        --card-foreground: 220 14% 9%; /* Gray-900 */
-        
-        /* Input Colors - Light */
-        --input: 220 14% 96%; /* Gray-100 */
-        --input-border: 220 14% 90%; /* Gray-200 */
-        --input-focus: 262 83% 58%;
-        
-        --ring: 262 83% 58%;
-        
-        /* Radius - Baseline increased to 16px */
-        --radius: 1rem;
-        --radius-lg: 1.5rem;
-        --radius-xl: 2rem;
-        --radius-2xl: 3rem;
+        --background: 249 100% 98%;
+        --foreground: 220 14% 9%;
+        --foreground-muted: 220 14% 63%;
     }
 
     .dark {
-        /* 2026 Aurora Deep Color System - Dark Mode (OLED Black) */
-        --primary: 262 83% 58%; /* Purple-500 */
-        --primary-hover: 262 83% 68%; /* Purple-400 */
-        --primary-light: 262 83% 20%; /* Purple-900 */
-        --primary-dark: 262 83% 78%; /* Purple-300 */
-        
-        --secondary: 240 5% 15%; /* Deep Gray */
-        --secondary-hover: 240 5% 25%;
-        --secondary-dark: 240 5% 10%;
-        --secondary-darker: 240 5% 5%;
-        
-        --accent: 191 97% 44%; /* Cyber Cyan */
-        --accent-hover: 191 97% 54%;
-        --accent-light: 191 97% 20%;
-        
-        --success: 142 76% 36%;
-        --warning: 38 92% 50%;
-        --destructive: 348 83% 47%;
-        
-        /* Background Colors - OLED Black */
-        --background: 240 11% 3%; /* #05050A */
-        --background-secondary: 240 5% 6%; /* Slightly lighter */
-        --background-tertiary: 240 5% 9%;
-        
-        /* Text Colors */
+        --background: 240 11% 3%;
         --foreground: 220 14% 98%;
-        --foreground-secondary: 220 14% 75%;
         --foreground-muted: 220 14% 50%;
-        --foreground-disabled: 220 14% 30%;
-        
-        /* Border Colors */
-        --border: 240 5% 15%;
-        --border-secondary: 240 5% 20%;
-        --border-muted: 240 5% 10%;
-        
-        /* Card Colors */
-        --card: 240 5% 6%;
-        --card-foreground: 220 14% 98%;
-        
-        /* Input Colors */
-        --input: 240 5% 9%;
-        --input-border: 240 5% 20%;
-        --input-focus: 262 83% 58%;
-        
-        --ring: 262 83% 58%;
     }
 
     html {
@@ -195,7 +105,7 @@
 }
 
 @layer components {
-    /* Glass Effect 2.0 */
+    /* The bar of the player and the messages in the corner */
     .glass-panel {
         @apply bg-white/90 dark:bg-[#1c1c1c]/90 border border-gray-200 dark:border-white/10 backdrop-blur-xl shadow-lg;
     }
@@ -217,29 +127,13 @@
 
     /* A small label for a state, with a colour next to it */
     .badge {
-        @apply inline-block px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap;
+        @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap;
     }
 
     /* As many cards in a row as fit, never fewer than two */
     .tiles {
         @apply grid gap-4 lg:gap-5;
         grid-template-columns: repeat(auto-fill, minmax(min(170px, calc(50% - 0.5rem)), 1fr));
-    }
-
-    .glass-effect {
-        @apply bg-white/5 border border-white/10 backdrop-blur-lg;
-    }
-
-    /* Gradient Text & Backgrounds */
-    .aurora-text {
-        background: linear-gradient(135deg, theme('colors.aurora-violet'), theme('colors.aurora-cyan'));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
-
-    .aurora-bg {
-        background: linear-gradient(135deg, theme('colors.aurora-violet'), theme('colors.aurora-cyan'));
     }
 
     /* A small list of choices that opens from a button (components/common/Button.jsx, MenuItem) */
@@ -261,23 +155,22 @@
     .field-label {
         @apply block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300;
     }
-
-    .card {
-        @apply glass-panel rounded-3xl;
-    }
 }
 
-/* Utilities for Seekbar */
-input[type="range"] {
-    @apply appearance-none bg-gray-300 dark:bg-white/20 h-1.5 rounded-full outline-none;
+/* The line for the place in a song and for the volume (components/common/RangeSlider.jsx) */
+.slider {
+    @apply appearance-none h-1.5 rounded-full outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900;
+    --rest: theme('colors.gray.300');
+    background: linear-gradient(to right, theme('colors.purple.600') var(--filled), var(--rest) var(--filled));
 }
-input[type="range"]::-webkit-slider-thumb {
-    @apply appearance-none w-4 h-4 rounded-full bg-aurora-violet shadow-[0_0_10px_rgba(139,92,246,0.8)] cursor-pointer transition-transform hover:scale-125;
+.dark .slider {
+    --rest: rgb(255 255 255 / 0.2);
 }
-
-.scroll-mask-x {
-    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+.slider::-webkit-slider-thumb {
+    @apply appearance-none w-4 h-4 rounded-full bg-purple-600 dark:bg-purple-500 cursor-pointer transition-transform hover:scale-125;
+}
+.slider::-moz-range-thumb {
+    @apply w-4 h-4 rounded-full border-0 bg-purple-600 dark:bg-purple-500 cursor-pointer;
 }
 
 @layer utilities {

@@ -1,116 +1,54 @@
-import { useState, useEffect } from "react"
-import { useSearchParams, useNavigate } from "react-router-dom"
-import { Formik, Field } from "formik"
-import * as Yup from "yup"
-import { Lock } from "lucide-react"
-import FormInput from "../common/FormInput"
-import { resetPasswordWithToken } from "../../utils/authUtils"
-import { newPassword } from "../../utils/passwordRule"
-import { showToast, TOAST_TYPES } from "../../utils/toastUtils"
-import { Button } from "../common/Button"
+import { useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Form, Formik } from 'formik'
+import { KeyRound } from 'lucide-react'
+import * as Yup from 'yup'
+import { resetPassword } from '../../api/account'
+import { newPassword, PASSWORD_HINT, samePassword } from '../../utils/passwordRule'
+import { showErrorToast, showSuccessToast } from '../../utils/toast'
+import { PageIntro } from '../common/Banner'
+import { Button } from '../common/Button'
+import { Card } from '../common/Card'
+import { PasswordField } from '../common/Field'
+import FormField from '../common/FormField'
 
-const resetSchema = Yup.object({
-  password: newPassword,
-  confirmPassword: Yup.string()
-    .oneOf([Yup.ref("password")], "Passwords do not match")
-    .required("Please confirm your password")
-})
+const schema = Yup.object({ password: newPassword, confirmPassword: samePassword })
 
 export default function ResetPasswordPage() {
-  const [searchParams] = useSearchParams()
+  const [params] = useSearchParams()
+  const token = params.get('resetToken')
   const navigate = useNavigate()
-  
-  const [token, setToken] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   useEffect(() => {
-    const tokenParam = searchParams.get("resetToken")
-    if (tokenParam) {
-      setToken(tokenParam)
-    } else {
-      showToast("Invalid or missing reset token", TOAST_TYPES.ERROR)
-      navigate("/")
-    }
-  }, [searchParams, navigate])
+    if (token) return
+    showErrorToast('Invalid or missing reset token')
+    navigate('/')
+  }, [token, navigate])
+  if (!token) return null
 
-  const handleSubmit = async (values, { setSubmitting, setFieldError }) => {
+  const onSubmit = async ({ password }, { setFieldError }) => {
     try {
-      const result = await resetPasswordWithToken(token, values.password)
-      if (result.success) {
-        showToast(result.message, TOAST_TYPES.SUCCESS)
-        // Redirect to home/login
-        navigate("/")
-      }
+      showSuccessToast(await resetPassword(token, password))
+      navigate('/')
     } catch (error) {
-      console.error('Reset password error:', error)
       setFieldError('password', error.message)
-      showToast(error.message, TOAST_TYPES.ERROR)
-    } finally {
-      setSubmitting(false)
     }
   }
 
-  if (!token) return null
-
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#0a0a0a] flex flex-col pt-24 sm:pt-32 pb-12 px-4 sm:px-6 relative overflow-hidden transition-colors duration-300">
-      {/* Background gradients similar to Auth modals */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-purple-500/10 dark:bg-purple-900/20 blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-500/10 dark:bg-blue-900/20 blur-[100px] pointer-events-none" />
-      
-      <div className="w-full max-w-md mx-auto relative z-10">
-        <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-lg rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 p-6 sm:p-8">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-              Reset Your Password
-            </h1>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              Please enter your new password below.
-            </p>
-          </div>
-
-          <Formik
-            initialValues={{ password: "", confirmPassword: "" }}
-            validationSchema={resetSchema}
-            onSubmit={handleSubmit}
-          >
-            {({ isSubmitting, handleSubmit: formikSubmit }) => (
-              <div className="space-y-4">
-                <Field name="password">
-                  {({ field, form }) => (
-                    <FormInput
-                      field={field}
-                      form={form}
-                      placeholder="New password"
-                      icon={Lock}
-                      showPasswordToggle
-                      showPassword={showPassword}
-                      onPasswordToggle={() => setShowPassword(!showPassword)}
-                    />
-                  )}
-                </Field>
-
-                <Field name="confirmPassword">
-                  {({ field, form }) => (
-                    <FormInput
-                      field={field}
-                      form={form}
-                      placeholder="Confirm new password"
-                      icon={Lock}
-                      showPasswordToggle
-                      showPassword={showConfirmPassword}
-                      onPasswordToggle={() => setShowConfirmPassword(!showConfirmPassword)}
-                    />
-                  )}
-                </Field>
-
-                <Button full size="lg" onClick={formikSubmit} busy={isSubmitting} className="mt-6">{isSubmitting ? "Resetting..." : "Reset Password"}</Button>
-              </div>
-            )}
-          </Formik>
-        </div>
-      </div>
+    <div className="max-w-md mx-auto py-8">
+      <PageIntro icon={KeyRound} title="Reset Your Password">Please enter your new password below.</PageIntro>
+      <Card>
+        <Formik initialValues={{ password: '', confirmPassword: '' }} validationSchema={schema} onSubmit={onSubmit}>
+          {({ isSubmitting }) => (
+            <Form noValidate className="space-y-4">
+              <FormField as={PasswordField} name="password" label="New password" hint={PASSWORD_HINT} autoComplete="new-password" />
+              <FormField as={PasswordField} name="confirmPassword" label="Confirm new password" autoComplete="new-password" />
+              <Button type="submit" size="lg" full busy={isSubmitting}>{isSubmitting ? 'Resetting...' : 'Reset Password'}</Button>
+            </Form>
+          )}
+        </Formik>
+      </Card>
     </div>
   )
 }

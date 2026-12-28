@@ -1,42 +1,43 @@
-import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle } from 'lucide-react';
-import Modal from './Modal';
-import { Button } from './Button';
+import { useState } from 'react'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { Button } from './Button'
+import { Sign } from './Card'
+import { TextArea } from './Field'
+import Modal from './Modal'
 
-export default function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirm', cancelText = 'Cancel', isDangerous = true, isLoading = false, askReason = false }) {
-  const [reason, setReason] = useState('');
-  useEffect(() => { if (isOpen) setReason(''); }, [isOpen]);
+/**
+ * Asks before something is done. Put it on the page only while it asks.
+ * onConfirm gets the reason (only asked for with askReason). A failure is for onConfirm to show.
+ */
+export default function ConfirmModal({ title, confirmText, isDangerous = true, askReason = false, onConfirm, onClose, children }) {
+  const [reason, setReason] = useState('')
+  const [isBusy, setIsBusy] = useState(false)
 
-  if (!isOpen) return null;
+  const confirm = async () => {
+    setIsBusy(true)
+    await onConfirm(reason.trim())
+    setIsBusy(false)
+  }
 
   return (
     <Modal
       title={title}
       size="sm"
       onClose={onClose}
-      busy={isLoading}
+      busy={isBusy}
       closeOnBackdrop
-      icon={
-        <div className={`w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center ${isDangerous ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' : 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400'}`}>
-          {isDangerous ? <AlertTriangle className="w-5 h-5" /> : <CheckCircle className="w-5 h-5" />}
-        </div>
-      }
-      footer={
+      icon={<Sign icon={isDangerous ? AlertTriangle : CheckCircle2} tone={isDangerous ? 'red' : 'purple'} />}
+      footer={(
         <>
-          <Button kind="secondary" onClick={onClose} disabled={isLoading}>{cancelText}</Button>
-          <Button kind={isDangerous ? 'danger' : 'primary'} onClick={askReason ? () => onConfirm(reason.trim()) : onConfirm} busy={isLoading}>
-            {isLoading ? 'Processing...' : confirmText}
-          </Button>
+          <Button kind="secondary" onClick={onClose} disabled={isBusy}>Cancel</Button>
+          <Button kind={isDangerous ? 'danger' : 'primary'} onClick={confirm} busy={isBusy}>{confirmText}</Button>
         </>
-      }
+      )}
     >
-      <div className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">{message}</div>
+      <div className="text-sm leading-relaxed text-gray-600 dark:text-gray-400 [&_b]:text-gray-900 dark:[&_b]:text-white">{children}</div>
       {askReason && (
-        <label className="block mt-4">
-          <span className="field-label">Reason (optional, sent to the person)</span>
-          <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} className="field" />
-        </label>
+        <TextArea label="Reason (optional, sent to the person)" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} className="mt-4" />
       )}
     </Modal>
-  );
+  )
 }

@@ -1,229 +1,107 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { authApi } from '../../utils/authUtils';
-import { showErrorToast } from '../../utils/toastUtils';
-import { ShieldCheck, Music, Clock, AlertCircle } from 'lucide-react';
-import { Button } from '../common/Button';
+import { useEffect, useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import { Clock, Mic2 } from 'lucide-react'
+import { fetchMyApplication, sendApplication } from '../../api/applications'
+import { useAuth } from '../../context/useAuth'
+import { useLoad } from '../../hooks/useLoad'
+import { reasonOf } from '../../utils/libraryUtils'
+import { showErrorToast } from '../../utils/toast'
+import { PageIntro } from '../common/Banner'
+import { Button } from '../common/Button'
+import { Card } from '../common/Card'
+import { TextArea, TextField } from '../common/Field'
+import { PageLoader } from '../common/Loading'
+import Notice from '../common/Notice'
+import { EmptyState, ErrorState } from '../common/States'
+import { CardTitle, Note } from '../common/Text'
+
+const EMPTY = { bio: '', portfolioLinks: { soundcloud: '', spotify: '', youtube: '' }, socialLinks: { instagram: '', twitter: '' } }
+
+const LINKS = {
+  portfolioLinks: [
+    { key: 'soundcloud', label: 'SoundCloud Profile / Track', placeholder: 'https://soundcloud.com/your-artist-name' },
+    { key: 'spotify', label: 'Spotify Artist URI / Link', placeholder: 'https://open.spotify.com/artist/...' },
+    { key: 'youtube', label: 'YouTube Channel', placeholder: 'https://youtube.com/c/your-channel' },
+  ],
+  socialLinks: [
+    { key: 'instagram', label: 'Instagram URL', placeholder: 'https://instagram.com/your-handle' },
+    { key: 'twitter', label: 'Twitter / X URL', placeholder: 'https://twitter.com/your-handle' },
+  ],
+}
+
+const Step = ({ number, title, note, children }) => (
+  <section className="space-y-4">
+    <div>
+      <CardTitle className="flex items-center gap-3">
+        <span className="w-8 h-8 flex items-center justify-center flex-shrink-0 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-sm">{number}</span>
+        {title}
+      </CardTitle>
+      {note && <Note className="mt-2">{note}</Note>}
+    </div>
+    {children}
+  </section>
+)
 
 export default function ArtistApplicationForm() {
-  const { user, isLoading: authLoading } = useAuth();
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [applicationStatus, setApplicationStatus] = useState(null);
-  const [reviewNotes, setReviewNotes] = useState(null);
-  
-  const [formData, setFormData] = useState({
-    bio: '',
-    socialLinks: { instagram: '', twitter: '' },
-    portfolioLinks: { soundcloud: '', youtube: '', spotify: '' }
-  });
+  const { user } = useAuth()
+  const { data, error, reload } = useLoad(loadApplication, 'Your application could not be loaded.')
+  const [form, setForm] = useState(EMPTY)
+  const [isSending, setIsSending] = useState(false)
 
+  // After a refusal, the form starts with what was sent
+  const last = data?.application
   useEffect(() => {
-    if (authLoading) return;
-    
-    if (!user) {
-      window.dispatchEvent(new CustomEvent('auth:required'));
-      navigate('/');
-      return;
-    }
+    if (last?.status === 'rejected') setForm({ bio: last.bio || '', portfolioLinks: { ...EMPTY.portfolioLinks, ...last.portfolioLinks }, socialLinks: { ...EMPTY.socialLinks, ...last.socialLinks } })
+  }, [last])
 
-    // Redirect if already an artist
-    if (['artist', 'moderator', 'admin'].includes(user.role)) {
-      navigate('/');
-      return;
-    }
-
-    // Check existing application
-    const checkApplication = async () => {
-      try {
-        const res = await authApi.get(`/api/applications/mine`);
-        
-        if (res.data && res.data.application) {
-          const application = res.data.application;
-          setApplicationStatus(application.status);
-          setReviewNotes(application.reviewNotes);
-          if (application.status === 'rejected') {
-            // Pre-fill if rejected so they can fix and re-apply
-            setFormData({
-              bio: application.bio || '',
-              socialLinks: application.socialLinks || { instagram: '', twitter: '' },
-              portfolioLinks: application.portfolioLinks || { soundcloud: '', youtube: '', spotify: '' }
-            });
-          }
-        }
-      } catch (err) {
-        if (err.response && err.response.status !== 404) {
-          console.error('Failed to check application status:', err);
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkApplication();
-  }, [user, navigate]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    
-    try {
-      await authApi.post(`/api/applications/apply`, formData);
-      
-      setApplicationStatus('pending');
-      window.scrollTo(0, 0);
-    } catch (err) {
-      console.error(err);
-      showErrorToast(err.response?.data?.message || 'Network error. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (loading) {
-    return <div className="flex h-screen items-center justify-center text-gray-500">Loading...</div>;
-  }
-
-  if (applicationStatus === 'pending') {
+  if (user.role !== 'user') return <Navigate to="/" replace />
+  if (error) return <ErrorState onRetry={reload}>{error}</ErrorState>
+  if (!data) return <PageLoader />
+  if (last?.status === 'pending') {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <div className="w-20 h-20 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex items-center justify-center mx-auto mb-6 text-yellow-600 dark:text-yellow-500">
-          <Clock size={40} />
-        </div>
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">Application Under Review</h2>
-        <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
-          Your application to become a verified artist has been submitted successfully. Our moderation team is currently reviewing your profile and portfolio. This usually takes 24-48 hours.
-        </p>
-        <Button to="/">Return to Dashboard</Button>
-      </div>
-    );
+      <EmptyState icon={Clock} tone="yellow" title="Application Under Review" action={<Button to="/">Return to Dashboard</Button>}>
+        Our moderation team is reviewing your profile and portfolio. This usually takes 24-48 hours.
+      </EmptyState>
+    )
   }
+
+  const submit = async (event) => {
+    event.preventDefault()
+    setIsSending(true)
+    try {
+      await sendApplication(form)
+      await reload()
+    } catch (reason) {
+      showErrorToast(reasonOf(reason, 'Network error. Please try again.'))
+    }
+    setIsSending(false)
+  }
+  const links = (group) => LINKS[group].map(({ key, ...field }) => (
+    <TextField key={key} type="url" {...field} value={form[group][key] || ''} onChange={(e) => setForm({ ...form, [group]: { ...form[group], [key]: e.target.value } })} />
+  ))
 
   return (
-    <div className="max-w-3xl mx-auto py-6 sm:py-10">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">Apply as an Artist</h1>
-        <p className="mt-3 text-lg text-gray-500 dark:text-gray-400">Join our community of creators and share your music with the world.</p>
-      </div>
-
-      {applicationStatus === 'rejected' && (
-        <div className="mb-8 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-start">
-          <AlertCircle className="text-red-500 mt-0.5 mr-3 flex-shrink-0" size={20} />
-          <div>
-            <h3 className="font-bold text-red-800 dark:text-red-400">Application Not Approved</h3>
-            <p className="text-sm text-red-700 dark:text-red-300 mt-1">
-              {reviewNotes || 'Your previous application was not approved. Please update your details and try again.'}
-            </p>
-          </div>
-        </div>
+    <div className="max-w-3xl mx-auto py-6">
+      <PageIntro icon={Mic2} title="Apply as an Artist">Join our community of creators and share your music with the world.</PageIntro>
+      {last?.status === 'rejected' && (
+        <Notice kind="error" className="mb-6">
+          <b className="block">Application Not Approved</b>
+          {last.reviewNotes || 'Your previous application was not approved. Please update your details and try again.'}
+        </Notice>
       )}
-
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-2xl p-5 sm:p-8 space-y-8">
-        
-        {/* Bio Section */}
-        <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
-            <span className="bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
-            Artist Bio
-          </h3>
-          <div className="sm:pl-11">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Tell us about yourself and your music journey (Min. 20 characters) <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              required
-              minLength={20}
-              rows={4}
-              className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
-              placeholder="I am an electronic music producer from..."
-              value={formData.bio}
-              onChange={(e) => setFormData({...formData, bio: e.target.value})}
-            />
-          </div>
-        </div>
-
-        <hr className="border-gray-100 dark:border-gray-700" />
-
-        {/* Portfolio Section */}
-        <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
-            <span className="bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
-            Portfolio & Demos
-          </h3>
-          <p className="sm:pl-11 text-sm text-gray-500 dark:text-gray-400 mb-4">Provide at least one link to your previous work so we can verify your authenticity.</p>
-          
-          <div className="sm:pl-11 space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">SoundCloud Profile / Track</label>
-              <input
-                type="url"
-                className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
-                placeholder="https://soundcloud.com/your-artist-name"
-                value={formData.portfolioLinks.soundcloud}
-                onChange={(e) => setFormData({...formData, portfolioLinks: {...formData.portfolioLinks, soundcloud: e.target.value}})}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Spotify Artist URI / Link</label>
-              <input
-                type="url"
-                className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
-                placeholder="https://open.spotify.com/artist/..."
-                value={formData.portfolioLinks.spotify}
-                onChange={(e) => setFormData({...formData, portfolioLinks: {...formData.portfolioLinks, spotify: e.target.value}})}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">YouTube Channel</label>
-              <input
-                type="url"
-                className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
-                placeholder="https://youtube.com/c/your-channel"
-                value={formData.portfolioLinks.youtube}
-                onChange={(e) => setFormData({...formData, portfolioLinks: {...formData.portfolioLinks, youtube: e.target.value}})}
-              />
-            </div>
-          </div>
-        </div>
-
-        <hr className="border-gray-100 dark:border-gray-700" />
-
-        {/* Social Links Section */}
-        <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
-            <span className="bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
-            Social Verification
-          </h3>
-          <div className="sm:pl-11 space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Instagram URL</label>
-              <input
-                type="url"
-                className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
-                placeholder="https://instagram.com/your-handle"
-                value={formData.socialLinks.instagram}
-                onChange={(e) => setFormData({...formData, socialLinks: {...formData.socialLinks, instagram: e.target.value}})}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Twitter / X URL</label>
-              <input
-                type="url"
-                className="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
-                placeholder="https://twitter.com/your-handle"
-                value={formData.socialLinks.twitter}
-                onChange={(e) => setFormData({...formData, socialLinks: {...formData.socialLinks, twitter: e.target.value}})}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-6 flex justify-end">
-          <Button type="submit" size="lg" busy={submitting} className="w-full sm:w-auto">{submitting ? 'Submitting...' : 'Submit Application'}</Button>
-        </div>
-      </form>
+      <Card as="form" onSubmit={submit} className="space-y-8">
+        <Step number="1" title="Artist Bio">
+          <TextArea label="Tell us about yourself and your music journey (Min. 20 characters) *" rows={4} minLength={20} required placeholder="I am an electronic music producer from..." value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+        </Step>
+        <Step number="2" title="Portfolio & Demos" note="Provide at least one link to your previous work so we can verify your authenticity.">{links('portfolioLinks')}</Step>
+        <Step number="3" title="Social Verification">{links('socialLinks')}</Step>
+        <div className="flex justify-end"><Button type="submit" size="lg" busy={isSending} className="w-full sm:w-auto">{isSending ? 'Submitting...' : 'Submit Application'}</Button></div>
+      </Card>
     </div>
-  );
+  )
+}
+
+/** In an object, because "never applied" is an answer too. */
+async function loadApplication() {
+  return { application: await fetchMyApplication() }
 }
