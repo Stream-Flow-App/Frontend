@@ -2,12 +2,14 @@ import React, { createContext, useContext, useReducer, useEffect, useState, useC
 import * as playlistUtils from '../utils/playlistUtils'
 import { fetchFavoritesAPI, toggleFavoriteAPI } from '../utils/apiUtils'
 import { useAuth } from './AuthContext'
+import * as queue from '../utils/queue'
+
+const { createSongId, normalizeSong } = queue
 
 // Action Types - Centralized for better maintenance
 // eslint-disable-next-line react-refresh/only-export-components
 export const MUSIC_ACTIONS = {
   // Playback control
-  SET_CURRENT_SONG: 'SET_CURRENT_SONG',
   SET_PLAYING: 'SET_PLAYING',
   TOGGLE_PLAY: 'TOGGLE_PLAY',
   SET_VOLUME: 'SET_VOLUME',
@@ -17,13 +19,16 @@ export const MUSIC_ACTIONS = {
 
   // Queue management
   PLAY_SONG: 'PLAY_SONG',
+  PLAY_NOW: 'PLAY_NOW',
+  PLAY_AT: 'PLAY_AT',
   PLAY_NEXT: 'PLAY_NEXT',
   PLAY_PREVIOUS: 'PLAY_PREVIOUS',
   ADD_TO_QUEUE: 'ADD_TO_QUEUE',
+  ADD_NEXT: 'ADD_NEXT',
   REMOVE_FROM_QUEUE: 'REMOVE_FROM_QUEUE',
-  SET_QUEUE: 'SET_QUEUE',
   CLEAR_QUEUE: 'CLEAR_QUEUE',
-  REORDER_QUEUE: 'REORDER_QUEUE',
+  MOVE_IN_QUEUE: 'MOVE_IN_QUEUE',
+  RESUME: 'RESUME',
 
   // Shuffle & Repeat
   TOGGLE_SHUFFLE: 'TOGGLE_SHUFFLE',
@@ -92,38 +97,6 @@ const initialState = {
   playlistModal: { isOpen: false, song: null }
 }
 
-// Utility functions
-const createSongId = (song) => song.id || song._id
-const normalizeSong = (song) => {
-  const normalized = {
-    ...song, // Include any additional properties first
-    title: song.title || 'Unknown Title',
-    artist: song.artist || song.singer || 'Unknown Artist',
-    album: song.album,
-    duration: song.duration || '0:00',
-    cover: song.cover || song.coverImageUrl,
-    url: song.url || song.audioUrl,
-    isUploaded: song.isUploaded || false,
-    genre: song.genre,
-    category: song.category,
-  }
-  normalized.id = createSongId(song) // Set id last to prevent overwrite
-  return normalized
-}
-
-const shuffleArray = (array) => {
-  const newArray = [...array]
-  for (let i = newArray.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [newArray[i], newArray[j]] = [newArray[j], newArray[i]]
-  }
-  return newArray
-}
-
-const findSongIndex = (queue, songId) => {
-  return queue.findIndex(song => createSongId(song) === songId)
-}
-
 // Action creators for better consistency
 // eslint-disable-next-line react-refresh/only-export-components
 export const createMusicAction = (type, payload) => ({ type, payload })
@@ -132,13 +105,6 @@ export const createMusicAction = (type, payload) => ({ type, payload })
 function musicReducer(state, action) {
   try {
     switch (action.type) {
-      case MUSIC_ACTIONS.SET_CURRENT_SONG:
-        return {
-          ...state,
-          currentSong: action.payload ? normalizeSong(action.payload) : null,
-          error: null
-        }
-
       case MUSIC_ACTIONS.TOGGLE_PLAY:
         return {
           ...state,
@@ -190,262 +156,26 @@ function musicReducer(state, action) {
           error: null
         }
 
-      case MUSIC_ACTIONS.PLAY_SONG: {
-        const { song, playlist = [], shouldShuffle = false } = action.payload
-        if (!song) return { ...state, error: 'No song provided' }
+      case MUSIC_ACTIONS.PLAY_SONG:
+        return queue.playFromList(state, action.payload)
 
-        const normalizedSong = normalizeSong(song)
-        const currentSongId = createSongId(normalizedSong)
+      case MUSIC_ACTIONS.PLAY_NOW:
+        return queue.playNow(state, action.payload)
 
-        // Create queue from playlist or single song
-        let newQueue = playlist.length > 0 ? playlist.map(normalizeSong) : [normalizedSong]
-        const newOriginalPlaylist = [...newQueue]
+      case MUSIC_ACTIONS.PLAY_AT:
+        return queue.playAt(state, action.payload)
 
-        // Apply shuffle if requested or already on
-        const shouldApplyShuffle = shouldShuffle || state.isShuffled
-        if (shouldApplyShuffle && newQueue.length > 1) {
-          const currentSongIndex = findSongIndex(newQueue, currentSongId)
-          if (currentSongIndex > -1) {
-            // Remove current song before shuffling
-            const songToPlay = newQueue.splice(currentSongIndex, 1)[0]
+      case MUSIC_ACTIONS.PLAY_NEXT:
+        return queue.playNext(state)
 
-            // Create extended shuffled queue for endless play
-            const shuffledSongs = []
-            const songsPool = [...newQueue]
+      case MUSIC_ACTIONS.PLAY_PREVIOUS:
+        return queue.playPrevious(state)
 
-            // Generate multiple rounds for endless shuffle
-            for (let round = 0; round < 10; round++) {
-              shuffledSongs.push(...shuffleArray([...songsPool]))
-            }
+      case MUSIC_ACTIONS.TOGGLE_SHUFFLE:
+        return queue.toggleShuffle(state)
 
-            newQueue = [songToPlay, ...shuffledSongs]
-          } else {
-            // Shuffle entire queue
-            const shuffledSongs = []
-            for (let round = 0; round < 10; round++) {
-              shuffledSongs.push(...shuffleArray([...newQueue]))
-            }
-            newQueue = shuffledSongs
-          }
-        }
-
-        const queueIndex = findSongIndex(newQueue, currentSongId)
-        const isSameSong = state.currentSong && createSongId(state.currentSong) === currentSongId
-
-        return {
-          ...state,
-          currentSong: normalizedSong,
-          queue: newQueue,
-          originalPlaylist: newOriginalPlaylist,
-          queueIndex: queueIndex >= 0 ? queueIndex : 0,
-          isShuffled: shouldApplyShuffle,
-          isPlaying: true,
-          currentTime: isSameSong ? state.currentTime : 0,
-          duration: isSameSong ? state.duration : 0,
-          isSkipping: false,
-          error: null,
-          // Add to history if it's a different song
-          history: !isSameSong
-            ? [state.currentSong, ...state.history.slice(0, 49)]
-            : state.history
-        }
-      }
-
-      case MUSIC_ACTIONS.PLAY_NEXT: {
-        if (state.queue.length === 0 || state.queueIndex === -1) {
-          return { ...state, isSkipping: false, error: 'No songs in queue' }
-        }
-
-        const nextIndex = state.queueIndex + 1
-        const hasNext = nextIndex < state.queue.length
-
-        if (hasNext) {
-          const nextSong = state.queue[nextIndex]
-          return {
-            ...state,
-            currentSong: normalizeSong(nextSong),
-            queueIndex: nextIndex,
-            currentTime: 0,
-            duration: 0,
-            isPlaying: true,
-            isSkipping: false,
-            error: null,
-            history: state.currentSong
-              ? [state.currentSong, ...state.history.slice(0, 49)]
-              : state.history
-          }
-        }
-
-        // Handle repeat all
-        if (state.repeatMode === 'all' && state.queue.length > 0) {
-          const firstSong = state.queue[0]
-          return {
-            ...state,
-            currentSong: normalizeSong(firstSong),
-            queueIndex: 0,
-            currentTime: 0,
-            duration: 0,
-            isPlaying: true,
-            isSkipping: false,
-            error: null,
-            history: state.currentSong
-              ? [state.currentSong, ...state.history.slice(0, 49)]
-              : state.history
-          }
-        }
-
-        return {
-          ...state,
-          isSkipping: false,
-          error: 'No next song available'
-        }
-      }
-
-      case MUSIC_ACTIONS.PLAY_PREVIOUS: {
-        if (state.queue.length === 0 || state.queueIndex === -1) {
-          return { ...state, isSkipping: false, error: 'No songs in queue' }
-        }
-
-        // If more than 3 seconds into song, restart current song
-        if (state.currentTime > 3) {
-          return {
-            ...state,
-            currentTime: 0,
-            isSkipping: false,
-            error: null
-          }
-        }
-
-        const prevIndex = state.queueIndex - 1
-        const hasPrev = prevIndex >= 0
-
-        if (hasPrev) {
-          const prevSong = state.queue[prevIndex]
-          return {
-            ...state,
-            currentSong: normalizeSong(prevSong),
-            queueIndex: prevIndex,
-            currentTime: 0,
-            duration: 0,
-            isPlaying: true,
-            isSkipping: false,
-            error: null
-          }
-        }
-
-        // Handle repeat all
-        if (state.repeatMode === 'all' && state.queue.length > 0) {
-          const lastIndex = state.queue.length - 1
-          const lastSong = state.queue[lastIndex]
-          return {
-            ...state,
-            currentSong: normalizeSong(lastSong),
-            queueIndex: lastIndex,
-            currentTime: 0,
-            duration: 0,
-            isPlaying: true,
-            isSkipping: false,
-            error: null
-          }
-        }
-
-        return {
-          ...state,
-          isSkipping: false,
-          error: 'No previous song available'
-        }
-      }
-
-      case MUSIC_ACTIONS.TOGGLE_SHUFFLE: {
-        if (state.queue.length === 0) return state
-
-        const currentSongId = state.currentSong ? createSongId(state.currentSong) : null
-        let newQueue, newIsShuffled
-        let newRepeatMode = state.repeatMode
-
-        if (state.isShuffled) {
-          // Turn off shuffle - restore original order
-          newQueue = [...state.originalPlaylist]
-          newIsShuffled = false
-        } else {
-          // Turn on shuffle
-          newRepeatMode = 'off' // Disable repeat when shuffle is enabled
-          const currentSongIndex = currentSongId ? findSongIndex(state.queue, currentSongId) : -1
-          let queueToShuffle = [...state.originalPlaylist]
-
-          if (currentSongIndex > -1) {
-            // Remove current song before shuffling
-            const currentSong = queueToShuffle.splice(findSongIndex(queueToShuffle, currentSongId), 1)[0]
-
-            // Create extended shuffled queue
-            const shuffledSongs = []
-            const songsPool = [...queueToShuffle]
-
-            for (let round = 0; round < 10; round++) {
-              shuffledSongs.push(...shuffleArray([...songsPool]))
-            }
-
-            newQueue = [currentSong, ...shuffledSongs]
-          } else {
-            // Shuffle entire queue
-            const shuffledSongs = []
-            for (let round = 0; round < 10; round++) {
-              shuffledSongs.push(...shuffleArray([...queueToShuffle]))
-            }
-            newQueue = shuffledSongs
-          }
-          newIsShuffled = true
-        }
-
-        const newQueueIndex = currentSongId ? findSongIndex(newQueue, currentSongId) : 0
-
-        return {
-          ...state,
-          queue: newQueue,
-          queueIndex: newQueueIndex >= 0 ? newQueueIndex : 0,
-          isShuffled: newIsShuffled,
-          repeatMode: newRepeatMode,
-          error: null
-        }
-      }
-
-      case MUSIC_ACTIONS.TOGGLE_REPEAT: {
-        let newRepeatMode
-        switch (state.repeatMode) {
-          case 'off':
-            newRepeatMode = 'all'
-            break
-          case 'all':
-            newRepeatMode = 'one'
-            break
-          case 'one':
-            newRepeatMode = 'off'
-            break
-          default:
-            newRepeatMode = 'off'
-        }
-
-        // If repeat is being turned on, disable shuffle
-        let newQueue = state.queue
-        let newQueueIndex = state.queueIndex
-        let isShuffled = state.isShuffled
-
-        if (newRepeatMode !== 'off' && state.isShuffled) {
-          isShuffled = false
-          newQueue = [...state.originalPlaylist]
-          const currentSongId = state.currentSong ? createSongId(state.currentSong) : null
-          newQueueIndex = currentSongId ? findSongIndex(newQueue, currentSongId) : 0
-        }
-
-        return {
-          ...state,
-          repeatMode: newRepeatMode,
-          isShuffled,
-          queue: newQueue,
-          queueIndex: newQueueIndex >= 0 ? newQueueIndex : 0,
-          error: null
-        }
-      }
+      case MUSIC_ACTIONS.TOGGLE_REPEAT:
+        return queue.toggleRepeat(state)
 
       case MUSIC_ACTIONS.SET_REPEAT_MODE: {
         const validModes = ['off', 'all', 'one']
@@ -457,83 +187,23 @@ function musicReducer(state, action) {
         }
       }
 
-      case MUSIC_ACTIONS.ADD_TO_QUEUE: {
-        const songToAdd = action.payload
-        if (!songToAdd) return { ...state, error: 'No song provided' }
+      case MUSIC_ACTIONS.ADD_TO_QUEUE:
+        return queue.addLast(state, action.payload)
 
-        const normalizedSongToAdd = normalizeSong(songToAdd)
-        const songId = createSongId(normalizedSongToAdd)
+      case MUSIC_ACTIONS.ADD_NEXT:
+        return queue.addNext(state, action.payload)
 
-        // Don't add if already in queue
-        if (findSongIndex(state.queue, songId) > -1) {
-          return { ...state, error: 'Song already in queue' }
-        }
+      case MUSIC_ACTIONS.REMOVE_FROM_QUEUE:
+        return queue.removeAt(state, action.payload)
 
-        return {
-          ...state,
-          queue: [...state.queue, normalizedSongToAdd],
-          error: null
-        }
-      }
-
-      case MUSIC_ACTIONS.REMOVE_FROM_QUEUE: {
-        const indexToRemove = action.payload
-        if (indexToRemove < 0 || indexToRemove >= state.queue.length) {
-          return { ...state, error: 'Invalid queue index' }
-        }
-
-        const newQueue = [...state.queue]
-        newQueue.splice(indexToRemove, 1)
-
-        let newQueueIndex = state.queueIndex
-
-        // Adjust current index if needed
-        if (indexToRemove < state.queueIndex) {
-          newQueueIndex = state.queueIndex - 1
-        } else if (indexToRemove === state.queueIndex) {
-          // Current song was removed
-          if (newQueue.length === 0) {
-            return {
-              ...state,
-              queue: [],
-              currentSong: null,
-              queueIndex: -1,
-              isPlaying: false,
-              error: null
-            }
-          }
-          // Adjust index if we're at the end
-          if (newQueueIndex >= newQueue.length) {
-            newQueueIndex = newQueue.length - 1
-          }
-        }
-
-        return {
-          ...state,
-          queue: newQueue,
-          queueIndex: newQueueIndex,
-          error: null
-        }
-      }
-
-      case MUSIC_ACTIONS.SET_QUEUE:
-        return {
-          ...state,
-          queue: Array.isArray(action.payload) ? action.payload.map(normalizeSong) : [],
-          error: null
-        }
+      case MUSIC_ACTIONS.MOVE_IN_QUEUE:
+        return queue.move(state, action.payload)
 
       case MUSIC_ACTIONS.CLEAR_QUEUE:
-        return {
-          ...state,
-          queue: [],
-          originalPlaylist: [],
-          queueIndex: -1,
-          currentSong: null,
-          isPlaying: false,
-          isShuffled: false,
-          error: null
-        }
+        return queue.clear(state)
+
+      case MUSIC_ACTIONS.RESUME:
+        return queue.resume(state, action.payload)
 
       case MUSIC_ACTIONS.ADD_TO_FAVORITES: {
         const songToAdd = action.payload
@@ -791,49 +461,12 @@ export function MusicProvider({ children }) {
   }, [])
 
   // Helper functions
-  const hasNext = useCallback(() => {
-    if (state.queue.length === 0 || state.queueIndex === -1) return false
-    return state.queueIndex < state.queue.length - 1 || state.repeatMode === 'all'
-  }, [state.queue.length, state.queueIndex, state.repeatMode])
+  const hasNext = useCallback(() => queue.hasNextSong(state), [state])
 
   const hasPrevious = useCallback(() => {
     if (state.queue.length === 0 || state.queueIndex === -1) return false
     return state.queueIndex > 0 || state.repeatMode === 'all' || state.currentTime > 3
   }, [state.queue.length, state.queueIndex, state.repeatMode, state.currentTime])
-
-  const getNextSong = useCallback(() => {
-    if (state.queue.length === 0 || state.queueIndex === -1) return null
-
-    const nextIndex = state.queueIndex + 1
-    if (nextIndex < state.queue.length) {
-      return state.queue[nextIndex]
-    }
-
-    if (state.repeatMode === 'all' && state.queue.length > 0) {
-      return state.queue[0]
-    }
-
-    return null
-  }, [state.queue, state.queueIndex, state.repeatMode])
-
-  const getPreviousSong = useCallback(() => {
-    if (state.queue.length === 0 || state.queueIndex === -1) return null
-
-    if (state.currentTime > 3) {
-      return state.currentSong
-    }
-
-    const prevIndex = state.queueIndex - 1
-    if (prevIndex >= 0) {
-      return state.queue[prevIndex]
-    }
-
-    if (state.repeatMode === 'all' && state.queue.length > 0) {
-      return state.queue[state.queue.length - 1]
-    }
-
-    return null
-  }, [state.queue, state.queueIndex, state.repeatMode, state.currentTime, state.currentSong])
 
   // Playlist functions
   const createPlaylist = useCallback(async (name, description = "", isPublic = false) => {
@@ -1014,8 +647,6 @@ export function MusicProvider({ children }) {
     // Helper functions
     hasNext,
     hasPrevious,
-    getNextSong,
-    getPreviousSong,
 
     // Playlist functions
     createPlaylist,

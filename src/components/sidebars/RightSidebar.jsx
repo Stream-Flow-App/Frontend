@@ -1,5 +1,6 @@
 import { smallImage } from "../../utils/smallImage"
-import { Heart, X, PanelRightClose } from "lucide-react"
+import { Heart, X } from "lucide-react"
+import QueueList from "./QueueList"
 import { useMusic } from "../../context/MusicContext"
 
 export default function RightSidebar({ isOpen, onClose }) {
@@ -38,7 +39,7 @@ export default function RightSidebar({ isOpen, onClose }) {
       `}>
 
         <div className={`
-          w-full lg:w-80 h-full bg-gray-50 dark:bg-gray-900 
+          w-full lg:w-80 h-full flex flex-col bg-gray-50 dark:bg-gray-900 
           lg:border-l border-gray-200/50 dark:border-gray-700/50 
           shadow-2xl transition-all duration-300
           ${isOpen ? "translate-x-0 opacity-100" : "translate-x-full lg:translate-x-full opacity-0"}
@@ -58,7 +59,7 @@ export default function RightSidebar({ isOpen, onClose }) {
           </div>
 
           {/* Sidebar content */}
-          <div className="flex flex-col h-full overflow-hidden">
+          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
 
             {/* Song Info */}
             <div className="p-4 lg:p-6 space-y-4 lg:space-y-6 overflow-y-auto flex-1">
@@ -67,7 +68,7 @@ export default function RightSidebar({ isOpen, onClose }) {
                 <img
                   src={smallImage(currentSong.cover, 800) || "https://placehold.co/200x200/EFEFEF/AAAAAA?text=Song+Cover"}
                   alt={currentSong.title}
-                  className="w-full aspect-square object-cover rounded-2xl shadow-lg max-w-sm mx-auto lg:max-w-none"
+                  className="w-full aspect-square object-cover rounded-2xl shadow-lg max-w-[12rem] mx-auto lg:max-w-none"
                 />
               </div>
 
@@ -117,23 +118,12 @@ export default function RightSidebar({ isOpen, onClose }) {
                 </div>
               </div>
 
-              {/* Song Stats */}
-              <div className="border-t border-gray-200/50 dark:border-gray-700/50 pt-4 lg:pt-6 space-y-3">
-                <h4 className="font-medium text-center lg:text-left">Song Information</h4>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Format</span>
-                    <span>MP3</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 dark:text-gray-400">Quality</span>
-                    <span>High</span>
-                  </div>
-                </div>
+              <div className="border-t border-gray-200/50 dark:border-gray-700/50 pt-2">
+                <QueueList />
               </div>
 
-              {/* MOBILE: Additional padding at bottom for better spacing */}
-              <div className="pb-20 lg:pb-4"></div>
+              {/* Room for the player, which floats above the end of the list */}
+              <div className="pb-40 lg:pb-24"></div>
             </div>
           </div>
         </div>

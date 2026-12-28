@@ -3,7 +3,7 @@ import SongCard from "../songCard/SongCard.jsx"
 import { useMusic } from "../../context/MusicContext"
 
 export default function FavoritesPage() {
-  const { state, dispatch } = useMusic()
+  const { state } = useMusic()
 
   return (
     <div className="space-y-4 sm:space-y-6 px-2 sm:px-0">
@@ -29,7 +29,6 @@ export default function FavoritesPage() {
                 song={song}
                 index={index}
                 contextAudios={state.favorites}
-                onPlay={() => dispatch({ type: "SET_CURRENT_SONG", payload: song })}
               />
             ))}
           </div>

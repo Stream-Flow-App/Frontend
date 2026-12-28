@@ -25,8 +25,7 @@ const SearchDropdown = ({ isOpen, results, onClose, navigate, dispatch, isAuthen
       window.dispatchEvent(new Event('auth:required'));
       return;
     }
-    dispatch({ type: 'SET_CURRENT_SONG', payload: song });
-    dispatch({ type: 'SET_PLAYING', payload: true });
+    dispatch({ type: 'PLAY_NOW', payload: song });
     onClose();
   };
 

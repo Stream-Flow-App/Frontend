@@ -510,9 +510,10 @@ export const updateProfile = async (profileData, profileImg = null) => {
 };
 
 /**
- * Sync playback state to backend
+ * Save the player's song, time and queue.
+ * Answers { saved, version }, or { conflict, version, lastPlayback } when another device saved later.
  */
-export const syncPlaybackState = async (songId, currentTime, queue = []) => {
+export const savePlayback = async (playback) => {
   try {
     // Use native fetch with keepalive: true to ensure the request
     // fires even if the browser tab is being closed
@@ -524,15 +525,25 @@ export const syncPlaybackState = async (songId, currentTime, queue = []) => {
       // Since it's a cross-origin request sometimes, ensure credentials are sent
       credentials: "include",
       keepalive: true,
-      body: JSON.stringify({ songId, currentTime, queue }),
+      body: JSON.stringify(playback),
     });
 
     const data = await response.json();
-    return data;
+    return { ...data, saved: response.ok, conflict: response.status === 409 };
   } catch (error) {
-    // We don't want to throw error on playback sync since it's a background process
-    console.error("Playback sync error:", error);
-    return { success: false };
+    // Saving happens in the background, so a failure waits for the next save
+    console.error("Playback save error:", error);
+    return { saved: false };
+  }
+};
+
+/** What the account last played, on any device. Null when it cannot be read. */
+export const fetchPlayback = async () => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/users/profile/playback`, { credentials: "include" });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
   }
 };
 

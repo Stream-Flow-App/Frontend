@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 
-export const useAudioPlayer = (currentSong, volume, onTimeUpdate, onEnded, onError) => {
+export const useAudioPlayer = (currentSong, startTime, volume, onTimeUpdate, onEnded, onError) => {
     const audioRef = useRef(null)
     const [isLoaded, setIsLoaded] = useState(false)
     const [isBuffering, setIsBuffering] = useState(false)
     const animationRef = useRef(null)
     const isSeekingRef = useRef(false)
+    const startTimeRef = useRef(startTime)
+    const pendingTimeRef = useRef(0) // where to start once the song is known
 
     // Initialize audio element
     useEffect(() => {
@@ -35,6 +37,7 @@ export const useAudioPlayer = (currentSong, volume, onTimeUpdate, onEnded, onErr
     useEffect(() => { onEndedRef.current = onEnded }, [onEnded])
     useEffect(() => { onTimeUpdateRef.current = onTimeUpdate }, [onTimeUpdate])
     useEffect(() => { onErrorRef.current = onError }, [onError])
+    useEffect(() => { startTimeRef.current = startTime }, [startTime])
 
     // Handle audio events - attach ONCE, use refs to always get latest callback
     useEffect(() => {
@@ -46,12 +49,18 @@ export const useAudioPlayer = (currentSong, volume, onTimeUpdate, onEnded, onErr
             setIsBuffering(false)
         }
 
+        const handleLoadedMetadata = () => {
+            if (pendingTimeRef.current > 0) audio.currentTime = Math.min(pendingTimeRef.current, audio.duration || 0)
+            pendingTimeRef.current = 0
+        }
+
         const handleLoadStart = () => {
             setIsBuffering(true)
         }
 
         const handleTimeUpdate = () => {
-            if (!isSeekingRef.current && onTimeUpdateRef.current) {
+            // Until the song is known, the element reports 0 instead of the time to resume
+            if (!isSeekingRef.current && !pendingTimeRef.current && onTimeUpdateRef.current) {
                 onTimeUpdateRef.current(audio.currentTime, audio.duration)
             }
         }
@@ -80,6 +89,7 @@ export const useAudioPlayer = (currentSong, volume, onTimeUpdate, onEnded, onErr
 
         // Add all event listeners
         audio.addEventListener('loadeddata', handleLoadedData)
+        audio.addEventListener('loadedmetadata', handleLoadedMetadata)
         audio.addEventListener('loadstart', handleLoadStart)
         audio.addEventListener('timeupdate', handleTimeUpdate)
         audio.addEventListener('ended', handleEnded)
@@ -89,6 +99,7 @@ export const useAudioPlayer = (currentSong, volume, onTimeUpdate, onEnded, onErr
 
         return () => {
             audio.removeEventListener('loadeddata', handleLoadedData)
+            audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
             audio.removeEventListener('loadstart', handleLoadStart)
             audio.removeEventListener('timeupdate', handleTimeUpdate)
             audio.removeEventListener('ended', handleEnded)
@@ -122,13 +133,14 @@ export const useAudioPlayer = (currentSong, volume, onTimeUpdate, onEnded, onErr
         if (audio.src !== audioUrl) {
             setIsLoaded(false)
             setIsBuffering(true)
+            pendingTimeRef.current = startTimeRef.current
             audio.src = audioUrl
             audio.load()
         } else {
-            // Same URL but currentSong reference changed (e.g. queue looped back to the same song).
-            // We must reset the time to 0 to replay it.
-            if (audio.currentTime > 0) {
-                audio.currentTime = 0
+            // Same URL but currentSong reference changed (e.g. queue looped back to the same song, or it
+            // continues from another device). The state says where it goes on.
+            if (Math.abs(audio.currentTime - startTimeRef.current) > 1) {
+                audio.currentTime = startTimeRef.current
             }
         }
     }, [currentSong])
@@ -167,7 +179,11 @@ export const useAudioPlayer = (currentSong, volume, onTimeUpdate, onEnded, onErr
 
     const seek = useCallback((time) => {
         const audio = audioRef.current
-        if (!audio || !isLoaded) return
+        if (!audio) return
+        if (!isLoaded) {
+            pendingTimeRef.current = time
+            return
+        }
 
         try {
             audio.currentTime = Math.max(0, Math.min(time, audio.duration || 0))

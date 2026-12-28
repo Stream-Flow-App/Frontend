@@ -72,7 +72,7 @@ export const useSongCard = (song, onAuthRequired, playlist = []) => {
   const playSongCore = useCallback(() => {
     console.log('playSongCore called for:', song.title) // Debug log
     
-    if (isCurrentSong && state.queue.length > 1) {
+    if (isCurrentSong && (isPlaying || state.queue.length > 1)) {
       // If it's the current song and queue is already populated, just toggle play/pause
       console.log('Toggling current song:', isPlaying ? 'pause' : 'play') // Debug log
       dispatch(createMusicAction(MUSIC_ACTIONS.TOGGLE_PLAY))
@@ -120,48 +120,27 @@ export const useSongCard = (song, onAuthRequired, playlist = []) => {
     e.stopPropagation()
     setShowMenu(false)
 
-    const guardedAddToQueueAction = createGuardedAction ? createGuardedAction(() => {
-      try {
-        dispatch(createMusicAction(MUSIC_ACTIONS.ADD_TO_QUEUE, normalizedSong))
-        showSuccessToast(`"${song.title}" added to queue`)
-      } catch (error) {
-        console.error('Failed to add song to queue:', error)
-        showErrorToast('Failed to add song to queue')
+    const addToQueueAction = () => {
+      if (isInQueue) {
+        showSuccessToast(`"${song.title}" is already in the queue`)
+        return
       }
-    }, {
-      errorMessage: 'You must be signed in to add songs to queue.',
-      authMode: 'signin'
-    }) : () => {
       dispatch(createMusicAction(MUSIC_ACTIONS.ADD_TO_QUEUE, normalizedSong))
       showSuccessToast(`"${song.title}" added to queue`)
     }
+    const guardedAddToQueueAction = createGuardedAction ? createGuardedAction(addToQueueAction, {
+      errorMessage: 'You must be signed in to add songs to queue.',
+      authMode: 'signin'
+    }) : addToQueueAction
 
-    const guardedPlayNextAction = createGuardedAction ? createGuardedAction(() => {
-      const currentIndex = state.queueIndex
-      if (currentIndex >= 0 && currentIndex < state.queue.length - 1) {
-        const newQueue = [...state.queue]
-        newQueue.splice(currentIndex + 1, 0, normalizedSong)
-        dispatch(createMusicAction(MUSIC_ACTIONS.SET_QUEUE, newQueue))
-        showSuccessToast(`"${song.title}" will play next`)
-      } else {
-        dispatch(createMusicAction(MUSIC_ACTIONS.ADD_TO_QUEUE, normalizedSong))
-        showSuccessToast(`"${song.title}" added to queue`)
-      }
-    }, {
+    const playNextAction = () => {
+      dispatch(createMusicAction(MUSIC_ACTIONS.ADD_NEXT, normalizedSong))
+      showSuccessToast(`"${song.title}" will play next`)
+    }
+    const guardedPlayNextAction = createGuardedAction ? createGuardedAction(playNextAction, {
       errorMessage: 'You must be signed in to manage queue.',
       authMode: 'signin'
-    }) : () => {
-      const currentIndex = state.queueIndex
-      if (currentIndex >= 0 && currentIndex < state.queue.length - 1) {
-        const newQueue = [...state.queue]
-        newQueue.splice(currentIndex + 1, 0, normalizedSong)
-        dispatch(createMusicAction(MUSIC_ACTIONS.SET_QUEUE, newQueue))
-        showSuccessToast(`"${song.title}" will play next`)
-      } else {
-        dispatch(createMusicAction(MUSIC_ACTIONS.ADD_TO_QUEUE, normalizedSong))
-        showSuccessToast(`"${song.title}" added to queue`)
-      }
-    }
+    }) : playNextAction
 
     const guardedPlaylistAction = createGuardedAction ? createGuardedAction(() => {
       openPlaylistModal(song)
@@ -191,7 +170,7 @@ export const useSongCard = (song, onAuthRequired, playlist = []) => {
         break
     }
   }, [
-    normalizedSong, song, state.queueIndex, state.queue, 
+    normalizedSong, song, isInQueue,
     dispatch, isAuthenticated, isUploaded, createGuardedAction, openPlaylistModal
   ])
 
@@ -203,11 +182,6 @@ export const useSongCard = (song, onAuthRequired, playlist = []) => {
       console.error("Failed to delete song from server:", error)
       showErrorToast("Failed to delete song. Please try again.")
       return
-    }
-
-    if (isCurrentSong) {
-      dispatch(createMusicAction(MUSIC_ACTIONS.SET_CURRENT_SONG, null))
-      dispatch(createMusicAction(MUSIC_ACTIONS.SET_PLAYING, false))
     }
 
     dispatch(createMusicAction(MUSIC_ACTIONS.REMOVE_UPLOAD, songId))
@@ -230,7 +204,7 @@ export const useSongCard = (song, onAuthRequired, playlist = []) => {
 
     showSuccessToast(`"${song.title}" deleted successfully`)
     setShowDeleteConfirm(false)
-  }, [isCurrentSong, songId, isFavorite, isInQueue, state.queue, song, dispatch])
+  }, [songId, isFavorite, isInQueue, state.queue, song, dispatch])
 
   return {
     // State

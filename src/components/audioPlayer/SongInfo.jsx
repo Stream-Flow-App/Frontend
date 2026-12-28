@@ -1,8 +1,8 @@
 import { smallImage } from "../../utils/smallImage"
 import React from 'react'
-import { Heart } from 'lucide-react'
+import { Heart, ListMusic } from 'lucide-react'
 
-export default function SongInfo({ currentSong, isFavorite, onFavorite }) {
+export default function SongInfo({ currentSong, isFavorite, onFavorite, onOpenQueue }) {
     const displayTitle = currentSong.title || "Unknown Title"
     const displayArtist = currentSong.artist || currentSong.singer || "Unknown Artist"
     const rawCover = currentSong.cover || currentSong.coverImageUrl
@@ -42,6 +42,15 @@ export default function SongInfo({ currentSong, isFavorite, onFavorite }) {
                     }`}
             >
                 <Heart className={`w-4 h-4 ${isFavorite ? "fill-current" : ""}`} />
+            </button>
+
+            {/* On wider screens the button sits next to the volume */}
+            <button
+                onClick={onOpenQueue}
+                className="sm:hidden p-2 rounded-full text-gray-500 dark:text-gray-400 flex-shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                aria-label="Queue"
+            >
+                <ListMusic className="w-5 h-5" />
             </button>
         </div>
     )

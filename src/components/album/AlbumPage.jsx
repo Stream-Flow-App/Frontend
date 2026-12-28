@@ -166,9 +166,7 @@ export default function AlbumPage() {
     if (currentId === songId) {
       dispatch(createMusicAction(MUSIC_ACTIONS.TOGGLE_PLAY))
     } else {
-      dispatch(createMusicAction(MUSIC_ACTIONS.SET_CURRENT_SONG, song))
-      dispatch(createMusicAction(MUSIC_ACTIONS.SET_QUEUE, songs))
-      dispatch(createMusicAction(MUSIC_ACTIONS.SET_PLAYING, true))
+      dispatch(createMusicAction(MUSIC_ACTIONS.PLAY_SONG, { song, playlist: songs }))
     }
   }
 
@@ -212,7 +210,7 @@ export default function AlbumPage() {
     }
   }
 
-  const isPlayingAlbum = state.queue?.length > 0 && songs.length > 0 && state.queue.length === songs.length && state.queue.every((s, i) => (s.id || s._id) === (songs[i].id || songs[i]._id))
+  const isPlayingAlbum = songs.length > 0 && state.originalPlaylist.length === songs.length && state.originalPlaylist.every((s, i) => (s.id || s._id) === (songs[i].id || songs[i]._id))
 
   const handlePlayAlbum = () => {
     if (!isAuthenticated) {
@@ -224,9 +222,7 @@ export default function AlbumPage() {
     if (isPlayingAlbum) {
       dispatch(createMusicAction(MUSIC_ACTIONS.TOGGLE_PLAY))
     } else {
-      dispatch(createMusicAction(MUSIC_ACTIONS.SET_QUEUE, songs))
-      dispatch(createMusicAction(MUSIC_ACTIONS.SET_CURRENT_SONG, songs[0]))
-      dispatch(createMusicAction(MUSIC_ACTIONS.SET_PLAYING, true))
+      dispatch(createMusicAction(MUSIC_ACTIONS.PLAY_SONG, { song: songs[0], playlist: songs }))
     }
   }
 

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState, useRef } from 'react'
 import { useMusic } from '../../context/MusicContext'
 import { useAudioPlayer } from '../../hooks/audioHooks'
 // Removed unused formatTime import
-import { syncPlaybackState } from '../../utils/authUtils'
 import { incrementListenTimes, reportListenProgress } from '../../utils/apiUtils'
 import PlayerControls from './PlayerControls'
 import SeekBar from './SeekBar'
@@ -12,7 +11,7 @@ import RightSidebarToggle from './RightSidebarToggle'
 
 export default function AudioPlayer({ onToggleRightSidebar, isRightSidebarOpen }) {
   const { state, dispatch, playNext, playPrevious, toggleShuffle, toggleRepeat, hasNext, hasPrevious, handleToggleFavorite } = useMusic()
-  const { currentSong, isPlaying, volume, currentTime, duration, isShuffled, repeatMode, isSkipping, queue } = state
+  const { currentSong, isPlaying, volume, currentTime, duration, isShuffled, repeatMode, isSkipping } = state
 
   const audioPlayerRef = React.useRef(null)
   const countedSongIdRef = useRef(null)
@@ -72,7 +71,7 @@ export default function AudioPlayer({ onToggleRightSidebar, isRightSidebarOpen }
   }, [dispatch])
 
   // Initialize audio player hook
-  const audioPlayer = useAudioPlayer(currentSong, volume, handleTimeUpdate, handleEnded, handleError)
+  const audioPlayer = useAudioPlayer(currentSong, currentTime, volume, handleTimeUpdate, handleEnded, handleError)
   
   React.useEffect(() => {
     audioPlayerRef.current = audioPlayer
@@ -192,57 +191,6 @@ export default function AudioPlayer({ onToggleRightSidebar, isRightSidebarOpen }
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
-  // Sync playback state to backend
-  const currentSongRef = React.useRef(currentSong)
-  const currentTimeRef = React.useRef(currentTime)
-  const queueRef = React.useRef(queue || [])
-
-  React.useEffect(() => {
-    currentSongRef.current = currentSong
-    currentTimeRef.current = currentTime
-    queueRef.current = queue || []
-  }, [currentSong, currentTime, queue])
-
-  const doSync = React.useCallback(() => {
-    if (currentSongRef.current) {
-      const songId = currentSongRef.current.id || currentSongRef.current._id
-      const queueIds = queueRef.current.map(s => s.id || s._id).filter(Boolean)
-      syncPlaybackState(songId, currentTimeRef.current, queueIds)
-    }
-  }, [])
-
-  // Sync when paused or song changes
-  React.useEffect(() => {
-    if (!isPlaying && currentSong) {
-      doSync()
-    }
-  }, [isPlaying, currentSong, doSync])
-
-  // Sync periodically (every 30 seconds) while playing
-  React.useEffect(() => {
-    let interval = null
-    if (isPlaying) {
-      interval = setInterval(() => {
-        doSync()
-      }, 30000) // 30 seconds
-    }
-    return () => {
-      if (interval) clearInterval(interval)
-    }
-  }, [isPlaying, doSync])
-
-  // Sync on unmount / window close
-  React.useEffect(() => {
-    const handleBeforeUnload = () => {
-      doSync()
-    }
-    window.addEventListener('beforeunload', handleBeforeUnload)
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload)
-      doSync() // Sync when component unmounts
-    }
-  }, [doSync])
-
   // Handle volume dropdown clicks
   React.useEffect(() => {
     const handleClickOutside = (event) => {
@@ -286,6 +234,7 @@ export default function AudioPlayer({ onToggleRightSidebar, isRightSidebarOpen }
             currentSong={currentSong}
             isFavorite={state.favorites.some(fav => (fav.id || fav._id) === (currentSong.id || currentSong._id))}
             onFavorite={handleFavorite}
+            onOpenQueue={onToggleRightSidebar}
           />
 
           {/* Controls Section */}

@@ -10,32 +10,19 @@ import AudioPlayer from '../audioPlayer/AudioPlayer'
 import MusicErrorBoundary from '../errorBoundary/MusicErrorBoundary'
 import { AudioPlayerSkeleton } from '../loading/LoadingStates'
 import PlaylistSelectionModal from '../modals/PlaylistSelectionModal'
-import { transformApiSong } from '../../utils/apiUtils'
+import OtherDevicePrompt from '../audioPlayer/OtherDevicePrompt'
+import { usePlaybackSync } from '../../hooks/usePlaybackSync'
 
 export default function Layout() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth()
-  const { state, dispatch, fetchPlaylists, fetchFavorites } = useMusic()
+  const { state, fetchPlaylists, fetchFavorites } = useMusic()
+  const { other, continueHere, keepThis } = usePlaybackSync()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false)
 
   // Check if there's a current song to determine if audio player should be shown
   const hasCurrentSong = !!state.currentSong
   const isAudioLoading = hasCurrentSong && state.isSkipping
-
-  // Load last playback state from user
-  useEffect(() => {
-    if (user?.lastPlayback?.songId && typeof user.lastPlayback.songId === 'object' && !state.currentSong) {
-      const transformedSong = transformApiSong(user.lastPlayback.songId)
-      dispatch({ type: 'SET_CURRENT_SONG', payload: transformedSong })
-      dispatch({ type: 'SET_TIME', payload: user.lastPlayback.currentTime || 0 })
-      dispatch({ type: 'SET_PLAYING', payload: false })
-      
-      if (user.lastPlayback.queue && Array.isArray(user.lastPlayback.queue)) {
-        const transformedQueue = user.lastPlayback.queue.map(song => transformApiSong(song)).filter(Boolean)
-        dispatch({ type: 'SET_QUEUE', payload: transformedQueue })
-      }
-    }
-  }, [user, state.currentSong, dispatch])
 
   // Fetch initial user data (Playlists and Favorites)
   useEffect(() => {
@@ -145,6 +132,7 @@ export default function Layout() {
               window.location.reload()
             }}
           >
+            {other && <OtherDevicePrompt song={other} onContinue={continueHere} onKeep={keepThis} />}
             {isAudioLoading ? (
               <AudioPlayerSkeleton />
             ) : (
