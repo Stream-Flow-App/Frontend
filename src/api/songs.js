@@ -1,10 +1,10 @@
 import { api, publicApi, WITH_FILE } from './client'
 import { toLists, toSong, toSongs } from './shapes'
 
-/** filters: { page, limit, genre, category, artist }, where 'all' means any. */
+/** filters: { page, limit, genre, category, artist, names }, where 'all' means any. With names, the genres and artists to choose from come along. */
 const fetchSongs = async (filters) => {
   const { data } = await publicApi.get('/audios', { params: filters })
-  return { songs: toSongs(data.audios || data.data?.audios), totalPages: data.totalPages || 1 }
+  return { songs: toSongs(data.audios || data.data?.audios), totalPages: data.totalPages || 1, names: data.names }
 }
 
 /** Tries again a few times: the server may just be waking up. */

@@ -1,19 +1,27 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { toSong } from '../src/api/shapes.js'
-import { artistsOf, genresOf } from '../src/utils/browse.js'
+import { artistChoices, genreChoices } from '../src/utils/browse.js'
 
 const namesOf = (items) => items.map((item) => item.name)
 
-test('each artist and genre is offered once, also when songs share them', () => {
-  const songs = [
-    toSong({ _id: '1', artists: ['Ida Crane', 'Tyler, The Baker'], genres: ['Trance', 'Dub'] }),
-    toSong({ _id: '2', artists: ['Ida Crane'], genres: ['Dub'] }),
-  ]
-  assert.deepEqual(namesOf(artistsOf(songs)), ['all', 'Ida Crane', 'Tyler, The Baker'])
-  assert.deepEqual(namesOf(genresOf(songs)), ['all', 'Dub', 'Trance'])
-  assert.equal(songs[0].artist, 'Ida Crane, Tyler, The Baker')
-  assert.equal(songs[0].genre, 'Trance, Dub')
+test('the choices start with all and follow the alphabet', () => {
+  const genres = genreChoices([{ name: 'Trance' }, { name: 'Dub' }], 'all')
+  const artists = artistChoices([{ name: 'Tyler, The Baker', image: 'https://x.test/t.jpg' }, { name: 'Ida Crane', image: null }], 'Ida Crane')
+  assert.deepEqual(namesOf(genres), ['all', 'Dub', 'Trance'])
+  assert.deepEqual(namesOf(artists), ['all', 'Ida Crane', 'Tyler, The Baker'])
+  assert.equal(artists[2].image, 'https://x.test/t.jpg')
+  assert.equal(artists[1].image, artists[0].image)
+})
+
+test('a chosen name stays on the list when no song is left for it', () => {
+  assert.deepEqual(namesOf(genreChoices([{ name: 'Dub' }], 'Trance')), ['all', 'Dub', 'Trance'])
+  assert.deepEqual(namesOf(genreChoices([], 'all')), ['all'])
+})
+
+test('a song shows all its names', () => {
+  const song = toSong({ _id: '1', artists: ['Ida Crane', 'Tyler, The Baker'], genres: ['Trance', 'Dub'] })
+  assert.deepEqual([song.artist, song.genre], ['Ida Crane, Tyler, The Baker', 'Trance, Dub'])
 })
 
 test('a song from before the lists still shows its names', () => {

@@ -3,7 +3,7 @@ import { fetchSongsWithRetry } from '../api/songs'
 import { idOf } from '../utils/idOf'
 
 const PER_PAGE = 50
-const NOTHING = { songs: [], page: 0, pages: 1 }
+const NOTHING = { songs: [], names: { genres: [], artists: [] }, page: 0, pages: 1 }
 
 /** The public songs that pass the filters, a page at a time. The old ones stay until the new ones are here. */
 export const useSongFeed = ({ genre, category, artist }) => {
@@ -18,11 +18,12 @@ export const useSongFeed = ({ genre, category, artist }) => {
     setLoadingPage(page)
     setHasFailed(false)
     try {
-      const { songs, totalPages } = await fetchSongsWithRetry({ page, limit: PER_PAGE, genre, category, artist })
+      const { songs, totalPages, names } = await fetchSongsWithRetry({ page, limit: PER_PAGE, genre, category, artist, names: page === 1 || undefined })
       if (mine !== asked.current) return
       setFeed((before) => ({
         page,
         pages: totalPages,
+        names: names || before.names,
         songs: page === 1 ? songs : [...new Map([...before.songs, ...songs].map((song) => [idOf(song), song])).values()],
       }))
     } catch {
@@ -44,6 +45,7 @@ export const useSongFeed = ({ genre, category, artist }) => {
 
   return {
     songs: feed.songs,
+    names: feed.names,
     hasMore,
     hasFailed,
     isStarting: loadingPage === 1,

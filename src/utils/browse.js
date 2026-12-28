@@ -1,4 +1,4 @@
-// The genres and artists to choose from on the home page, taken from the songs themselves
+// The genres and artists to choose from on the home page
 import { mediaUrl } from './media.js'
 
 const PICTURES = 'https://res.cloudinary.com/dfaylabxu/image/upload'
@@ -8,20 +8,14 @@ const RNB = `${PICTURES}/v1783607566/streamflow/genres/yktlp8rtezj11lqqsxqc.jpg`
 const ARTIST = `${PICTURES}/v1783607567/streamflow/genres/wpedlqoypuwvuhmuotao.jpg`
 const GENRES = { 'hip-hop': RAP, rap: RAP, 'pop rap': RAP, 'r&b': RNB }
 
-const byName = (a, b) => a.name.localeCompare(b.name)
-
-/** [{ name, image }], with 'all' first */
-export const genresOf = (songs) => {
-  const names = [...new Set(songs.flatMap((song) => song.genres))]
-  return [{ name: 'all', image: POP }, ...names.map((name) => ({ name, image: GENRES[name.toLowerCase()] || POP })).sort(byName)]
+/** 'all' first, then by name. The chosen one stays on the list, also when a change elsewhere left it without songs. */
+const choices = (names, chosen, first, imageOf) => {
+  const listed = chosen === 'all' || names.some((item) => item.name === chosen) ? names : [...names, { name: chosen }]
+  return [{ name: 'all', image: first }, ...listed.map((item) => ({ name: item.name, image: imageOf(item) })).sort((a, b) => a.name.localeCompare(b.name))]
 }
 
-/** The same for artists. An artist who uploaded a song has a picture of their own. */
-export const artistsOf = (songs) => {
-  const pictures = new Map()
-  for (const song of songs) {
-    const own = mediaUrl(song.uploadedBy?.profileImg)
-    for (const name of song.artists) pictures.set(name, pictures.get(name) || own)
-  }
-  return [{ name: 'all', image: ARTIST }, ...[...pictures].map(([name, own]) => ({ name, image: own || ARTIST })).sort(byName)]
-}
+/** names: [{ name }] from the server. Gives [{ name, image }]. */
+export const genreChoices = (names, chosen) => choices(names, chosen, POP, ({ name }) => GENRES[name.toLowerCase()] || POP)
+
+/** names: [{ name, image }]. An artist who uploaded a song has a picture of their own. */
+export const artistChoices = (names, chosen) => choices(names, chosen, ARTIST, ({ image }) => mediaUrl(image) || ARTIST)

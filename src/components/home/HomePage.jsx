@@ -5,7 +5,7 @@ import { fetchPublicPlaylists } from '../../api/playlists'
 import { useLoad } from '../../hooks/useLoad'
 import { useSongFeed } from '../../hooks/useSongFeed'
 import { useWhenSeen } from '../../hooks/useWhenSeen'
-import { artistsOf, genresOf } from '../../utils/browse'
+import { artistChoices, genreChoices } from '../../utils/browse'
 import { idOf } from '../../utils/idOf'
 import { capitalize } from '../../utils/text'
 import { Banner } from '../common/Banner'
@@ -61,8 +61,8 @@ function FeedEnd({ feed }) {
 export default function HomePage() {
   const [filters, setFilters] = useState({ category: 'all', genre: 'all', artist: 'all' })
   const feed = useSongFeed(filters)
-  const genres = useMemo(() => genresOf(feed.songs), [feed.songs])
-  const artists = useMemo(() => artistsOf(feed.songs), [feed.songs])
+  const genres = useMemo(() => genreChoices(feed.names.genres, filters.genre), [feed.names, filters.genre])
+  const artists = useMemo(() => artistChoices(feed.names.artists, filters.artist), [feed.names, filters.artist])
   const music = useRef(null)
   const choose = (name) => (value) => setFilters({ ...filters, [name]: value })
 
