@@ -19,7 +19,7 @@ import SongSaved from './SongSaved'
 
 const FIELDS = [
   { key: 'title', label: 'Song Title *', placeholder: 'Song title', required: true },
-  { key: 'artist', label: 'Artist *', placeholder: 'Artist name', required: true },
+  { key: 'artist', label: 'Artist *', placeholder: 'e.g., Dua Lipa, Elton John', required: true },
   { key: 'genre', label: 'Genre', placeholder: 'e.g., Pop, Hip Hop, Electronic' },
 ]
 const WORDS = {

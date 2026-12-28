@@ -52,7 +52,7 @@ function Album({ album }) {
   const { isSaved, isBusy, toggle } = useSavedAlbum(album)
 
   const { songs } = songsIn(album)
-  const artists = [...new Set(songs.map((song) => song.artist))].join(', ') || 'Unknown Artist'
+  const artists = [...new Set(songs.flatMap((song) => song.artists))].join(', ') || 'Unknown Artist'
   const isInPlayer = songs.length > 0 && state.originalPlaylist.length === songs.length && songs.every((song, i) => isSame(song, state.originalPlaylist[i]))
   const isPlaying = isInPlayer && state.isPlaying
   const playAlbum = () => {

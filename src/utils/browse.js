@@ -1,6 +1,5 @@
 // The genres and artists to choose from on the home page, taken from the songs themselves
-import { mediaUrl } from './media'
-import { titleCase } from './text'
+import { mediaUrl } from './media.js'
 
 const PICTURES = 'https://res.cloudinary.com/dfaylabxu/image/upload'
 const POP = `${PICTURES}/v1783607563/streamflow/genres/ebflgxx9ardxndymykwy.jpg`
@@ -13,7 +12,7 @@ const byName = (a, b) => a.name.localeCompare(b.name)
 
 /** [{ name, image }], with 'all' first */
 export const genresOf = (songs) => {
-  const names = [...new Set(songs.map((song) => titleCase(song.genre?.toLowerCase())).filter(Boolean))]
+  const names = [...new Set(songs.flatMap((song) => song.genres))]
   return [{ name: 'all', image: POP }, ...names.map((name) => ({ name, image: GENRES[name.toLowerCase()] || POP })).sort(byName)]
 }
 
@@ -22,9 +21,7 @@ export const artistsOf = (songs) => {
   const pictures = new Map()
   for (const song of songs) {
     const own = mediaUrl(song.uploadedBy?.profileImg)
-    for (const name of song.artist.split(',').map(titleCase)) {
-      if (name && name !== 'Unknown Artist') pictures.set(name, pictures.get(name) || own)
-    }
+    for (const name of song.artists) pictures.set(name, pictures.get(name) || own)
   }
   return [{ name: 'all', image: ARTIST }, ...[...pictures].map(([name, own]) => ({ name, image: own || ARTIST })).sort(byName)]
 }

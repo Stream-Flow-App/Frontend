@@ -6,8 +6,8 @@ export const formatTime = (seconds) => {
   return `${Math.floor(seconds / 60)}:${twoDigits(Math.floor(seconds % 60))}`
 }
 
-/** Older songs have their length in seconds, newer ones in milliseconds. */
-export const formatDuration = (length) => formatTime(length > 10000 ? length / 1000 : length)
+/** Milliseconds, the way the server stores a length, as 3:05 */
+export const formatDuration = (length) => formatTime(length / 1000)
 
 /** 3:05 back to milliseconds, the way the server stores it */
 export const durationToMs = (text) => {

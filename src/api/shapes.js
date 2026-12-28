@@ -12,18 +12,23 @@ const soundOf = ({ _id, isPrivate, status, audioUrl }) => {
   return isHidden && /^https?:/.test(audioUrl || '') ? audioUrl : `${API_BASE_URL}/audios/stream/${_id}`
 }
 
+/** The names of a song as a list. The player's memory may still hold a song from before the lists. */
+const namesOf = (list, text) => list || [text].flat().filter(Boolean)
+
 export const toSong = (song) => song && {
   id: song._id,
   _id: song._id,
   title: song.title || 'Unknown Title',
-  artist: [song.singer].flat().filter(Boolean).join(', ') || 'Unknown Artist',
+  artist: namesOf(song.artists, song.singer).join(', ') || 'Unknown Artist',
+  artists: namesOf(song.artists, song.singer),
   album: song.album || '',
   duration: formatDuration(song.duration),
   plays: song.listenTimes || 0,
   totalListenSeconds: song.totalListenSeconds || 0,
   cover: mediaUrl(song.coverImageUrl) || NO_COVER,
   url: soundOf(song),
-  genre: song.genre || '',
+  genre: namesOf(song.genres, song.genre).join(', '),
+  genres: namesOf(song.genres, song.genre),
   category: song.category || '',
   isPrivate: song.isPrivate || false,
   status: song.status || 'approved',
