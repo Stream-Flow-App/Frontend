@@ -3,7 +3,7 @@
  *   PageTitle     the name of the page (h1); `big` on a banner
  *   SectionTitle  a part of the page (h2), with an optional button at its end
  *   CardTitle     inside a card (h3)
- *   GroupLabel    above a short list of links or results
+ *   GroupLabel    above a short list of links or results (h3; `as="h2"` right under the page name)
  *   Note          a sentence that explains
  * className is for the place on the page, not for the look.
  */
@@ -24,8 +24,9 @@ export const SectionTitle = ({ action, note, className = 'mb-4', children }) => 
 
 export const CardTitle = ({ className = '', children }) => <h3 className={`text-lg font-bold ${className}`}>{children}</h3>
 
-export const GroupLabel = ({ className = '', children }) => (
-  <h3 className={`font-sans text-xs font-semibold tracking-normal text-gray-600 dark:text-gray-400 ${className}`}>{children}</h3>
-)
+export const GroupLabel = ({ as = 'h3', className = '', children }) => {
+  const Tag = as
+  return <Tag className={`font-sans text-xs font-semibold tracking-normal text-gray-600 dark:text-gray-400 ${className}`}>{children}</Tag>
+}
 
 export const Note = ({ className = '', children }) => <p className={`text-sm text-gray-600 dark:text-gray-400 ${className}`}>{children}</p>

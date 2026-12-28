@@ -6,7 +6,7 @@ import { GroupLabel } from '../common/Text'
 
 const Filter = ({ name, children }) => (
   <section>
-    <GroupLabel className="mb-2 !text-sm">{name}</GroupLabel>
+    <GroupLabel as="h2" className="mb-2 !text-sm">{name}</GroupLabel>
     {children}
   </section>
 )
