@@ -1,4 +1,8 @@
 import { authApi } from './authUtils';
+import { transformApiSong } from './apiUtils';
+
+/** Songs in the shape the player and the edit form use. */
+const withSongs = (data) => ({ ...data, audios: (data.audios || []).map(transformApiSong) });
 
 /** What the server said went wrong, or a general text. */
 export const problemOf = (error, otherwise) => error?.response?.data?.message || otherwise;
@@ -31,7 +35,7 @@ export const deleteAdminUser = async (username) => {
 export const fetchAdminAudios = async () => {
   try {
     const response = await authApi.get('/api/admin/audios');
-    return response.data;
+    return withSongs(response.data);
   } catch (error) {
     console.error('Error fetching audios:', error);
     throw error;
@@ -71,7 +75,7 @@ export const updateAdminUserRole = async (username, role) => {
 export const fetchPendingAudios = async () => {
   try {
     const response = await authApi.get('/api/moderation/audios/pending');
-    return response.data;
+    return withSongs(response.data);
   } catch (error) {
     console.error('Error fetching pending audios:', error);
     throw error;

@@ -66,7 +66,7 @@ function FilePicker({ kind, label, icon, title, hint, button, disabled, onFile, 
 
 const pickerIcon = "w-20 h-20 rounded-lg flex-shrink-0 flex items-center justify-center bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
 
-export default function UploadModal({ onClose, editSong = null }) {
+export default function UploadModal({ onClose, editSong = null, canDelete = true }) {
   const { dispatch } = useMusic()
   const [selectedFile, setSelectedFile] = useState(null)
   const [isUploading, setIsUploading] = useState(false)
@@ -150,7 +150,7 @@ export default function UploadModal({ onClose, editSong = null }) {
       data.append("genre", formData.genre || "Unknown Genre")
       data.append("singer", formData.artist || "Unknown Artist")
       data.append("duration", durationMs)
-      data.append("isPrivate", "false") // Defaulting to public
+      if (!isEditMode) data.append("isPrivate", "false") // an edit leaves it as it is
 
       // Audio file (only append if there's a new selected file)
       if (selectedFile) {
@@ -218,7 +218,7 @@ export default function UploadModal({ onClose, editSong = null }) {
       busy={busy}
       footer={
         <>
-          {isEditMode && (
+          {isEditMode && canDelete && (
             <button type="button" onClick={() => setShowDeleteConfirm(true)} disabled={busy} className="mr-auto py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50">
               Delete<span className="hidden sm:inline"> Song</span>
             </button>

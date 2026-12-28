@@ -1,24 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ExternalLink, Check, X, User } from 'lucide-react';
 import { authApi } from '../../utils/authUtils';
 import { problemOf } from '../../utils/adminApiUtils';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import ConfirmModal from '../common/ConfirmModal';
+import { Empty, Failed, Loading } from './AdminParts';
 
 export default function AdminApplicationsList() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [actionLoading, setActionLoading] = useState(null);
   const [reviewing, setReviewing] = useState(null); // { app, status }
 
   const fetchApplications = async () => {
     try {
+      setFailed(false);
       const res = await authApi.get('/api/applications/admin');
       if (res.data) {
         setApplications(res.data.applications);
       }
     } catch (err) {
       console.error('Failed to fetch applications:', err);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -44,16 +48,9 @@ export default function AdminApplicationsList() {
     }
   };
 
-  if (loading) return <div className="text-gray-400 p-8 text-center">Loading applications...</div>;
-
-  if (applications.length === 0) {
-    return (
-      <div className="text-center py-20 bg-gray-800/20 rounded-2xl border border-gray-800/50">
-        <h3 className="text-xl font-bold text-gray-300 mb-2">No Pending Applications</h3>
-        <p className="text-gray-500">You're all caught up!</p>
-      </div>
-    );
-  }
+  if (loading) return <Loading />;
+  if (failed) return <Failed onRetry={fetchApplications}>The applications could not be loaded.</Failed>;
+  if (applications.length === 0) return <Empty title="All caught up!">There are no applications to review.</Empty>;
 
   return (
     <div>
@@ -61,9 +58,9 @@ export default function AdminApplicationsList() {
       
       <div className="space-y-6">
         {applications.map((app) => (
-          <div key={app._id} className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm dark:shadow-none">
+          <div key={app._id} className="panel p-4 sm:p-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center gap-4 min-w-0">
                 <div className="w-12 h-12 flex-shrink-0 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center overflow-hidden border border-purple-500/30">
                   {app.user.profileImg && app.user.profileImg !== 'No Profile Picture' ? (
                     <img src={app.user.profileImg} alt={app.user.name} className="w-full h-full object-cover" />
@@ -71,9 +68,9 @@ export default function AdminApplicationsList() {
                     <User className="text-purple-600 dark:text-purple-400" />
                   )}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white">{app.user.name}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">@{app.user.username} • {app.user.email}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 break-words">@{app.user.username} • {app.user.email}</p>
                 </div>
               </div>
               
@@ -81,28 +78,28 @@ export default function AdminApplicationsList() {
                 <button
                   onClick={() => setReviewing({ app, status: 'rejected' })}
                   disabled={actionLoading === app._id}
-                  className="flex-1 md:flex-none justify-center px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-red-600 text-gray-700 dark:text-white hover:text-white rounded-full transition-colors text-sm font-medium flex items-center"
+                  className="btn-secondary flex-1 md:flex-none flex items-center justify-center"
                 >
                   <X size={16} className="mr-2" /> Reject
                 </button>
                 <button
                   onClick={() => setReviewing({ app, status: 'approved' })}
                   disabled={actionLoading === app._id}
-                  className="flex-1 md:flex-none justify-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-full transition-colors text-sm font-medium flex items-center"
+                  className="btn-primary flex-1 md:flex-none flex items-center justify-center"
                 >
                   <Check size={16} className="mr-2" /> Approve
                 </button>
               </div>
             </div>
 
-            <div className="mt-6 bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
-              <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Artist Bio</h4>
+            <div className="mt-6 bg-gray-50 dark:bg-white/5 rounded-xl p-4">
+              <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Artist Bio</h4>
               <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap text-sm leading-relaxed">{app.bio}</p>
             </div>
 
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
-                <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Portfolio Links</h4>
+              <div className="bg-gray-50 dark:bg-white/5 rounded-xl p-4">
+                <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Portfolio Links</h4>
                 <div className="space-y-2">
                   {app.portfolioLinks.soundcloud && (
                     <a href={app.portfolioLinks.soundcloud} target="_blank" rel="noreferrer" className="flex items-center text-sm text-blue-700 dark:text-blue-400 hover:underline">
@@ -120,13 +117,13 @@ export default function AdminApplicationsList() {
                     </a>
                   )}
                   {!app.portfolioLinks.soundcloud && !app.portfolioLinks.spotify && !app.portfolioLinks.youtube && (
-                    <span className="text-gray-500 text-sm">No portfolio links provided</span>
+                    <span className="text-gray-600 dark:text-gray-400 text-sm">No portfolio links provided</span>
                   )}
                 </div>
               </div>
 
-              <div className="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
-                <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Social Media</h4>
+              <div className="bg-gray-50 dark:bg-white/5 rounded-xl p-4">
+                <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Social Media</h4>
                 <div className="space-y-2">
                   {app.socialLinks.instagram && (
                     <a href={app.socialLinks.instagram} target="_blank" rel="noreferrer" className="flex items-center text-sm text-pink-700 dark:text-pink-400 hover:underline">
@@ -139,7 +136,7 @@ export default function AdminApplicationsList() {
                     </a>
                   )}
                   {!app.socialLinks.instagram && !app.socialLinks.twitter && (
-                    <span className="text-gray-500 text-sm">No social links provided</span>
+                    <span className="text-gray-600 dark:text-gray-400 text-sm">No social links provided</span>
                   )}
                 </div>
               </div>

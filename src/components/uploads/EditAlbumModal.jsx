@@ -9,7 +9,7 @@ import ConfirmModal from '../common/ConfirmModal';
 import { deleteAlbumAPI } from '../../utils/albumUtils';
 import { descriptionOf } from '../../utils/libraryUtils';
 
-export default function EditAlbumModal({ onClose, editAlbum }) {
+export default function EditAlbumModal({ onClose, editAlbum, canDelete = true }) {
   const [formData, setFormData] = useState({ 
     name: editAlbum?.name || '', 
     description: descriptionOf(editAlbum)
@@ -122,7 +122,7 @@ export default function EditAlbumModal({ onClose, editAlbum }) {
       busy={isSubmitting || isDeleting}
       footer={
         <>
-          {editAlbum && (
+          {editAlbum && canDelete && (
             <button type="button" onClick={() => setShowDeleteConfirm(true)} disabled={isSubmitting || isDeleting} className="mr-auto py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50">
               Delete<span className="hidden sm:inline"> Album</span>
             </button>

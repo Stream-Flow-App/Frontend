@@ -1,169 +1,107 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { fetchAdminAudios, deleteAdminAudio, problemOf } from '../../utils/adminApiUtils';
-import { Trash2, PlayCircle, ChevronLeft, ChevronRight } from 'lucide-react';
-import { onCoverError } from '../../utils/smallImage';
-import { PuffLoader } from 'react-spinners';
+import { Trash2, Play, Search } from 'lucide-react';
+import { onCoverError, smallImage } from '../../utils/smallImage';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { useMusic } from '../../context/MusicContext';
 import ConfirmModal from '../common/ConfirmModal';
+import { Empty, Failed, Loading, Pager } from './AdminParts';
+
+const PER_PAGE = 10;
+const STATUS = {
+  approved: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  rejected: 'bg-red-500/10 text-red-700 dark:text-red-400',
+  pending: 'bg-yellow-500/10 text-yellow-800 dark:text-yellow-400',
+};
 
 export default function AdminAudioList() {
-  const [audios, setAudios] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [deletingAudio, setDeletingAudio] = useState(null);
-  const [page, setPage] = useState(1);
-  const limit = 10;
+  const [songs, setSongs] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [deleting, setDeleting] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [wantedPage, setPage] = useState(1);
+  const [search, setSearch] = useState('');
   const { playSong } = useMusic();
 
-  useEffect(() => {
-    loadAudios();
-  }, []);
-
-  const loadAudios = async () => {
+  const load = useCallback(async () => {
     try {
-      setLoading(true);
-      const data = await fetchAdminAudios();
-      setAudios(data.audios || []);
+      setFailed(false);
+      setSongs((await fetchAdminAudios()).audios.reverse()); // newest first
     } catch {
-      showErrorToast('Failed to load audio tracks');
-    } finally {
-      setLoading(false);
+      setFailed(true);
     }
-  };
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const handleDelete = async (reason) => {
-    if (!deletingAudio) return;
+    setBusy(true);
     try {
-      await deleteAdminAudio(deletingAudio._id, reason);
-      showSuccessToast('Audio deleted successfully');
-      setAudios(audios.filter((a) => a._id !== deletingAudio._id));
+      await deleteAdminAudio(deleting._id, reason);
+      showSuccessToast('Song deleted');
+      setSongs((all) => all.filter((s) => s._id !== deleting._id));
     } catch (err) {
-      showErrorToast(problemOf(err, 'Failed to delete audio'));
+      showErrorToast(problemOf(err, 'Failed to delete the song'));
     } finally {
-      setDeletingAudio(null);
+      setBusy(false);
+      setDeleting(null);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <PuffLoader color="#8b5cf6" size={40} />
-      </div>
-    );
-  }
+  if (failed) return <Failed onRetry={load}>The songs could not be loaded.</Failed>;
+  if (!songs) return <Loading />;
+
+  const text = search.trim().toLowerCase();
+  const found = songs.filter((s) => [s.title, s.artist, s.genre, s.uploadedBy?.username].some((v) => v?.toLowerCase().includes(text)));
+  const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
+  const page = Math.min(wantedPage, pages); // deleting the last song of a page steps back
 
   return (
     <div className="animate-fade-in space-y-6">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Manage Audio Tracks</h2>
-        <span className="bg-purple-600/20 text-purple-700 dark:text-purple-400 px-3 py-1 rounded-full text-sm font-medium border border-purple-500/20">
-          {audios.length} Tracks Total
-        </span>
-      </div>
-
-      <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/50 shadow-sm dark:shadow-none">
-        <table className="w-full text-left text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
-          <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400 font-medium">
-            <tr>
-              <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3">Singer</th>
-              <th className="px-4 py-3">Genre</th>
-              <th className="px-4 py-3">Visibility</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
-            {audios.slice((page - 1) * limit, page * limit).map((audio) => (
-              <tr key={audio._id} className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors group">
-                <td className="px-4 py-3"><div className="flex items-center space-x-3">
-                  <div className="relative w-10 h-10 rounded-md overflow-hidden flex-shrink-0 border border-gray-200 dark:border-gray-700">
-                    <img
-                      src={audio.coverImageUrl ? (audio.coverImageUrl.startsWith('/uploads/') ? `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'}${audio.coverImageUrl}` : audio.coverImageUrl) : '/cover.svg'}
-                      onError={onCoverError}
-                      alt={audio.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      onClick={() => playSong({ id: audio._id, ...audio })}
-                      className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <PlayCircle className="text-white" size={20} />
-                    </button>
-                  </div>
-                  <span className="font-medium text-gray-900 dark:text-white">{audio.title}</span>
-                </div></td>
-                <td className="px-4 py-3">{audio.singer}</td>
-                <td className="px-4 py-3 capitalize">{audio.genre}</td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-col gap-1">
-                    <span
-                      className={`px-2 py-1 rounded-md text-xs font-medium w-fit ${
-                        audio.isPrivate
-                          ? 'bg-yellow-500/10 text-yellow-800 dark:text-yellow-400 border border-yellow-500/20'
-                          : 'bg-green-500/10 text-green-700 dark:text-green-400 border border-green-500/20'
-                      }`}
-                    >
-                      {audio.isPrivate ? 'Private' : 'Public'}
-                    </span>
-                    <span
-                      className={`px-2 py-1 rounded-md text-xs font-medium w-fit ${
-                        audio.status === 'approved'
-                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
-                          : audio.status === 'rejected'
-                          ? 'bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20'
-                          : 'bg-yellow-500/10 text-yellow-800 dark:text-yellow-400 border border-yellow-500/20'
-                      }`}
-                    >
-                      {audio.status ? audio.status.charAt(0).toUpperCase() + audio.status.slice(1) : 'Pending'}
-                    </span>
-                  </div>
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <button
-                    onClick={() => setDeletingAudio(audio)}
-                    className="p-2 text-gray-400 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
-                    title="Delete Audio"
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {Math.ceil(audios.length / limit) > 1 && (
-        <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 rounded-xl p-4 mt-4">
-          <span className="text-sm text-gray-500 dark:text-gray-400">
-            Showing Page {page} of {Math.ceil(audios.length / limit)}
-          </span>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-              disabled={page === 1}
-              className="p-2 rounded-lg bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <button
-              onClick={() => setPage((prev) => Math.min(prev + 1, Math.ceil(audios.length / limit)))}
-              disabled={page === Math.ceil(audios.length / limit)}
-              className="p-2 rounded-lg bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronRight size={20} />
-            </button>
-          </div>
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Manage Audio Tracks <span className="font-normal text-gray-600 dark:text-gray-400">({found.length})</span></h2>
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" size={16} />
+          <input type="text" aria-label="Search songs" placeholder="Search songs..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="field !pl-10" />
         </div>
+      </div>
+
+      {found.length === 0 ? <Empty title="No songs">{text ? 'No song matches your search.' : 'Nobody has uploaded a song yet.'}</Empty> : (
+        <ul className="panel divide-y divide-gray-200 dark:divide-white/10">
+          {found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((song) => (
+            <li key={song._id} className="flex items-center gap-3 sm:gap-4 p-3 sm:px-4">
+              <button onClick={() => playSong(song)} aria-label={`Play ${song.title}`} className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
+                <img src={smallImage(song.cover, 120)} onError={onCoverError} alt="" className="w-full h-full object-cover" />
+                <span className="absolute inset-0 bg-black/40 flex items-center justify-center"><Play className="text-white" size={18} fill="currentColor" /></span>
+              </button>
+              <div className="flex-1 min-w-0 md:grid md:grid-cols-[2fr_1fr] md:items-center md:gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{song.title}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 truncate">{song.artist}{song.uploadedBy?.username && ` · by ${song.uploadedBy.username}`}</p>
+                </div>
+                <p className="hidden md:block text-sm text-gray-600 dark:text-gray-400 capitalize truncate">{song.genre}</p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-end sm:items-center sm:justify-end gap-1 sm:gap-2 flex-shrink-0 sm:min-w-[9.5rem]">
+                {song.isPrivate && <span className="badge bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300">Private</span>}
+                <span className={`badge capitalize ${STATUS[song.status] || STATUS.pending}`}>{song.status}</span>
+              </div>
+              <button onClick={() => setDeleting(song)} title="Delete Audio" aria-label={`Delete ${song.title}`} className="w-10 h-10 flex items-center justify-center flex-shrink-0 rounded-full text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                <Trash2 size={18} />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
 
+      <Pager page={page} pages={pages} onPage={setPage} />
+
       <ConfirmModal
-        isOpen={!!deletingAudio}
-        onClose={() => setDeletingAudio(null)}
+        isOpen={!!deleting}
+        onClose={() => setDeleting(null)}
         onConfirm={handleDelete}
         title="Delete Audio Track"
-        message={<>Delete <b>{deletingAudio?.title}</b>? This is permanent and removes it from every playlist and album.</>}
+        message={<>Delete <b>{deleting?.title}</b>? This is permanent and removes it from every playlist and album.</>}
         confirmText="Delete"
+        isLoading={busy}
         askReason
       />
     </div>
