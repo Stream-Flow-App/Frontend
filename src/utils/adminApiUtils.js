@@ -1,5 +1,12 @@
 import { authApi } from './authUtils';
 
+/** What the server said went wrong, or a general text. */
+export const problemOf = (error, otherwise) => error?.response?.data?.message || otherwise;
+
+export const fetchAdminStats = async () => (await authApi.get('/api/admin/stats')).data;
+
+export const fetchStaffActions = async (page = 1, limit = 20) => (await authApi.get('/api/admin/actions', { params: { page, limit } })).data;
+
 export const fetchAdminUsers = async (search = '', page = 1, limit = 10, userType = 'users') => {
   try {
     const params = new URLSearchParams({ search, page, limit, userType });
@@ -13,7 +20,7 @@ export const fetchAdminUsers = async (search = '', page = 1, limit = 10, userTyp
 
 export const deleteAdminUser = async (username) => {
   try {
-    const response = await authApi.delete(`/api/admin/users/${username}`);
+    const response = await authApi.delete(`/api/admin/users/${encodeURIComponent(username)}`);
     return response.data;
   } catch (error) {
     console.error('Error deleting user:', error);
@@ -31,9 +38,9 @@ export const fetchAdminAudios = async () => {
   }
 };
 
-export const deleteAdminAudio = async (id) => {
+export const deleteAdminAudio = async (id, reason) => {
   try {
-    const response = await authApi.delete(`/api/admin/audios/${id}`);
+    const response = await authApi.delete(`/api/admin/audios/${id}`, { data: { reason } });
     return response.data;
   } catch (error) {
     console.error('Error deleting audio:', error);
@@ -43,7 +50,7 @@ export const deleteAdminAudio = async (id) => {
 
 export const updateAdminUserBan = async (username, durationHours) => {
   try {
-    const response = await authApi.put(`/api/admin/users/${username}/ban`, { durationHours });
+    const response = await authApi.put(`/api/admin/users/${encodeURIComponent(username)}/ban`, { durationHours });
     return response.data;
   } catch (error) {
     console.error('Error updating user ban:', error);
@@ -53,7 +60,7 @@ export const updateAdminUserBan = async (username, durationHours) => {
 
 export const updateAdminUserRole = async (username, role) => {
   try {
-    const response = await authApi.put(`/api/admin/users/${username}/role`, { role });
+    const response = await authApi.put(`/api/admin/users/${encodeURIComponent(username)}/role`, { role });
     return response.data;
   } catch (error) {
     console.error('Error updating user role:', error);
@@ -71,9 +78,9 @@ export const fetchPendingAudios = async () => {
   }
 };
 
-export const updateAudioStatus = async (id, status) => {
+export const updateAudioStatus = async (id, status, reason) => {
   try {
-    const response = await authApi.put(`/api/moderation/audios/${id}/status`, { status });
+    const response = await authApi.put(`/api/moderation/audios/${id}/status`, { status, reason });
     return response.data;
   } catch (error) {
     console.error('Error updating audio status:', error);
@@ -95,10 +102,10 @@ export const fetchPendingAlbums = async () => {
   }
 };
 
-export const updateAlbumStatus = async (id, status) => {
+export const updateAlbumStatus = async (id, status, reason) => {
   try {
     const action = status === 'approved' ? 'approve' : 'reject';
-    const response = await authApi.patch(`/api/admin/album/${id}/${action}`);
+    const response = await authApi.patch(`/api/admin/album/${id}/${action}`, { reason });
     return response.data;
   } catch (error) {
     console.error(`Error updating album status (${status}):`, error);

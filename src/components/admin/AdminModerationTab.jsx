@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { fetchPendingAudios, updateAudioStatus, fetchPendingAlbums, updateAlbumStatus } from '../../utils/adminApiUtils';
+import { fetchPendingAudios, updateAudioStatus, fetchPendingAlbums, updateAlbumStatus, problemOf } from '../../utils/adminApiUtils';
 import { CheckCircle, XCircle, Clock, PlayCircle, Edit2 } from 'lucide-react';
 import { PuffLoader } from 'react-spinners';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { useMusic } from '../../context/MusicContext';
 import UploadModal from '../uploads/UploadModal';
 import EditAlbumModal from '../uploads/EditAlbumModal';
+import ConfirmModal from '../common/ConfirmModal';
 
 export default function AdminModerationTab() {
   const [pendingAudios, setPendingAudios] = useState([]);
@@ -16,6 +17,7 @@ export default function AdminModerationTab() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [editingAlbum, setEditingAlbum] = useState(null);
   const [showEditAlbumModal, setShowEditAlbumModal] = useState(false);
+  const [rejecting, setRejecting] = useState(null);
   const { playSong } = useMusic();
 
   useEffect(() => {
@@ -41,24 +43,30 @@ export default function AdminModerationTab() {
     }
   };
 
-  const handleAudioStatusUpdate = async (id, status) => {
+  const handleAudioStatusUpdate = async (id, status, reason) => {
     try {
-      await updateAudioStatus(id, status);
+      await updateAudioStatus(id, status, reason);
       showSuccessToast(`Audio ${status} successfully`);
       setPendingAudios((prev) => prev.filter((audio) => audio._id !== id));
-    } catch {
-      showErrorToast(`Failed to ${status} audio`);
+    } catch (err) {
+      showErrorToast(problemOf(err, 'Failed to review the song'));
     }
   };
 
-  const handleAlbumStatusUpdate = async (id, status) => {
+  const handleAlbumStatusUpdate = async (id, status, reason) => {
     try {
-      await updateAlbumStatus(id, status);
+      await updateAlbumStatus(id, status, reason);
       showSuccessToast(`Album ${status} successfully`);
       setPendingAlbums((prev) => prev.filter((album) => album._id !== id));
-    } catch {
-      showErrorToast(`Failed to ${status} album`);
+    } catch (err) {
+      showErrorToast(problemOf(err, 'Failed to review the album'));
     }
+  };
+
+  const handleReject = (reason) => {
+    const { _id } = rejecting;
+    setRejecting(null);
+    return view === 'audio' ? handleAudioStatusUpdate(_id, 'rejected', reason) : handleAlbumStatusUpdate(_id, 'rejected', reason);
   };
 
   const handleEditClick = (song) => {
@@ -207,7 +215,7 @@ export default function AdminModerationTab() {
                   <span className="hidden sm:inline">Approve</span>
                 </button>
                 <button
-                  onClick={() => isAudioView ? handleAudioStatusUpdate(item._id, 'rejected') : handleAlbumStatusUpdate(item._id, 'rejected')}
+                  onClick={() => setRejecting(item)}
                   className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-colors flex items-center gap-2 text-sm font-medium"
                   title="Reject"
                 >
@@ -219,6 +227,16 @@ export default function AdminModerationTab() {
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!rejecting}
+        onClose={() => setRejecting(null)}
+        onConfirm={handleReject}
+        title={isAudioView ? 'Reject Song' : 'Reject Album'}
+        message={<>Reject <b>{rejecting?.title || rejecting?.name}</b>? The artist gets a message.</>}
+        confirmText="Reject"
+        askReason
+      />
 
       {showUploadModal && (
         <UploadModal

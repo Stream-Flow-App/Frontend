@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { ExternalLink, Check, X, User } from 'lucide-react';
 import { authApi } from '../../utils/authUtils';
+import { problemOf } from '../../utils/adminApiUtils';
+import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
+import ConfirmModal from '../common/ConfirmModal';
 
 export default function AdminApplicationsList() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const [reviewing, setReviewing] = useState(null); // { app, status }
 
   const fetchApplications = async () => {
     try {
@@ -24,33 +28,19 @@ export default function AdminApplicationsList() {
     fetchApplications();
   }, []);
 
-  const handleReview = async (id, status) => {
-    let reviewNotes = '';
-    if (status === 'rejected') {
-      reviewNotes = window.prompt('Reason for rejection (optional):');
-      if (reviewNotes === null) return; // cancelled
-    } else {
-      if (!window.confirm('Are you sure you want to approve this application? The user will immediately become an artist.')) {
-        return;
-      }
-    }
-
-    setActionLoading(id);
+  const handleReview = async (reviewNotes) => {
+    const { app, status } = reviewing;
+    setActionLoading(app._id);
     try {
-      const res = await authApi.patch(`/api/applications/admin/${id}/review`, {
-        status, reviewNotes
-      });
-
-      if (res.status === 200) {
-        setApplications(applications.filter(app => app._id !== id));
-      } else {
-        alert(res.data?.message || 'Failed to review application');
-      }
+      await authApi.patch(`/api/applications/admin/${app._id}/review`, { status, ...(status === 'rejected' && { reviewNotes }) });
+      showSuccessToast(`Application ${status}`);
+      setApplications((all) => all.filter((a) => a._id !== app._id));
     } catch (err) {
-      console.error(err);
-      alert('Network error');
+      showErrorToast(problemOf(err, 'Failed to review application'));
+      fetchApplications(); // somebody else may have answered it
     } finally {
       setActionLoading(null);
+      setReviewing(null);
     }
   };
 
@@ -67,7 +57,7 @@ export default function AdminApplicationsList() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-white mb-6">Artist Applications ({applications.length})</h2>
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Artist Applications ({applications.length})</h2>
       
       <div className="space-y-6">
         {applications.map((app) => (
@@ -89,14 +79,14 @@ export default function AdminApplicationsList() {
               
               <div className="flex space-x-3 w-full md:w-auto">
                 <button
-                  onClick={() => handleReview(app._id, 'rejected')}
+                  onClick={() => setReviewing({ app, status: 'rejected' })}
                   disabled={actionLoading === app._id}
                   className="flex-1 md:flex-none justify-center px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-red-600 text-gray-700 dark:text-white hover:text-white rounded-lg transition-colors text-sm font-medium flex items-center"
                 >
                   <X size={16} className="mr-2" /> Reject
                 </button>
                 <button
-                  onClick={() => handleReview(app._id, 'approved')}
+                  onClick={() => setReviewing({ app, status: 'approved' })}
                   disabled={actionLoading === app._id}
                   className="flex-1 md:flex-none justify-center px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-colors text-sm font-medium flex items-center"
                 >
@@ -157,6 +147,18 @@ export default function AdminApplicationsList() {
           </div>
         ))}
       </div>
+
+      <ConfirmModal
+        isOpen={!!reviewing}
+        onClose={() => setReviewing(null)}
+        onConfirm={handleReview}
+        title={reviewing?.status === 'approved' ? 'Approve Application' : 'Reject Application'}
+        message={reviewing?.status === 'approved' ? <><b>{reviewing.app.user.name}</b> becomes an artist right away.</> : <>Reject the application of <b>{reviewing?.app.user.name}</b>? They get a message and may apply again.</>}
+        confirmText={reviewing?.status === 'approved' ? 'Approve' : 'Reject'}
+        isDangerous={reviewing?.status !== 'approved'}
+        isLoading={!!actionLoading}
+        askReason={reviewing?.status === 'rejected'}
+      />
     </div>
   );
 }

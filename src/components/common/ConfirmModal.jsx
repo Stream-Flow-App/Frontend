@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, X } from 'lucide-react';
 
-export default function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirm', cancelText = 'Cancel', isDangerous = true, isLoading = false }) {
+export default function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirm', cancelText = 'Cancel', isDangerous = true, isLoading = false, askReason = false }) {
+  const [reason, setReason] = useState('');
+  useEffect(() => { if (isOpen) setReason(''); }, [isOpen]);
+
   if (!isOpen) return null;
 
   return createPortal(
@@ -30,6 +33,18 @@ export default function ConfirmModal({ isOpen, onClose, onConfirm, title, messag
           <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
             {message}
           </p>
+          {askReason && (
+            <label className="block mt-4 text-sm font-medium text-gray-700 dark:text-gray-300">
+              Reason (optional, sent to the person)
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                maxLength={500}
+                rows={3}
+                className="mt-2 w-full p-3 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm font-normal focus:outline-none focus:border-purple-500"
+              />
+            </label>
+          )}
         </div>
 
         {/* Footer */}
@@ -42,7 +57,7 @@ export default function ConfirmModal({ isOpen, onClose, onConfirm, title, messag
             {cancelText}
           </button>
           <button
-            onClick={onConfirm}
+            onClick={askReason ? () => onConfirm(reason.trim()) : onConfirm}
             disabled={isLoading}
             className={`px-4 py-2 rounded-xl text-sm font-medium text-white transition-all shadow-sm ${
               isDangerous 

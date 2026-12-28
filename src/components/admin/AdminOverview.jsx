@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { fetchAdminUsers, fetchAdminAudios } from '../../utils/adminApiUtils';
+import { fetchAdminStats } from '../../utils/adminApiUtils';
 import { Users, Music, Activity } from 'lucide-react';
 import { PuffLoader } from 'react-spinners';
 
@@ -12,15 +12,7 @@ export default function AdminOverview() {
     const loadStats = async () => {
       try {
         setLoading(true);
-        const [usersData, audiosData] = await Promise.all([
-          fetchAdminUsers(),
-          fetchAdminAudios(),
-        ]);
-        
-        setStats({
-          users: usersData.totalUsers !== undefined ? usersData.totalUsers : (usersData.length || 0),
-          audios: audiosData.count || audiosData.audios?.length || 0,
-        });
+        setStats(await fetchAdminStats());
       } catch {
         setError('Failed to load overview statistics');
       } finally {

@@ -28,7 +28,7 @@ export default function ArtistApplicationForm() {
     }
 
     // Redirect if already an artist
-    if (user.role === 'artist' || user.role === 'admin') {
+    if (['artist', 'moderator', 'admin'].includes(user.role)) {
       navigate('/');
       return;
     }

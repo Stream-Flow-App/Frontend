@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { fetchAdminAudios, deleteAdminAudio } from '../../utils/adminApiUtils';
-import { Trash2, AlertTriangle, PlayCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { fetchAdminAudios, deleteAdminAudio, problemOf } from '../../utils/adminApiUtils';
+import { Trash2, PlayCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PuffLoader } from 'react-spinners';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 import { useMusic } from '../../context/MusicContext';
+import ConfirmModal from '../common/ConfirmModal';
 
 export default function AdminAudioList() {
   const [audios, setAudios] = useState([]);
@@ -29,14 +30,14 @@ export default function AdminAudioList() {
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = async (reason) => {
     if (!deletingAudio) return;
     try {
-      await deleteAdminAudio(deletingAudio._id);
+      await deleteAdminAudio(deletingAudio._id, reason);
       showSuccessToast('Audio deleted successfully');
       setAudios(audios.filter((a) => a._id !== deletingAudio._id));
-    } catch {
-      showErrorToast('Failed to delete audio');
+    } catch (err) {
+      showErrorToast(problemOf(err, 'Failed to delete audio'));
     } finally {
       setDeletingAudio(null);
     }
@@ -154,34 +155,15 @@ export default function AdminAudioList() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
-      {deletingAudio && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-scale-in">
-            <div className="flex items-center space-x-3 text-red-500 dark:text-red-400 mb-4">
-              <AlertTriangle size={24} />
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white">Delete Audio Track</h3>
-            </div>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Are you sure you want to delete <span className="font-semibold text-gray-900 dark:text-white">{deletingAudio.title}</span>? This action is permanent and will remove it from all user playlists.
-            </p>
-            <div className="flex space-x-3 justify-end">
-              <button
-                onClick={() => setDeletingAudio(null)}
-                className="px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDelete}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium transition-colors"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={!!deletingAudio}
+        onClose={() => setDeletingAudio(null)}
+        onConfirm={handleDelete}
+        title="Delete Audio Track"
+        message={<>Delete <b>{deletingAudio?.title}</b>? This is permanent and removes it from every playlist and album.</>}
+        confirmText="Delete"
+        askReason
+      />
     </div>
   );
 }

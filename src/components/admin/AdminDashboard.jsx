@@ -6,7 +6,8 @@ import AdminUsersList from './AdminUsersList';
 import AdminAudioList from './AdminAudioList';
 import AdminModerationTab from './AdminModerationTab';
 import AdminApplicationsList from './AdminApplicationsList';
-import { LayoutDashboard, Users, Music, ShieldAlert, FileText } from 'lucide-react';
+import AdminActivity from './AdminActivity';
+import { LayoutDashboard, Users, Music, ShieldAlert, FileText, History } from 'lucide-react';
 
 export default function AdminDashboard() {
   const { user, isLoading: authLoading } = useAuth();
@@ -31,6 +32,7 @@ export default function AdminDashboard() {
   
   if (user?.role === 'admin') {
     tabs.push({ id: 'audio', label: 'Audio Tracks', icon: Music });
+    tabs.push({ id: 'activity', label: 'Activity', icon: History });
   }
 
   return (
@@ -68,12 +70,13 @@ export default function AdminDashboard() {
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200 dark:border-gray-800 backdrop-blur-xl p-6 min-h-[500px]">
+        <div className="flex-1 min-w-0 bg-gray-50/50 dark:bg-gray-900/50 rounded-2xl border border-gray-200 dark:border-gray-800 backdrop-blur-xl p-6 min-h-[500px]">
           {activeTab === 'overview' && <AdminOverview />}
           {activeTab === 'applications' && <AdminApplicationsList />}
           {activeTab === 'moderation' && <AdminModerationTab />}
           {activeTab === 'users' && <AdminUsersList />}
           {activeTab === 'audio' && <AdminAudioList />}
+          {activeTab === 'activity' && user?.role === 'admin' && <AdminActivity />}
         </div>
       </div>
     </div>

@@ -1,10 +1,15 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { fetchAdminUsers, updateAdminUserBan, updateAdminUserRole } from '../../utils/adminApiUtils';
+import { createPortal } from 'react-dom';
+import { fetchAdminUsers, updateAdminUserBan, updateAdminUserRole, problemOf } from '../../utils/adminApiUtils';
 import { Shield, AlertTriangle, ShieldAlert, Search, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { PuffLoader } from 'react-spinners';
 import { showErrorToast, showSuccessToast } from '../../utils/toastUtils';
 
 import { useAuth } from '../../context/AuthContext';
+import ConfirmModal from '../common/ConfirmModal';
+
+const isBanned = (user) => !!user.bannedUntil && new Date(user.bannedUntil) > new Date();
+const isSuspended = (user) => user.isActive === false || isBanned(user);
 
 const CustomRoleSelect = ({ currentRole, onRoleChange }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,6 +27,7 @@ const CustomRoleSelect = ({ currentRole, onRoleChange }) => {
 
   const roles = [
     { value: 'user', color: 'bg-blue-500' },
+    { value: 'artist', color: 'bg-green-500' },
     { value: 'moderator', color: 'bg-yellow-500' },
     { value: 'admin', color: 'bg-red-500' }
   ];
@@ -71,6 +77,7 @@ export default function AdminUsersList() {
   const [totalUsers, setTotalUsers] = useState(0);
   const [banningUser, setBanningUser] = useState(null);
   const [banDuration, setBanDuration] = useState('24');
+  const [roleChange, setRoleChange] = useState(null); // { user, role }
 
   const loadUsers = useCallback(async (currentSearch, currentPage, currentUserType, isBackground = false) => {
     try {
@@ -109,20 +116,22 @@ export default function AdminUsersList() {
       await updateAdminUserBan(banningUser.username, banDuration);
       showSuccessToast('User ban status updated');
       loadUsers(search, page, activeTab, true);
-    } catch {
-      showErrorToast('Failed to update ban status');
+    } catch (err) {
+      showErrorToast(problemOf(err, 'Failed to update ban status'));
     } finally {
       setBanningUser(null);
     }
   };
 
-  const handleRoleChange = async (username, newRole) => {
+  const handleRoleChange = async () => {
     try {
-      await updateAdminUserRole(username, newRole);
+      await updateAdminUserRole(roleChange.user.username, roleChange.role);
       showSuccessToast('User role updated');
       loadUsers(search, page, activeTab, true);
-    } catch {
-      showErrorToast('Failed to update role');
+    } catch (err) {
+      showErrorToast(problemOf(err, 'Failed to update role'));
+    } finally {
+      setRoleChange(null);
     }
   };
 
@@ -230,6 +239,9 @@ export default function AdminUsersList() {
                     </span>
                   </div>
                   <span className="font-medium text-gray-900 dark:text-white">{user.name || user.username}</span>
+                  {isSuspended(user) && (
+                    <span className="px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">{isBanned(user) ? 'Banned' : 'Deactivated'}</span>
+                  )}
                 </td>
                 <td className="px-6 py-4">{user.username}</td>
                 <td className="px-6 py-4">{user.email}</td>
@@ -237,7 +249,7 @@ export default function AdminUsersList() {
                   {currentUser?.role === 'admin' && user.role !== 'admin' ? (
                     <CustomRoleSelect 
                       currentRole={user.role} 
-                      onRoleChange={(newRole) => handleRoleChange(user.username, newRole)} 
+                      onRoleChange={(role) => role !== user.role && setRoleChange({ user, role })} 
                     />
                   ) : (
                     <span
@@ -254,17 +266,17 @@ export default function AdminUsersList() {
                   )}
                 </td>
                 <td className="px-6 py-4 text-right">
-                  {user.role !== 'admin' && user.username !== currentUser?.username && (
+                  {user.role !== 'admin' && !(currentUser?.role === 'moderator' && user.role === 'moderator') && user.username !== currentUser?.username && (
                     <button
-                      onClick={() => setBanningUser(user)}
+                      onClick={() => { setBanningUser(user); setBanDuration(isSuspended(user) ? '0' : '24'); }}
                       className={`p-2 rounded-lg transition-colors flex items-center justify-center ml-auto ${
-                        user.bannedUntil && new Date(user.bannedUntil) > new Date()
+                        isSuspended(user)
                           ? 'text-yellow-400 hover:bg-yellow-400/10 bg-yellow-500/10 border-yellow-500/20'
                           : 'text-gray-400 hover:text-red-400 hover:bg-red-400/10'
                       }`}
-                      title={user.bannedUntil && new Date(user.bannedUntil) > new Date() ? 'Manage Ban' : 'Suspend User'}
+                      title={isSuspended(user) ? 'Manage Ban' : 'Suspend User'}
                     >
-                      {user.bannedUntil && new Date(user.bannedUntil) > new Date() ? (
+                      {isSuspended(user) ? (
                         <ShieldAlert size={18} />
                       ) : (
                         <Shield size={18} />
@@ -302,8 +314,18 @@ export default function AdminUsersList() {
         </div>
       )}
 
+      <ConfirmModal
+        isOpen={!!roleChange}
+        onClose={() => setRoleChange(null)}
+        onConfirm={handleRoleChange}
+        title="Change Role"
+        message={<>Change <b>{roleChange?.user.username}</b> from {roleChange?.user.role} to <b>{roleChange?.role}</b>?{roleChange?.role === 'admin' && ' Admins can do everything here, also to other admins.'}</>}
+        confirmText="Change"
+        isDangerous={roleChange?.role === 'admin'}
+      />
+
       {/* Ban Confirmation Modal */}
-      {banningUser && (
+      {banningUser && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
           <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-scale-in">
             <div className="flex items-center space-x-3 text-red-500 dark:text-red-400 mb-4">
@@ -312,9 +334,13 @@ export default function AdminUsersList() {
             </div>
             <p className="text-gray-600 dark:text-gray-400 mb-6">
               You are managing the suspension for <span className="font-semibold text-gray-900 dark:text-white">{banningUser.username}</span>.
-              {banningUser.bannedUntil && new Date(banningUser.bannedUntil) > new Date() && (
-                <span className="block mt-2 text-yellow-600 dark:text-yellow-400">Currently banned until: {new Date(banningUser.bannedUntil).toLocaleString()}</span>
+              {isSuspended(banningUser) && (
+                <span className="block mt-2 text-yellow-600 dark:text-yellow-400">
+                  {!isBanned(banningUser) ? 'This account is deactivated.' : banningUser.isActive ? `Currently banned until: ${new Date(banningUser.bannedUntil).toLocaleString()}` : 'Currently banned forever.'}
+                  {banningUser.suspendedByAdmin && ' An admin decided this, so only an admin can change it.'}
+                </span>
               )}
+              {banDuration === 'forever' && <span className="block mt-2">Their songs, albums and playlists are hidden until the ban is lifted.</span>}
             </p>
             
             <div className="mb-6">
@@ -347,7 +373,8 @@ export default function AdminUsersList() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
