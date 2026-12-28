@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { updateProfile, changePassword } from '../../utils/authUtils';
+import { newPassword, PASSWORD_HINT } from '../../utils/passwordRule';
+import SignedInDevices from './SignedInDevices';
 import { useTheme } from '../../context/ThemeContext';
 import { UserCog, Lock, Save, Phone, KeyRound, CheckCircle2, AlertCircle, MonitorSmartphone, Sun, Moon, Volume2, Database } from 'lucide-react';
 
@@ -41,6 +43,7 @@ export default function SettingsPage() {
   });
   const [isPasswordSaving, setIsPasswordSaving] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
+  const [passwordChanges, setPasswordChanges] = useState(0); // each one signs out the other devices, so the list loads again
 
   // Preferences State
   const [audioQuality, setAudioQuality] = useState('high');
@@ -103,10 +106,12 @@ export default function SettingsPage() {
     setPasswordMessage({ type: '', text: '' });
 
     try {
+      await newPassword.validate(passwordData.newPassword);
       const result = await changePassword(passwordData.oldPassword, passwordData.newPassword);
       if (result.success) {
         setPasswordMessage({ type: 'success', text: result.message });
         setPasswordData({ oldPassword: '', newPassword: '' });
+        setPasswordChanges((n) => n + 1);
       }
     } catch (error) {
       setPasswordMessage({ type: 'error', text: error.message || 'Failed to change password.' });
@@ -260,7 +265,7 @@ export default function SettingsPage() {
                   className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all dark:text-white"
                   placeholder="Enter a strong new password"
                 />
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Must be at least 6 characters long.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{PASSWORD_HINT}</p>
               </div>
 
               {passwordMessage.text && (
@@ -281,6 +286,8 @@ export default function SettingsPage() {
                 </button>
               </div>
             </form>
+
+            <SignedInDevices key={passwordChanges} />
           </div>
         )}
 

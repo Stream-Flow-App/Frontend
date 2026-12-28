@@ -138,19 +138,6 @@ export const loginUser = async (credentials, remember = false) => {
       },
     });
 
-    // Handle already logged in case
-    if (response.data.loggedIn === true) {
-      if (response.data.data) {
-        localStorage.setItem("userData", JSON.stringify(response.data.data));
-      }
-      return {
-        success: true,
-        message: response.data.message,
-        alreadyLoggedIn: true,
-        user: response.data.data,
-      };
-    }
-
     // Handle successful login
     if (response.data.result === 1) {
       const userData = response.data.data;
@@ -180,7 +167,7 @@ export const loginUser = async (credentials, remember = false) => {
               "Invalid credentials. Please check your email and password.",
           );
         case 403:
-          throw new Error("Account deactivated. Please contact support.");
+          throw new Error(message || "Account deactivated. Please contact support.");
         case 401:
           throw new Error("Invalid email or password. Please try again.");
         case 500:
@@ -569,3 +556,9 @@ export const changePassword = async (oldPassword, newPassword) => {
     throw new Error(error.message || "Failed to change password. Please try again.");
   }
 };
+
+/** The devices where this account is signed in. */
+export const fetchSessions = async () => (await authApi.get("/api/users/sessions")).data.sessions;
+
+/** Signs out one device, or every other device when there is no id. */
+export const endSession = (id) => authApi.delete(id ? `/api/users/sessions/${id}` : "/api/users/sessions");

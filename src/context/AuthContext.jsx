@@ -5,7 +5,6 @@ import {
   registerUser, 
   logoutUser, 
   autoLogin, 
-  getCurrentUser,
   isAuthenticated as checkAuth,
   clearAuth 
 } from '../utils/authUtils'
@@ -88,23 +87,8 @@ export const AuthProvider = ({ children }) => {
       const result = await loginUser(credentials, remember)
       
       if (result.success) {
-        if (result.alreadyLoggedIn) {
-          // User is already logged in, get current user data from result
-          if (result.user) {
-            setUser(result.user)
-            setIsAuthenticated(true)
-          } else {
-            // fallback if somehow backend didn't return data
-            const currentUser = getCurrentUser()
-            if (currentUser) {
-              setUser(currentUser)
-              setIsAuthenticated(true)
-            }
-          }
-        } else {
-          setUser(result.user)
-          setIsAuthenticated(true)
-        }
+        setUser(result.user)
+        setIsAuthenticated(true)
         
         return result
       } else {

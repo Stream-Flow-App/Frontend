@@ -5,15 +5,11 @@ import * as Yup from "yup"
 import { Lock } from "lucide-react"
 import FormInput from "../common/FormInput"
 import { resetPasswordWithToken } from "../../utils/authUtils"
+import { newPassword } from "../../utils/passwordRule"
 import { showToast, TOAST_TYPES } from "../../utils/toastUtils"
 
 const resetSchema = Yup.object({
-  password: Yup.string()
-    .min(6, "Password must be at least 6 characters")
-    .max(20, "Password must not exceed 20 characters")
-    .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>])/,
-      "Password must contain at least one uppercase letter, and one special character")
-    .required("Password is required"),
+  password: newPassword,
   confirmPassword: Yup.string()
     .oneOf([Yup.ref("password")], "Passwords do not match")
     .required("Please confirm your password")

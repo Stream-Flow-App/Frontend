@@ -5,6 +5,7 @@ import FormInput from "../common/FormInput"
 import * as Yup from "yup"
 import { X, Mail, Lock, User } from "lucide-react"
 import { requestPasswordReset } from "../../utils/authUtils"
+import { newPassword } from "../../utils/passwordRule"
 
 const FormObserver = ({ values, onChange }) => {
   useEffect(() => {
@@ -18,12 +19,8 @@ const signInSchema = Yup.object({
   email: Yup.string()
     .email("Please enter a valid email address")
     .required("Email is required"),
-  password: Yup.string()
-    .min(6, "Password must be at least 6 characters")
-    .max(20, "Password must not exceed 20 characters")
-    .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>])/,
-      "Password must contain at least one uppercase letter, and one special character")
-    .required("Password is required")
+  // Only a new password has to follow the rule. An older one must still be able to sign in.
+  password: Yup.string().required("Password is required")
 })
 
 const signUpSchema = Yup.object({
@@ -34,12 +31,7 @@ const signUpSchema = Yup.object({
   email: Yup.string()
     .email("Please enter a valid email address")
     .required("Email is required"),
-  password: Yup.string()
-    .min(6, "Password must be at least 6 characters")
-    .max(20, "Password must not exceed 20 characters")
-    .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>])/,
-      "Password must contain at least one uppercase letter, and one special character")
-    .required("Password is required"),
+  password: newPassword,
   confirmPassword: Yup.string()
     .oneOf([Yup.ref("password")], "Passwords do not match")
     .required("Please confirm your password")
@@ -100,14 +92,8 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
       }, rememberMe)
       
       if (result.success) {
-        if (result.alreadyLoggedIn) {
-          if (showAuthToast) {
-            showAuthToast('You are already logged in!', true)
-          }
-        } else {
-          if (onAuthSuccess) {
-            onAuthSuccess(result.user, false)
-          }
+        if (onAuthSuccess) {
+          onAuthSuccess(result.user, false)
         }
         
         clearAllForms()
@@ -193,7 +179,6 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
     setMode(newMode)
     setShowPassword(false)
     setShowConfirmPassword(false)
-    setRememberMe(false)
   }
 
   const handleClose = () => {
@@ -202,8 +187,7 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
       setMode("signin")
       setShowPassword(false)
       setShowConfirmPassword(false)
-      setRememberMe(false)
-      onClose()
+        onClose()
     }, 300)
   }
 
@@ -227,7 +211,6 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
     setForgotPasswordValues({
       email: ""
     })
-    setRememberMe(false)
   }
 
   if (!isOpen) return null
@@ -294,7 +277,16 @@ export default function AuthenticationModals({ isOpen, onClose, initialMode, onA
                       )}
                     </Field>
 
-                    <div className="flex justify-end mt-1">
+                    <div className="flex items-center justify-between">
+                      <label className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={rememberMe}
+                          onChange={(e) => setRememberMe(e.target.checked)}
+                          className="w-4 h-4 accent-purple-600"
+                        />
+                        Remember me
+                      </label>
                       <button
                         type="button"
                         onClick={() => switchMode("forgot-password")}
