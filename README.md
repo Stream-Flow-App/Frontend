@@ -31,6 +31,9 @@
 
 Before you push: `npm run lint`, `npm test` and `npm run build`. GitHub Actions runs the three on every push to `main` and on every pull request.
 
+## Run it with Docker
+The [Backend](https://github.com/Stream-Flow-App/Backend#run-it-with-docker) has one command that starts this site, the API and the databases. The `Dockerfile` here builds the site's part.
+
 ## File Structure
 - `/src/api/` - Every call to the backend, one file per subject
 - `/src/context/` - Global state (account, theme, music)
